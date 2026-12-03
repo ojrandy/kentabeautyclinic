@@ -1,0 +1,64 @@
+# Deployment
+
+## Environments
+
+| | Local | Preview | Production |
+|---|---|---|---|
+| App | `npm run dev` | Vercel, per branch | Vercel, `main` |
+| Database | Development project | Development project | Production project |
+| Email | Test recipient only | Test recipient only | Live |
+
+Development and production never share a database or keys.
+
+## Accounts needed
+
+Open these in the client's name, or transfer them at handover.
+
+- [ ] Supabase: development and production projects
+- [ ] Vercel: a plan that allows commercial use
+- [ ] Resend: `kentabeautyclinic.com` verified as a sending domain
+- [ ] Hostinger: access to DNS
+- [ ] GitHub: repository access
+
+Check current plan limits and prices before choosing, and tell the client the monthly cost.
+
+## Environment variables
+
+Names and notes are in `.env.example`. Set them separately for Preview and Production in Vercel.
+
+## First production release
+
+1. Confirm that `npm run check` and `npm run test:e2e` pass.
+2. Back up the current Hostinger site files, and write down every existing DNS record.
+3. Link the production Supabase project, push migrations, and load the catalogue.
+4. Create the owner account and turn off public sign-up.
+5. Set production variables in Vercel and deploy to the temporary address.
+6. Add Resend's DNS records. Do not remove existing MX records.
+7. Schedule `POST /api/cron/emails` every five minutes.
+8. Have the owner enter the real MoMo and Orange Money accounts.
+9. Complete one real order by each payment method on the temporary address.
+10. Point the domain's website records to Vercel. Leave mail records alone.
+11. Check HTTPS, the `www` redirect, both languages, the sitemap and link previews.
+12. Remove test orders, and submit the sitemap to Google Search Console.
+
+Steps 3, 6, 10 and 12 affect live systems. Get the user's approval for each.
+
+## Later releases
+
+1. Work on a branch and review its preview.
+2. Make database changes that work with both old and new code.
+3. Push the migration, then merge.
+4. Place a test order, then cancel it.
+
+## Going back
+
+- **App:** promote the previous deployment in Vercel.
+- **Database:** write a new migration that reverses the change. Do not restore a backup over new orders without approval.
+- **Domain:** restore the DNS records saved in step 2.
+
+## Handover
+
+- [ ] Owner can log in, and staff are invited
+- [ ] Short walkthrough of orders, payment checks and products
+- [ ] List of services, renewal dates and costs
+- [ ] Accounts transferred and passwords changed

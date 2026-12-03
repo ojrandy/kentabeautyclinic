@@ -1,0 +1,92 @@
+# Kenta Beauty Clinic
+
+A bilingual (English and French) skincare shop in Buea, Cameroon. The home page is a realistic 3D walk through the real clinic. An admin dashboard runs products, orders and manual payment checks. It is a premium client build on a five-day schedule.
+
+@AGENTS.md
+
+## Start every task
+
+1. Read `docs/PROGRESS.md` for the current state and next task.
+2. Read the docs listed for your kind of work below. Do not load them all.
+3. Run `git status`. Leave changes you did not make alone.
+4. If you were given a prompt number, follow that prompt in `Prompt.md` and stay inside its scope.
+
+| Work | Read |
+|---|---|
+| Any feature | `docs/PRD.md`, `docs/ARCHITECTURE.md` |
+| Interface | `docs/DESIGN_SYSTEM.md` |
+| 3D, Blender, home page | `docs/SHOWROOM_3D.md` |
+| Tables, policies, SQL | `docs/DATABASE.md`, `docs/SECURITY.md` |
+| Server actions, routes, emails | `docs/API.md`, `docs/SECURITY.md` |
+| Product data, copy, translation | `docs/CONTENT.md` |
+| Tests | `docs/TESTING.md` |
+| Release | `docs/DEPLOYMENT.md` |
+
+If a doc and the code disagree, find out which is right and fix the other in the same task. The user's latest instruction beats both.
+
+## Commands
+
+```bash
+npm run dev          # http://localhost:3000
+npm run check        # lint, types, unit tests, build
+npm run test:e2e     # Playwright
+npm run format
+npm run db:push      # push migrations to the linked Supabase project
+npm run db:types     # regenerate src/types/database.ts
+/Applications/Blender.app/Contents/MacOS/Blender --background --python blender/scripts/<file>.py
+```
+
+## Rules that prevent real damage
+
+**Money and orders**
+- Prices are whole FCFA. Calculate totals in the database and never trust a price from the browser.
+- Save the order first and send email second. A failed email must not fail an order.
+- A payment screenshot is not proof. Only staff can confirm a payment.
+- Change order status only through the database functions.
+
+**Security**
+- Check the session and role inside every admin action. `src/proxy.ts` only handles languages.
+- Enable row level security on every table.
+- Keep the Supabase secret key in `server-only` files. Never commit or print secrets or customer data.
+
+**Content**
+- Never invent prices, ingredients, reviews, packaging or medical claims. If something is missing, keep the product in draft and add it to the open questions in `docs/CONTENT.md`.
+- Put every visible string in both `messages/en.json` and `messages/fr.json`, or in the paired database columns.
+
+**3D**
+- Load Three.js only on the home page. Shop, cart, checkout and admin must work without it.
+- Stay inside the budgets in `docs/SHOWROOM_3D.md`.
+- Build models with scripts in `blender/scripts`, so they can be rebuilt.
+
+**Files**
+- `brand/` holds the client's originals. Read them, never change them, never serve them.
+- Never edit a migration that has been pushed. Add a new one.
+
+## Code conventions
+
+- Use Server Components by default. Add `"use client"` to the smallest component that needs it.
+- In Next.js 16, `params` and `searchParams` are promises, and middleware is `proxy.ts`. Check the bundled docs before using an API from memory.
+- Import `Link`, `redirect` and `useRouter` from `@/i18n/navigation`.
+- Use tokens from `src/app/globals.css`, not raw hex values in components.
+- Keep strict types. Do not use `any` or silence an error to get past a check.
+- Put logic in `src/features/<name>`. Keep route files thin.
+- Reuse what exists before adding a component, helper or package. Explain any new package in `docs/PROGRESS.md`.
+- Comment only to explain why.
+
+## Ask first
+
+- Anything touching production, DNS, live data or paid services
+- Sending real email
+- Deleting data or client files, or rewriting git history
+- Changing scope, prices or a recorded decision
+
+Decide ordinary implementation details yourself.
+
+## Finish every task
+
+1. Run `npm run check`. For visible work, also open the page at 390px and 1440px in both languages and look at screenshots.
+2. Update the docs your change affected.
+3. Update `docs/PROGRESS.md`: the Now section, the task box, any decision, and one log entry.
+4. Report what changed, what you checked, and what is unfinished or uncertain. Never mark a task `[x]` with a failing or skipped check.
+
+Commit or push only when the user or the current prompt says so.

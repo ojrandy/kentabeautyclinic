@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+/* Brand tokens. Source of truth: docs/DESIGN_SYSTEM.md */
+@theme {
+  --color-lime: #adf802;
+  --color-leaf: #007215;
+  --color-forest: #1f3a1b;
+  --color-ink: #201e1f;
+  --color-mint: #ecfdee;
+  --color-gold: #c9a227;
+  --color-paper: #fafcfa;
+
+  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-montserrat-alternates), var(--font-sans);
+}
+
+@layer base {
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-leaf);
+    outline-offset: 3px;
+  }
+}

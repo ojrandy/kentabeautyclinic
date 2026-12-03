@@ -1,0 +1,10 @@
+node_modules
+.next
+brand
+public
+blender
+package-lock.json
+src/types/database.ts
+AGENTS.md
+*.md
+supabase/config.jsonc
