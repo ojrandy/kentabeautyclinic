@@ -14,7 +14,12 @@ export default async function HomePage({ params }: Props) {
   const t = await getTranslations("home");
 
   return (
-    <main className="grid min-h-dvh place-items-center bg-forest px-6 text-center text-paper">
+    <main
+      id="main"
+      tabIndex={-1}
+      data-surface="dark"
+      className="grid min-h-[70dvh] flex-1 place-items-center bg-forest px-6 py-20 text-center text-paper outline-none"
+    >
       <div>
         <h1 className="font-display text-4xl font-semibold text-lime md:text-6xl">
           {siteConfig.name}

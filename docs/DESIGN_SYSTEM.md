@@ -17,6 +17,13 @@ A bright, real clinic: white marble, gold trim, fresh green, healthy skin. Premi
 | `mint` | `#ECFDEE` | Product flyers | Soft backgrounds |
 | `gold` | `#C9A227` | Jar lids, shelf trim; approximate | Fine lines, small details |
 | `paper` | `#FAFCFA` | Product flyers | Page background |
+| `leaf-deep` | `#00560F` | Darker leaf | Hover on leaf, text on mint |
+| `muted` | `#556152` | Forest tint | Supporting text on light |
+| `fog` | `#B9C7B5` | Forest tint | Supporting text on forest |
+| `edge` | `#76856F` | Forest tint | Control borders |
+| `line` | `#D6E0D4` | Forest tint | Dividers, skeletons, disabled fills |
+| `danger`, `danger-deep`, `danger-soft` | `#B3261E`, `#8C1D17`, `#FDECEB` | Added for feedback | Errors, destructive buttons |
+| `warning`, `warning-soft` | `#7A5200`, `#FDF3D7` | Added for feedback | Waiting states |
 
 Measured contrast ratios:
 
@@ -28,8 +35,33 @@ Measured contrast ratios:
 | lime on forest | 9.65 | Any text |
 | leaf on paper, or paper on leaf | 5.96 | Any text |
 | gold on forest | 5.17 | Any text |
+| muted on paper | 6.33 | Any text |
+| fog on forest | 7.09 | Any text |
+| danger on paper, or paper on danger | 6.34 | Any text |
+| danger on danger-soft | 5.72 | Any text |
+| warning on warning-soft | 6.25 | Any text |
+| edge on paper | 3.80 | Borders and icons, not text |
 | gold on paper | 2.35 | Decoration only |
+| leaf on forest | 2.04 | Never |
 | lime on paper | 1.26 | Never for text or icons |
+
+Put `data-surface="dark"` on every dark section. It switches the focus ring from leaf to lime.
+
+## Logo
+
+Files are in `public/images/logo`. Use the `Logo` component for the full logo.
+
+| File | Use | Colours |
+|---|---|---|
+| `symbol.svg` | Icons, small spaces, dark or coloured backgrounds | Lime |
+| `logo-on-light.svg` | Light backgrounds | Ink, with "Beauty" in leaf, like the product labels |
+| `logo-on-dark.svg` | Dark backgrounds | Lime symbol, paper text, "Beauty" in lime |
+
+- The shapes were traced from the roll-up banner in `larry-shoot/_00A6320`, the largest flat print of the logo. Camera perspective was removed by aligning it with the last frame of `Kenta Beauty 2 with domain.mp4`.
+- The side-by-side arrangement and its spacing come from the flyers.
+- The dark version matches the logo on the live site (`kentabeautyclinic.com/images/logo.png`), which is only 252px wide. The light version follows the product labels.
+- The cut-outs are transparent. Do not recolour, stretch or add effects.
+- After changing `symbol.svg`, run `npx tsx scripts/build-icons.mts` to rebuild the favicon and app icons.
 
 ## Type
 
@@ -43,19 +75,28 @@ Measured contrast ratios:
 - The logo's rounded leaf outline is the signature shape. Use it for image masks, the loader and the entrance transition, not on every card.
 - The thin gold curve from the flyers is a divider accent, at most once per view.
 - Spacing follows Tailwind's 4px scale.
-- Controls have 12px corners. Panels have 20px corners.
-- Shadows are soft and tinted with forest, not grey.
+- Controls have 12px corners (`rounded-control`). Panels have 20px corners (`rounded-panel`).
+- Shadows are soft and tinted with forest, not grey: `shadow-soft` for resting cards, `shadow-raised` for toasts and hovering items, `shadow-overlay` for dialogs and sheets.
 
 ## Motion
 
 - Motion explains where something came from or went. Remove it if it does neither.
 - Interface transitions take 150 to 300ms. Product focus takes about 900ms.
-- Animate `transform` and `opacity` only.
+- Duration tokens: `duration-fast` 150ms, `duration-base` 220ms, `duration-slow` 300ms, `duration-focus` 900ms.
+- Easing tokens: `ease-enter` for arriving, `ease-exit` for leaving, `ease-move` for travelling between two places.
+- Animate `transform` and `opacity` only. Colour changes are instant.
 - With `prefers-reduced-motion`, use cuts or short fades, and no smooth scrolling or camera travel.
 
 ## Components
 
-Build primitives in `src/components/ui`: button, icon button, input, select, textarea, checkbox, radio card, badge, dialog, sheet, tabs, table, skeleton, toast and empty state.
+Primitives are in `src/components/ui`: button, icon button, input, select, textarea, checkbox, radio card, badge, dialog, sheet, tabs, table, skeleton, toast and empty state. See them all with `npm run dev` at `/en/design-system`. The page returns 404 in production.
+
+- Style a link as a button with `buttonVariants` from `button-variants.ts`.
+- Pass `label`, `hint` and `error` to a field. It connects them for screen readers.
+- `loading` keeps keyboard focus and blocks repeat actions, except on a select, which is disabled while its options load.
+- Dialog and sheet use the native `<dialog>`. Set `dismissible={false}` while saving.
+- Call `showToast` for messages. An open dialog covers toasts, so show errors from a dialog inside it.
+- Every public page renders `<main id="main" tabIndex={-1}>` for the skip link. The site layout adds the header, footer and toasts.
 
 - Every control has default, hover, focus, active, disabled and loading states.
 - Touch targets are at least 44px.

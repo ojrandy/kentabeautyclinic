@@ -90,5 +90,5 @@ Each price equals the sum of its items. Do not advertise a saving.
 | 6 | Are "Turmeric Shower Gel" and "Turmeric Body Cream" the Turmeric Body Wash and Turmeric Body Butter? Prices match. | Assumed yes |
 | 7 | Real ingredient lists for products whose flyers say "Example List" | Hidden |
 | 8 | Packaging photos for Caramel and Half-Cast lotions, sunscreen and others without any | Shop only, with no invented packaging |
-| 9 | Vector logo and label print files | Redrawn from photos |
+| 9 | Vector logo and label print files | Logo traced from the roll-up banner; labels redrawn from photos |
 | 10 | Stock counts | Stock untracked |

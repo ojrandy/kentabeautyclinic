@@ -5,5 +5,37 @@
   },
   "home": {
     "placeholder": "Our showroom is being prepared."
+  },
+  "navigation": {
+    "label": "Main",
+    "home": "Kenta Beauty Clinic, home",
+    "shop": "Shop",
+    "services": "Services",
+    "about": "About",
+    "contact": "Contact",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "skipToContent": "Skip to content"
+  },
+  "footer": {
+    "tagline": "Skincare made in Cameroon.",
+    "explore": "Explore",
+    "talk": "Talk to us",
+    "whatsapp": "WhatsApp",
+    "call": "Call",
+    "location": "Buea, Cameroon",
+    "follow": "Follow us",
+    "newTab": "opens in a new tab",
+    "rights": "© {year} Kenta Beauty Clinic"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "ui": {
+    "loading": "Loading",
+    "close": "Close",
+    "dismiss": "Dismiss message",
+    "optional": "optional",
+    "notifications": "Messages"
   }
 }

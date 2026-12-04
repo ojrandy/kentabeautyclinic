@@ -5,5 +5,37 @@
   },
   "home": {
     "placeholder": "Notre showroom est en préparation."
+  },
+  "navigation": {
+    "label": "Navigation principale",
+    "home": "Kenta Beauty Clinic, accueil",
+    "shop": "Boutique",
+    "services": "Services",
+    "about": "À propos",
+    "contact": "Contact",
+    "menu": "Menu",
+    "openMenu": "Ouvrir le menu",
+    "skipToContent": "Aller au contenu"
+  },
+  "footer": {
+    "tagline": "Des soins de la peau fabriqués au Cameroun.",
+    "explore": "Découvrir",
+    "talk": "Parlez-nous",
+    "whatsapp": "WhatsApp",
+    "call": "Appeler",
+    "location": "Buea, Cameroun",
+    "follow": "Suivez-nous",
+    "newTab": "s’ouvre dans un nouvel onglet",
+    "rights": "© {year} Kenta Beauty Clinic"
+  },
+  "language": {
+    "label": "Langue"
+  },
+  "ui": {
+    "loading": "Chargement",
+    "close": "Fermer",
+    "dismiss": "Fermer le message",
+    "optional": "facultatif",
+    "notifications": "Messages"
   }
 }

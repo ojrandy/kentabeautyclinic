@@ -2,19 +2,72 @@
 
 /* Brand tokens. Source of truth: docs/DESIGN_SYSTEM.md */
 @theme {
+  /* Brand */
   --color-lime: #adf802;
   --color-leaf: #007215;
+  --color-leaf-deep: #00560f;
   --color-forest: #1f3a1b;
   --color-ink: #201e1f;
   --color-mint: #ecfdee;
   --color-gold: #c9a227;
   --color-paper: #fafcfa;
 
+  /* Neutrals, tinted with forest */
+  --color-muted: #556152;
+  --color-fog: #b9c7b5;
+  --color-edge: #76856f;
+  --color-line: #d6e0d4;
+
+  /* Feedback */
+  --color-danger: #b3261e;
+  --color-danger-deep: #8c1d17;
+  --color-danger-soft: #fdeceb;
+  --color-warning: #7a5200;
+  --color-warning-soft: #fdf3d7;
+
   --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-montserrat-alternates), var(--font-sans);
+
+  /* Shape */
+  --radius-control: 12px;
+  --radius-panel: 20px;
+
+  /* Depth, tinted with forest */
+  --shadow-soft: 0 1px 2px rgb(31 58 27 / 0.06), 0 2px 8px rgb(31 58 27 / 0.06);
+  --shadow-raised:
+    0 2px 4px rgb(31 58 27 / 0.06), 0 10px 28px rgb(31 58 27 / 0.12);
+  --shadow-overlay:
+    0 4px 10px rgb(31 58 27 / 0.1), 0 24px 64px rgb(31 58 27 / 0.24);
+
+  /* Motion */
+  --transition-duration-fast: 150ms;
+  --transition-duration-base: 220ms;
+  --transition-duration-slow: 300ms;
+  --transition-duration-focus: 900ms;
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 @layer base {
+  :root {
+    --focus-ring: var(--color-leaf);
+  }
+
+  /* Leaf is only 2.04:1 on forest, so dark sections switch the ring to lime. */
+  [data-surface="dark"] {
+    --focus-ring: var(--color-lime);
+  }
+
+  [data-surface="light"] {
+    --focus-ring: var(--color-leaf);
+  }
+
+  html:has(dialog:modal) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
+
   body {
     background: var(--color-paper);
     color: var(--color-ink);
@@ -22,7 +75,12 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-leaf);
+    outline: 3px solid var(--focus-ring);
     outline-offset: 3px;
+  }
+
+  button:not(:disabled, [aria-disabled="true"]),
+  summary {
+    cursor: pointer;
   }
 }
