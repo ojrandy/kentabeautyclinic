@@ -18,6 +18,7 @@ Server actions are for our own UI. Route handlers are for other callers. This is
 | `submitPaymentProof` | Order token, transaction ID, path | New order status |
 
 - `createOrder` ignores any price sent by the client.
+- The order token is `HMAC-SHA256(ORDER_LINK_SECRET, idempotency key)`, and the database stores only its SHA-256 hash. A retry and a later email can then rebuild the same link without storing it. Add `ORDER_LINK_SECRET` in 3.5.
 - Cash on delivery is refused where the zone does not allow it. Mobile money is refused if the method has no active account.
 - Screenshots go directly to private storage, so they do not pass through the server function's body limit. The server then checks the real file type and size before accepting the proof.
 - All three are rate limited. Limits are in [SECURITY.md](SECURITY.md).

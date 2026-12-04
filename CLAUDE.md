@@ -30,6 +30,7 @@ If a doc and the code disagree, find out which is right and fix the other in the
 npm run dev          # http://localhost:3000
 npm run check        # lint, types, unit tests, build
 npm run test:e2e     # Playwright
+npm run test:db      # migrations, access and order functions on a temporary Postgres
 npm run format
 npm run db:push      # push migrations to the linked Supabase project
 npm run db:types     # regenerate src/types/database.ts

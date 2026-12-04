@@ -7,6 +7,7 @@ Test what would cost the clinic an order, money or trust.
 | Command | Runs |
 |---|---|
 | `npm run check` | Lint, types, unit tests and production build. Required before a task is done. |
+| `npm run test:db` | Database tests in `supabase/tests`, on a temporary local Postgres. Run it after any change in `supabase`. |
 | `npm run test` | Unit tests beside the code, named `*.test.ts` |
 | `npm run test:e2e` | Playwright on desktop and mobile sizes |
 | `npm run format` | Formats the code |
@@ -21,7 +22,7 @@ On a new machine, run `npx playwright install chromium` once.
 - Validation schemas, including Cameroon phone numbers
 - Showroom focus states, including interruption
 
-**Database, against the development project**
+**Database, with `npm run test:db`**
 - `create_order` ignores client prices, handles stock races and respects the idempotency key
 - Row level security for visitor, staff and owner
 

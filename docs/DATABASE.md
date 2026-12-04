@@ -1,6 +1,6 @@
 # Database
 
-Supabase Postgres. This is the target design. Migrations in `supabase/migrations` become the truth once written, and this file must match them.
+Supabase Postgres. The migrations in `supabase/migrations` are the truth, and this file must match them. They are tested locally but not yet pushed to a Supabase project.
 
 ## Conventions
 
@@ -8,6 +8,8 @@ Supabase Postgres. This is the target design. Migrations in `supabase/migrations
 - Primary keys are `uuid`. Times are `timestamptz`.
 - Translated text uses paired columns, `name_en` and `name_fr`.
 - Every table has row level security enabled.
+- New tables and functions start closed. Grant access on purpose in the migration that adds them.
+- Helpers that the API must never expose live in the `private` schema.
 - Never edit a migration that has been pushed. Add a new one.
 
 ## Tables
@@ -18,20 +20,21 @@ Supabase Postgres. This is the target design. Migrations in `supabase/migrations
 |---|---|
 | `categories` | `slug`, `name_en`, `name_fr`, `sort_order` |
 | `products` | `slug`, `category_id`, names, descriptions, benefits, usage and precautions in both languages, `ingredients`, `status` (`draft`, `active`, `archived`), `adults_only`, `showroom_key`, `sort_order` |
-| `product_variants` | `product_id`, `size_label`, `price_xaf` (null until known), `is_default`, `available`, `track_stock`, `stock`, `low_stock_at` |
+| `product_variants` | `product_id`, `size_label_en`, `size_label_fr`, `price_xaf` (null until known), `is_default`, `available`, `track_stock`, `stock`, `low_stock_at` |
 | `product_images` | `product_id`, `path`, `alt_en`, `alt_fr`, `sort_order` |
 | `sets` | `slug`, names and descriptions, `price_xaf`, `status`, `sort_order` |
 | `set_items` | `set_id`, `variant_id`, `quantity` |
 
-A product cannot become `active` without at least one priced variant and both names. Stock starts untracked, because the client has not supplied counts; `available` then works as a simple on/off switch.
+A product cannot become or stay `active` without at least one priced variant and both names. A set needs a price, both names and contents. Products, sizes and sets that were ordered cannot be deleted; archive them. Stock starts untracked, because the client has not supplied counts; `available` then works as a simple on/off switch.
 
 **Orders**
 
 | Table | Main columns |
 |---|---|
-| `orders` | `number` (`KBC-000123`), `access_token_hash`, `idempotency_key` (unique), customer name, phone, optional email, `locale`, zone and address snapshot, `subtotal_xaf`, `delivery_fee_xaf` (null until quoted), `total_xaf`, `payment_method`, `status`, `customer_note` |
-| `order_items` | `order_id`, `variant_id` or `set_id`, name and size snapshot, `unit_price_xaf`, `quantity` |
-| `payment_proofs` | `order_id`, `transaction_id`, `storage_path`, `status` (`pending`, `approved`, `rejected`), `rejection_reason`, `reviewed_by`, `reviewed_at` |
+| `orders` | `number` (`KBC-000123`), `access_token_hash`, `idempotency_key` (unique), customer name, phone, optional email, `locale`, zone and address snapshot, `subtotal_xaf`, `delivery_fee_xaf` (null until quoted), `total_xaf` (calculated column), `payment_method`, `status`, `customer_note` |
+| `order_items` | `order_id`, `variant_id` or `set_id`, name and size snapshot in both languages, `unit_price_xaf`, `quantity`, `line_total_xaf` |
+| `stock_reservations` | `order_id`, `variant_id`, `quantity`: exactly what the order took, so cancelling returns the right amount even if a set has changed |
+| `payment_proofs` | `order_id`, `method`, `transaction_id`, `transaction_key` (the ID in capitals without spaces or symbols), `storage_path`, `status` (`pending`, `approved`, `rejected`), `rejection_reason`, `reviewed_by`, `reviewed_at` |
 | `order_events` | `order_id`, `type`, `from_status`, `to_status`, `actor_id`, `note`, `created_at` |
 
 **Operations**
@@ -39,10 +42,10 @@ A product cannot become `active` without at least one priced variant and both na
 | Table | Main columns |
 |---|---|
 | `profiles` | `id` (auth user), `full_name`, `role` (`owner`, `staff`), `active` |
-| `delivery_zones` | names, `mode` (`fixed`, `quote`), `fee_xaf`, `cod_allowed`, `active`, `sort_order` |
+| `delivery_zones` | names, `mode` (`fixed`, `quote`), `fee_xaf` (fixed only), `cod_allowed` (fixed only), `active`, `sort_order` |
 | `payment_accounts` | `method` (`mtn_momo`, `orange_money`), `number`, `account_name`, `active` |
 | `site_settings` | One row: order email, WhatsApp numbers, announcement text |
-| `email_outbox` | `dedupe_key` (unique), `template`, `recipient`, `locale`, `payload`, `status`, `attempts`, `next_attempt_at`, `last_error` |
+| `email_outbox` | `dedupe_key` (unique), `template`, `order_id`, `recipient` (null for clinic emails: the sender uses the current order address), `locale`, `payload`, `status`, `attempts`, `next_attempt_at`, `last_error` |
 | `audit_log` | `actor_id`, `action`, `entity`, `entity_id`, `before`, `after` |
 | `rate_limits` | `key`, `window_start`, `count` |
 
@@ -68,13 +71,18 @@ Status changes only through database functions that check the caller, the curren
 | `submit_payment_proof` | Adds a proof and moves the order to `payment_review` |
 | `review_payment_proof` | Approves or rejects. Approval records who did it. |
 | `set_delivery_quote` | Sets the fee and total, then moves to `awaiting_payment` |
-| `advance_order` | Makes the next allowed status change |
+| `advance_order` | Makes the next allowed status change. The caller passes the status it was showing, so a double tap moves one step. |
 | `cancel_order` | Cancels and returns reserved stock |
+| `add_order_note` | Adds a staff note to the history |
+| `check_rate_limit` | Counts an attempt and says whether it is allowed |
 | `is_staff`, `is_owner` | Used by security policies |
 
 - Tracked stock is reserved when the order is created and returned on cancellation. A set reserves each item inside it.
 - Transaction IDs are normalised before comparison. A reused one raises a warning during review, and the same ID cannot be approved twice for one method.
-- Only the server may call `create_order` and `submit_payment_proof`. `execute` is revoked from public roles.
+- Functions raise the codes in [API.md](API.md) as their error message. The detail may name the field or the item.
+- The database also refuses to remove the last owner (`last_owner`), the last price of an active product (`active_product_needs_price`) and the contents of an active set (`active_set_needs_items`).
+- Changes to payment accounts, zones, settings, profiles and prices are written to `audit_log` automatically.
+- Only the server may call `create_order`, `submit_payment_proof` and `check_rate_limit`. `execute` is revoked from public roles.
 
 ## Access
 
@@ -85,6 +93,7 @@ Status changes only through database functions that check the caller, the curren
 | Orders, proofs, customers | None; the server checks the order token | Read, change through functions | Same |
 | Profiles, settings | None | Read own profile and settings | All |
 | Audit log | None | None | Read |
+| Email queue, rate limits | None | None | None; server only |
 
 ## Storage
 
@@ -95,7 +104,11 @@ Status changes only through database functions that check the caller, the curren
 
 ## Workflow
 
+`npm run test:db` applies every migration to an empty, temporary Postgres 17 and tests it. It needs no Docker, account or keys. `supabase/tests/supabase-shim.sql` stands in for the parts of Supabase that the migrations use.
+
 Docker is not installed, so there is no local Supabase stack. Use a separate development project in the cloud.
+
+**Once the development project exists:** link it, check that the reference is the development one, then run `npm run db:push` and `npm run db:types`. The current `src/types/database.ts` was generated from the test database by the same Supabase generator. Turn off public sign-up in the project's Auth settings.
 
 ```bash
 npx supabase login
