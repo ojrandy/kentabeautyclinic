@@ -73,6 +73,32 @@ Blender is at `/Applications/Blender.app/Contents/MacOS/Blender` (4.5 LTS). It r
 5. Compress with `gltf-transform`: Meshopt geometry and WebP textures.
 6. Only compressed output goes to `public/models` and `public/textures`.
 
+### Product models
+
+`npm run models` rebuilds every product, and `npm run models -- <slug>` rebuilds one. It draws the labels, builds in Blender, compresses, and prints sizes and triangle counts.
+
+| File | Holds |
+|---|---|
+| `scripts/build-labels.mts` | Label artwork in real millimetres, saved to `blender/textures/labels` |
+| `blender/scripts/kenta/containers.py` | One function per container family |
+| `blender/scripts/kenta/materials.py` | Shared materials and generated textures |
+| `blender/scripts/kenta/products.py` | What each product is made of |
+| `blender/scripts/render_product.py` | Renders a product from its photo's angle into `blender/renders` |
+
+- Each `public/models/products/<slug>.glb` holds two nodes: `product__<slug>` in full detail, and `product__<slug>__shelf` for the shelves. Both face the camera and stand on the origin. Show one and hide the other.
+- The files need `MeshoptDecoder`. Use neutral tone mapping, which the test renders also use, so label greens stay true.
+- Contents touch the inside of the container. A gap acts as a mirror and turns them grey.
+- Contents are solid, not transparent, because Three.js does not draw one transmissive object behind another.
+- Label titles use Nunito Sans and small text uses Urbanist. Both are the closest open fonts to the print, not confirmed originals.
+- Side and back text, such as ingredients, is left out until the client sends the label files. No photo shows it completely.
+- Sizes are estimated from photos and typical packaging. Measure the real containers if exact scale matters.
+
+| Product | File | Full detail | Shelf |
+|---|---|---|---|
+| Whitening Black Soap | 339 KB | 42,640 triangles | 5,056 |
+| Radiant Glow Oil | 214 KB | 30,956 triangles | 4,604 |
+| Rejuvenating and Repair Black Soap | 138 KB | 23,664 triangles | 2,400 |
+
 Products stay live, with physically based materials and an environment map. Use transmission only on the focused product. Shelf copies use cheaper glass. Repeated stock is instanced.
 
 ## Budgets

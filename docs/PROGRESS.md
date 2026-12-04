@@ -4,8 +4,8 @@ The project's memory between sessions. Read it first and update it last.
 
 ## Now
 
-- **Stage:** Day 1. The design foundation is done. The database is written and tested locally.
-- **Next:** Prompt 1.4 in [Prompt.md](../Prompt.md), then 1.5. The user wants to see the design first.
+- **Stage:** Day 1. The design foundation is done. The database is written and tested locally. Three product models are done.
+- **Next:** Prompt 1.5 in [Prompt.md](../Prompt.md), then the client approves the realism.
 - **Postponed by the user:** everything that needs Supabase keys. That is the last step of 1.2 (link, push, regenerate types) and 1.3.
 
 ## Tasks
@@ -19,7 +19,7 @@ The project's memory between sessions. Read it first and update it last.
 - [x] 1.1 Design foundation
 - [!] 1.2 Database: written and tested; pushing it waits for a Supabase project
 - [ ] 1.3 Catalogue seed
-- [ ] 1.4 Blender pipeline and three products
+- [x] 1.4 Blender pipeline and three products
 - [ ] 1.5 Shelf section and product focus
 - [ ] Gate: client approves realism
 
@@ -76,6 +76,8 @@ The project's memory between sessions. Read it first and update it last.
 | 2026-12-04 | Database tests run on `embedded-postgres` with `pg` (development only) | Real simultaneous connections without Docker or keys; about 300 MB installed, never shipped |
 | 2026-12-04 | Size labels have English and French columns | "Big size" needs translating |
 | 2026-12-04 | Order links are derived from a server secret | Retries and emails need the link, and only its hash may be stored |
+| 2026-12-04 | `@gltf-transform/core`, `@gltf-transform/extensions` and `meshoptimizer` listed as development packages | The model script uses them; they were already installed by the command line tool |
+| 2026-12-04 | Label text that no photo shows completely is left out | An ingredient list must not be guessed |
 
 Questions for the client are listed in [CONTENT.md](CONTENT.md#open-questions).
 
@@ -88,6 +90,7 @@ Questions for the client are listed in [CONTENT.md](CONTENT.md#open-questions).
 
 Newest first. One short entry per task: what changed, how it was checked, what is left.
 
+- **2026-12-04, 1.4:** Built the label and model pipeline, and three products from three container families. Compared each render with its reference photo, and loaded the compressed files in Three.js from the front, side and back, in both detail levels, without errors. Left: label fonts are close matches, and the dimensions are estimates.
 - **2026-12-04, 1.2:** Wrote six migrations, the order functions, access rules, storage buckets, three Supabase clients and the types. 83 database tests pass on an empty Postgres 17, covering visitor, former staff, staff and owner access, every status move, the last item, repeated keys and reused transaction IDs. Removing each lock on purpose made a test fail. Left: nothing has run on a real Supabase project yet, including Realtime and Storage.
 - **2026-12-04, 1.1:** Traced the logo into three SVGs and built the icons and web manifest. Finished the tokens, 15 primitives, header, footer, language switch and the development page at `/design-system`. Typed the next-intl locale and message keys. Compared the logo with the banner, the animation and the flyers. Checked the page by keyboard, with axe, and by screenshot at 390px and 1440px in both languages. Left: a fluent speaker checks the French.
 - **2026-12-03, 0.1:** Scaffolded the app, organised brand files under `brand/`, and wrote the documentation. Lint, types, unit tests, build and browser tests in both languages pass.

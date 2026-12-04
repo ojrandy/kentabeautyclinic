@@ -51,3 +51,5 @@ next-env.d.ts
 /blender/renders/*
 !/blender/renders/.gitkeep
 *.blend1
+/blender/textures/generated/
+__pycache__/
