@@ -3,9 +3,6 @@
     "title": "Kenta Beauty Clinic | Skincare made in Cameroon",
     "description": "Soaps, body butters, creams, serums and glow oils from Kenta Beauty Clinic, with delivery in Buea and beyond."
   },
-  "home": {
-    "placeholder": "Our showroom is being prepared."
-  },
   "navigation": {
     "label": "Main",
     "home": "Kenta Beauty Clinic, home",
@@ -37,5 +34,30 @@
     "dismiss": "Dismiss message",
     "optional": "optional",
     "notifications": "Messages"
+  },
+  "showroom": {
+    "title": "Step inside Kenta Beauty Clinic",
+    "intro": "Scroll to walk up to our shelf in Buea. Every product is real, down to the label.",
+    "scrollHint": "Scroll to explore",
+    "shelfTitle": "Our shelf",
+    "shelfText": "Choose a product to see it up close.",
+    "staticText": "Tap a product to see it up close.",
+    "productsLabel": "Products on this shelf",
+    "view": "View {name}",
+    "loading": "Setting up the showroom",
+    "close": "Close",
+    "turnLeft": "Turn left",
+    "turnRight": "Turn right",
+    "dragHint": "Drag to turn it",
+    "benefits": "Benefits",
+    "usage": "How to use",
+    "precautions": "Precautions",
+    "ingredients": "Ingredients",
+    "quantity": "Quantity",
+    "decrease": "One fewer",
+    "increase": "One more",
+    "addToCart": "Add to cart",
+    "cartSoon": "Online ordering opens soon. Message us on WhatsApp to order today.",
+    "price": "Price"
   }
 }

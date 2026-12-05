@@ -9,7 +9,7 @@ from . import geometry as g
 from . import materials as m
 
 
-def _segments(detail, hero=128, shelf=32):
+def _segments(detail, hero=128, shelf=24):
     return hero if detail == "hero" else shelf
 
 
@@ -70,7 +70,7 @@ def jar_metal_lid(slug, contents, label, detail="hero", radius=35, body=82):
             label["height"],
             label["start"],
             label["width"],
-            _segments(detail, 128, 48),
+            _segments(detail, 128, 32),
         ),
     ]
 
@@ -145,7 +145,7 @@ def tub_white(slug, label, detail="hero", radius=42.7, height=59):
             label["height"],
             label["start"],
             label["width"],
-            _segments(detail, 128, 48),
+            _segments(detail, 128, 32),
             radius_top=radius - taper * 0.06 + 0.12,
         ),
     ]
@@ -185,7 +185,7 @@ def tub_white(slug, label, detail="hero", radius=42.7, height=59):
 def bottle_mist(slug, contents, label, detail="hero", radius=19, shoulder=99.2,
                 fill=96.6):
     """Slim bottle with a gold collar, white pump and clear cap."""
-    n, steps = _segments(detail, 96, 28), _fillet_steps(detail)
+    n, steps = _segments(detail, 96, 20), _fillet_steps(detail)
     clear = m.clear("clear_bottle", "#fbfaf7", ior=1.5)
     cap_clear = m.clear("clear_cap", "#f7f8f9", ior=1.46)
     gold = m.gold_polished()
@@ -244,7 +244,7 @@ def bottle_mist(slug, contents, label, detail="hero", radius=19, shoulder=99.2,
             label["height"],
             label["start"],
             label["width"],
-            _segments(detail, 96, 40),
+            _segments(detail, 96, 28),
         ),
     ]
 

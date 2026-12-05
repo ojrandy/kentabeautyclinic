@@ -9,7 +9,7 @@ Test what would cost the clinic an order, money or trust.
 | `npm run check` | Lint, types, unit tests and production build. Required before a task is done. |
 | `npm run test:db` | Database tests in `supabase/tests`, on a temporary local Postgres. Run it after any change in `supabase`. |
 | `npm run test` | Unit tests beside the code, named `*.test.ts` |
-| `npm run test:e2e` | Playwright on desktop and mobile sizes |
+| `npm run test:e2e` | Playwright on desktop and mobile sizes. On a Mac it uses the GPU; elsewhere the 3D view renders in software and is slow. |
 | `npm run format` | Formats the code |
 
 On a new machine, run `npx playwright install chromium` once.

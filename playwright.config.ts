@@ -4,7 +4,17 @@ export default defineConfig({
   testDir: "./e2e",
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
-  use: { baseURL: "http://localhost:3000", trace: "on-first-retry" },
+  // Each browser renders the 3D showroom in software, which is heavy.
+  workers: 2,
+  use: {
+    baseURL: "http://localhost:3000",
+    trace: "on-first-retry",
+    // Real GPU on a Mac. Elsewhere the 3D view renders in software, much slower.
+    launchOptions:
+      process.platform === "darwin"
+        ? { args: ["--use-angle=metal", "--ignore-gpu-blocklist"] }
+        : {},
+  },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },

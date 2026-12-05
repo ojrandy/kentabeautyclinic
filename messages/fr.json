@@ -3,9 +3,6 @@
     "title": "Kenta Beauty Clinic | Soins de la peau du Cameroun",
     "description": "Savons, beurres corporels, crèmes, sérums et huiles éclat de Kenta Beauty Clinic, avec livraison à Buea et au-delà."
   },
-  "home": {
-    "placeholder": "Notre showroom est en préparation."
-  },
   "navigation": {
     "label": "Navigation principale",
     "home": "Kenta Beauty Clinic, accueil",
@@ -37,5 +34,30 @@
     "dismiss": "Fermer le message",
     "optional": "facultatif",
     "notifications": "Messages"
+  },
+  "showroom": {
+    "title": "Entrez chez Kenta Beauty Clinic",
+    "intro": "Faites défiler pour vous approcher de notre étagère à Buea. Chaque produit est réel, jusqu’à l’étiquette.",
+    "scrollHint": "Faites défiler pour découvrir",
+    "shelfTitle": "Notre étagère",
+    "shelfText": "Choisissez un produit pour le voir de près.",
+    "staticText": "Touchez un produit pour le voir de près.",
+    "productsLabel": "Produits de cette étagère",
+    "view": "Voir {name}",
+    "loading": "Préparation du showroom",
+    "close": "Fermer",
+    "turnLeft": "Tourner à gauche",
+    "turnRight": "Tourner à droite",
+    "dragHint": "Faites-le glisser pour le tourner",
+    "benefits": "Bienfaits",
+    "usage": "Utilisation",
+    "precautions": "Précautions",
+    "ingredients": "Ingrédients",
+    "quantity": "Quantité",
+    "decrease": "Un de moins",
+    "increase": "Un de plus",
+    "addToCart": "Ajouter au panier",
+    "cartSoon": "La commande en ligne arrive bientôt. Écrivez-nous sur WhatsApp pour commander dès aujourd’hui.",
+    "price": "Prix"
   }
 }

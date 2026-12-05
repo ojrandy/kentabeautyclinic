@@ -92,4 +92,5 @@ Each price equals the sum of its items. Do not advertise a saving.
 | 8 | Packaging photos for Caramel and Half-Cast lotions, sunscreen and others without any | Shop only, with no invented packaging |
 | 9 | Vector logo and label print files | Logo traced from the roll-up banner; label fronts redrawn from photos, with side and back text left out |
 | 10 | Stock counts | Stock untracked |
+| 12 | Whitening Black Soap lists "kojic dip" and "soap whitening powder". What exactly are they? | Shown as printed on the flyer |
 | 11 | The labels say "Restore's your skin's" and "moisturizesand". Correct them on the 3D models? | Copied exactly as printed |

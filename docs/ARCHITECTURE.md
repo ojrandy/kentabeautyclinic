@@ -53,7 +53,9 @@ docs/               Project documentation
 e2e/                Playwright tests
 messages/           en.json and fr.json
 public/             Optimised, served files only
-  models/ textures/ showroom-fallback/ images/ videos/
+  models/ textures/ images/ videos/
+  images/showroom/  Stills of the showroom, captured from the 3D view
+  images/products/  Product stills rendered in Blender
 scripts/            Node asset and maintenance scripts
 supabase/           Config, migrations and seed data
 src/

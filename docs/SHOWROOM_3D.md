@@ -99,6 +99,40 @@ Blender is at `/Applications/Blender.app/Contents/MacOS/Blender` (4.5 LTS). It r
 | Radiant Glow Oil | 214 KB | 30,956 triangles | 4,604 |
 | Rejuvenating and Repair Black Soap | 138 KB | 23,664 triangles | 2,400 |
 
+### Shelf section
+
+`npm run models -- shelf` rebuilds it. It takes about eight minutes, mostly baking.
+
+- The marble is the clinic's own vinyl. `scripts/build-marble.mts` lifts it from the drawer front in `larry-shoot/_00A6320`, paints out the handle, removes the room's light, and finds the gold foil. Each compartment shows its own flip of the print, so repeats are hard to see and the joins fall at the shelf boards.
+- `blender/scripts/build_shelf.py` builds the unit, wall and floor at the sizes in `src/features/showroom/layout.json`, which the website also reads. It bakes their light into one emissive texture per surface. Reflections, the gold trim and everything that moves stay live.
+- The stock layout is `src/features/showroom/stock.ts`. Each product's light version is drawn once per part with instancing.
+- Contact shadows under the stock are drawn once, when the scene loads.
+- `npx tsx scripts/capture-showroom.mts` saves the stills in `public/images/showroom` from the 3D view itself, so the first paint matches the scene. Run it against the running site after any change to the shelf, stock or cameras.
+
+### Measured on 5 December 2026
+
+On a 2019 MacBook Pro with its GPU, in Chrome, at 1440 x 900 and on a Pixel 7 profile. No real phone has been tested yet.
+
+| Measure | Result | Budget |
+|---|---|---|
+| First paint of the still | 0.1 to 0.2 s | 2.5 s on 4G |
+| Download, 3D view | 2.3 MB | 6 MB first, 15 MB total |
+| Download, still view | 0.5 MB, with no 3D code | |
+| Draw calls | 22 exploring, 49 focused | 120 |
+| Triangles in view | 204k exploring, 246k focused | 350k |
+| Frame rate | 60 | 60 desktop, 30 Android |
+
+The glass on the focused product makes the GPU draw the scene a second time, so it processes about 450k triangles a frame while focused.
+
+### Product focus, as built
+
+- `src/features/showroom/store.ts` holds the focus state. Closing midway only flips the target, so the product turns round from wherever it is.
+- Reopening the same product on its way back turns it round. Another product waits until the first is back.
+- The panel is a native modal dialog. Its empty part catches drags to turn the product, and a plain click there closes it. A click within 300 ms of opening is ignored, because it is the end of a double click.
+- `?product=<slug>` is pushed on open. Close, Escape and a click outside go back in history, so Back never reopens it.
+- The still view shows a rendered photo of the product in the panel. Stills come from `npm run models`.
+- Not built yet: depth blur on the high tier, Lenis smooth scrolling, the station menu and "Skip to shop" (Prompt 3.1).
+
 Products stay live, with physically based materials and an environment map. Use transmission only on the focused product. Shelf copies use cheaper glass. Repeated stock is instanced.
 
 ## Budgets
@@ -117,11 +151,11 @@ Products stay live, with physically based materials and an environment map. Use 
 
 | Tier | For | Differences |
 |---|---|---|
-| High | Desktop with a capable GPU | Full textures, depth blur, transmission on focus |
+| High | Desktop with a capable GPU | Full textures, depth blur (not built yet), transmission on focus |
 | Medium | Good phones | Half-size textures, CSS blur, no postprocessing |
 | Static | No WebGL 2, data saver, reduced motion, or sustained low frame rate | Pre-rendered views from the same cameras with tappable products |
 
-Start from a conservative guess and step down if frame rate stays low. All tiers open the same detail panel and can buy every product.
+Reduced motion, data saver or no WebGL 2 start on the still view. The 3D view lowers its resolution below 26 fps (45 on fast screens), and switches to the still view only if it is still too slow at the lowest resolution. All tiers open the same detail panel and can buy every product.
 
 ## Accessibility
 

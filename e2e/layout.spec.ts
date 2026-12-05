@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 
 test("language switch keeps the page, query and anchor", async ({ page }) => {
   await page.goto("/en?category=soap#main");
+  // The switch needs the page's script. The canvas only appears once it runs.
+  await expect(page.locator("canvas")).toBeVisible({ timeout: 60_000 });
   await page
     .getByRole("contentinfo")
     .getByRole("link", { name: "Français" })
@@ -22,6 +24,7 @@ test("phone menu opens, closes and returns focus", async ({
 }) => {
   test.skip(!isMobile, "The menu button only shows on small screens");
   await page.goto("/fr");
+  await expect(page.locator("canvas")).toBeVisible({ timeout: 60_000 });
   const opener = page.getByRole("button", { name: "Ouvrir le menu" });
   await opener.click();
   const menu = page.getByRole("dialog", { name: "Menu" });

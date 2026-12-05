@@ -1,0 +1,23 @@
+{
+  "_note": "Shared by Blender and the website. Metres, Y up, the shelf front at z = 0.",
+  "shelf": {
+    "width": 0.81,
+    "depth": 0.32,
+    "height": 2.0,
+    "panel": 0.018,
+    "board": 0.02,
+    "boards": [1.59, 1.21, 0.82, 0.43]
+  },
+  "cameras": {
+    "wide": {
+      "position": [0.06, 1.12, 3.25],
+      "target": [0, 1.0, 0],
+      "fov": 38
+    },
+    "bay": {
+      "position": [0.0, 1.45, 1.38],
+      "target": [0, 1.29, -0.12],
+      "fov": 38
+    }
+  }
+}

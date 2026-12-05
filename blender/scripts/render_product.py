@@ -2,6 +2,9 @@
 
 Blender --background --python blender/scripts/render_product.py -- <slug> [samples]
 Saves to blender/renders/<slug>.png, which git ignores.
+
+Blender --background --python blender/scripts/render_product.py -- <slug> <samples> still <out.png>
+renders a clean still on a transparent background for the website instead.
 """
 
 import math
@@ -77,13 +80,25 @@ def main():
     arguments = sys.argv[sys.argv.index("--") + 1 :]
     slug = arguments[0]
     samples = int(arguments[1]) if len(arguments) > 1 else 96
-    shot = SHOTS[slug]
+    shot = dict(SHOTS[slug])
+    still = len(arguments) > 3 and arguments[2] == "still"
+    if still:
+        # Front on with a slight turn, the product filling a tall frame.
+        height, width = {"whitening-black-soap": (98, 74), "rejuvenating-and-repair-black-soap": (72, 91),
+                         "radiant-glow-oil": (152, 39)}[slug]
+        # A 2:3 frame with a little room around the product.
+        view = max(width * 1.25, height * 1.12 * 2 / 3)
+        shot.update(distance=420, height=height * 0.62, look=height / 2,
+                    view=view, turn=-14, size=(600, 900), shift=0)
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     product = build(slug)
     product.rotation_euler.z = math.radians(shot["turn"])
     studio()
+    if still:
+        bpy.data.objects["sweep"].hide_render = True
+        scene.render.film_transparent = True
 
     camera = bpy.data.cameras.new("camera")
     camera.sensor_fit = "HORIZONTAL"
@@ -107,7 +122,11 @@ def main():
     # The website uses the same neutral tone mapping, which keeps label colours true.
     scene.view_settings.view_transform = "Khronos PBR Neutral"
     scene.view_settings.exposure = 0.1
-    output = Path(__file__).resolve().parents[1] / "renders" / f"{slug}.png"
+    output = (
+        Path(arguments[3])
+        if still
+        else Path(__file__).resolve().parents[1] / "renders" / f"{slug}.png"
+    )
     scene.render.filepath = str(output)
     bpy.ops.render.render(write_still=True)
     print("Saved", output)
