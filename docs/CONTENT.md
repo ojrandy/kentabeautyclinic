@@ -63,13 +63,23 @@ Each price equals the sum of its items. Do not advertise a saving.
 - Keep real product names, including "Whitening" and "Half-Cast", but do not write that lighter skin is better.
 - Several flyers label their ingredients "Example List". Do not publish those until the client confirms the real formula.
 - The client must check whitening products against the rules in Cameroon and each destination country.
-- Correct "Cofee" to "Coffee" everywhere, including the 3D label.
+- Correct "Cofee" to "Coffee" everywhere. The 3D Coffee Scrub uses the newer Kenta label from `mobile/kt8.jpg`, which spells it correctly. The older "kt beauty" label also says "100% pure & organic", which these rules do not allow.
 
 ## Languages
 
 - Every string exists in `messages/en.json` and `messages/fr.json`. Product text lives in the database.
 - French is written naturally, uses "vous", and is checked by a fluent speaker before launch.
 - Prices go through `formatXaf`.
+
+## Treatments
+
+Treatments are shown in the showroom's treatment suite and on the services page, and booked through WhatsApp only. They are not sold online, so they are not catalogue rows. Names and descriptions go in `messages/en.json` and `messages/fr.json`; prices and durations go in `src/config/treatments.ts`. A developer changes them. Moving them into the dashboard is a later option.
+
+The WhatsApp message names the treatment in the visitor's language. Nothing is shown until the client sends the list (question 13).
+
+## Showroom selection
+
+The showroom shows a curated selection of products, chosen in Prompt 2.1 from products with clear packaging photos and listed in [SHOWROOM_3D.md](SHOWROOM_3D.md). Every product, showcased or not, is in the shop.
 
 ## Images and video
 
@@ -94,3 +104,7 @@ Each price equals the sum of its items. Do not advertise a saving.
 | 10 | Stock counts | Stock untracked |
 | 12 | Whitening Black Soap lists "kojic dip" and "soap whitening powder". What exactly are they? | Shown as printed on the flyer |
 | 11 | The labels say "Restore's your skin's" and "moisturizesand". Correct them on the 3D models? | Copied exactly as printed |
+| 13 | Treatment list: names, prices, durations and what each involves. A photo of the treatment room would help. | Treatment suite shows "Treatments coming soon" with a WhatsApp link |
+| 14 | Figures for the editorial page, such as years open and clients served | The row of figures is left out |
+| 15 | Which packaging is current? Acne & Pimples Face Cream has pink, black and gold lids; Mango Body Butter has a gold-band and a black lid; the body lotion has white, pink pump, square gold pump and large pink bottles | Modelled from the clearest photo of each, listed in SHOWROOM_3D |
+| 16 | Which three products sell best, for the entrance podium? | Whitening Black Soap, Radiant Glow Oil and Stretch Mark Repair Cream, the three seen most in the client's photos |

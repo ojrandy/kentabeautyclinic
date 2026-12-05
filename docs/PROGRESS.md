@@ -5,7 +5,8 @@ The project's memory between sessions. Read it first and update it last.
 ## Now
 
 - **Stage:** Day 1. The design foundation is done. The database is written and tested locally. Three product models and the first shelf section are done.
-- **Next:** the client approves the realism (Day 1 gate). Then Prompt 2.1.
+- **Next:** Prompt 2.2. Send the client `blender/renders/comparison-2.1.jpg` and the 1.5 screenshots for the Day 1 gate, which the user chose not to wait for.
+- **Changed on 5 December:** the home page is now a flagship showroom with nine halls, three levels (showroom, hall, product) and a guided scroll tour, built from renders with only the focused product live. Day 2 and Day 3 prompts are rewritten. See [SHOWROOM_3D.md](SHOWROOM_3D.md).
 - **Postponed by the user:** everything that needs Supabase keys. That is the last step of 1.2 (link, push, regenerate types) and 1.3.
 
 ## Tasks
@@ -21,18 +22,17 @@ The project's memory between sessions. Read it first and update it last.
 - [ ] 1.3 Catalogue seed
 - [x] 1.4 Blender pipeline and three products
 - [x] 1.5 Shelf section and product focus
-- [ ] Gate: client approves realism
+- [ ] Gate: client approves realism (user chose to continue without waiting)
 
-**Day 2: build the clinic**
-- [ ] 2.1 Remaining containers and labels
-- [ ] 2.2 Full room
-- [ ] 2.3 Lighting, export, optimisation
-- [ ] 2.4 Static views
-- [ ] Gate: client approves room
+**Day 2: build the showroom**
+- [x] 2.1 Remaining containers, labels and showcase list
+- [ ] 2.2 Showroom and halls
+- [ ] Gate: client approves showroom
+- [ ] 2.3 Final renders, clips and tap areas
 
-**Day 3: journey and shop**
-- [ ] 3.1 Scroll journey
-- [ ] 3.2 Station content and sets
+**Day 3: showroom and shop**
+- [ ] 3.1 Showroom levels and tour
+- [ ] 3.2 Hall content, sets, treatments and editorial page
 - [ ] 3.3 Shop and product pages
 - [ ] 3.4 Cart
 - [ ] 3.5 Checkout
@@ -82,6 +82,20 @@ The project's memory between sessions. Read it first and update it last.
 | 2026-12-05 | Reduced motion, data saver and slow devices get a still view with tappable products | As specified; it downloads 0.5 MB and no 3D code |
 | 2026-12-05 | The React Compiler "immutability" lint rule is off in three scene files | Three.js changes objects in place every frame |
 | 2026-12-05 | Playwright runs two workers and uses the GPU on a Mac | Several software-rendered 3D pages at once starve the browser |
+| 2026-12-05 | The home page is a flagship showroom: nine halls, three levels, scroll tour plus free clicking. Replaces the nine-station clinic walk | User's direction, from a reference video; recommended concept accepted |
+| 2026-12-05 | Halls are Blender renders and short clips; only the focused product is live 3D | Film quality at any showroom size, and smooth on mid-range Android |
+| 2026-12-05 | The showroom shows a curated 15 to 25 products; the shop shows all of them | About 50 products at launch and more from the admin; shelves need models and renders |
+| 2026-12-05 | Adding a product to the showroom shelves is a developer re-render, not an admin task | Renders are fixed; names, prices and stock stay live |
+| 2026-12-05 | Treatments get a hall and are booked through WhatsApp only | User's direction; no booking table or deposit |
+| 2026-12-05 | No sound | User's direction; download size |
+| 2026-12-05 | Treatments live in the messages files and `src/config/treatments.ts`, changed by a developer | They are booked on WhatsApp, not sold, so they need no tables or admin screens at launch |
+| 2026-12-05 | Showroom clips are H.264 MP4 and fall back to a cut when they cannot play | Plays everywhere, including in-app browsers; iPhone Low Power Mode blocks autoplay |
+| 2026-12-05 | Tour text uses the existing display font, not a serif | Keeps the recorded type system |
+| 2026-12-05 | Continue to 2.1 before the client's Day 1 verdict | User's direction |
+| 2026-12-05 | Coffee Scrub uses the newer Kenta label (`kt8`) | The older label says "100% pure & organic", which the claims rules ban |
+| 2026-12-05 | Second sizes are separate models named `<showroom_key>--large` | `showroom_key` is unique per product |
+| 2026-12-05 | Sets appear as glass cards on the routine table | Every set includes a product with no packaging photo |
+| 2026-12-05 | Products without a price are modelled, with tap areas off | They are real packaging; prices are open questions 1 and 2 |
 
 Questions for the client are listed in [CONTENT.md](CONTENT.md#open-questions).
 
@@ -93,6 +107,10 @@ Questions for the client are listed in [CONTENT.md](CONTENT.md#open-questions).
 ## Log
 
 Newest first. One short entry per task: what changed, how it was checked, what is left.
+
+- **2026-12-05, 2.1:** Went through all 95 photos and chose 15 showcase products. Built 12 new models, 8 new container shapes (rounded-square shapes, a dropper hood and a soap sleeve) and 12 labels. Compared each with its photo over three rounds and fixed proportions, colours, spacing and shapes. All 15 files open with both nodes and their label, and the 12 new ones total 1.9 MB. Left: the client's verdict, which packaging is current (question 15), the best sellers (question 16), and a look at the new models in the browser scene, which loads only the first three until 3.1.
+
+- **2026-12-05, plan change:** Replaced the nine-station clinic walk with the flagship showroom after studying the user's reference video frame by frame. Updated SHOWROOM_3D, PRD, CONTENT (questions 13 and 14, treatments, showroom selection), ARCHITECTURE, DESIGN_SYSTEM (showroom overlays), DATABASE (`showroom_key`), TESTING, DEPLOYMENT (bandwidth), CLAUDE.md and the prompts for Days 2, 3 and 5.1. No code changed. Left: the showcase list (2.1), render time measured on one clip (2.2), and the treatment list and figures from the client.
 
 - **2026-12-05, 1.5:** Built the shelf section from the real marble print, with baked light, instanced stock, the scroll move, product focus, the panel, history links and the still view. 18 browser tests cover every way of closing, exact scroll return, Back, shared links, double clicks, closing mid-flight, resizing, reduced motion and staying in 3D. All budgets are met on this Mac. Left: real phones, depth blur, and the client's verdict on realism.
 - **2026-12-04, 1.4:** Built the label and model pipeline, and three products from three container families. Compared each render with its reference photo, and loaded the compressed files in Three.js from the front, side and back, in both detail levels, without errors. Left: label fonts are close matches, and the dimensions are estimates.

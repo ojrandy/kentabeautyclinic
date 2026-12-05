@@ -30,6 +30,17 @@ SHOTS = {
     "radiant-glow-oil": dict(
         distance=420, height=64, look=73.6, view=113, turn=-2, size=(1000, 1500), shift=-1.3
     ),
+    "stretch-mark-repair-cream": dict(
+        distance=250, height=52, look=38, view=104, turn=0, size=(1000, 1034), shift=0
+    ),
+}
+
+# The photo each shot is matched to, for side-by-side comparison.
+PHOTOS = {
+    "whitening-black-soap": "kareme-shoot/HA102248.jpg",
+    "rejuvenating-and-repair-black-soap": "kareme-shoot/HA102243.jpg",
+    "radiant-glow-oil": "kareme-shoot/HA102250.jpg",
+    "stretch-mark-repair-cream": "kareme-shoot/HA102246.jpg",
 }
 
 
@@ -76,24 +87,36 @@ def studio():
     area("right", (0.6, -0.25, 0.3), (0.3, 0.6), 2.4)
 
 
+def _size(product):
+    """Height and width of a built product, in millimetres."""
+    bpy.context.view_layer.update()
+    points = [
+        part.matrix_world @ Vector(corner)
+        for part in product.children
+        for corner in part.bound_box
+    ]
+    xs = [p.x for p in points]
+    zs = [p.z for p in points]
+    return (max(zs) - min(zs)) / MM, (max(xs) - min(xs)) / MM
+
+
 def main():
     arguments = sys.argv[sys.argv.index("--") + 1 :]
     slug = arguments[0]
     samples = int(arguments[1]) if len(arguments) > 1 else 96
-    shot = dict(SHOTS[slug])
     still = len(arguments) > 3 and arguments[2] == "still"
-    if still:
-        # Front on with a slight turn, the product filling a tall frame.
-        height, width = {"whitening-black-soap": (98, 74), "rejuvenating-and-repair-black-soap": (72, 91),
-                         "radiant-glow-oil": (152, 39)}[slug]
-        # A 2:3 frame with a little room around the product.
-        view = max(width * 1.25, height * 1.12 * 2 / 3)
-        shot.update(distance=420, height=height * 0.62, look=height / 2,
-                    view=view, turn=-14, size=(600, 900), shift=0)
-
+    shot = {} if still else dict(SHOTS.get(slug, {}))
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     product = build(slug)
+    if not shot:
+        # Front on, the product filling a tall frame: a still for the website,
+        # or a first comparison before a camera is matched to the photo.
+        height, width = _size(product)
+        # A 2:3 frame with a little room around the product.
+        view = max(width * 1.25, height * 1.12 * 2 / 3)
+        shot.update(distance=420, height=height * 0.62, look=height / 2,
+                    view=view, turn=-14 if still else 0, size=(600, 900), shift=0)
     product.rotation_euler.z = math.radians(shot["turn"])
     studio()
     if still:

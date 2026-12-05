@@ -40,6 +40,29 @@ def gold_polished():
     return _principled("gold_polished", "#e8c888", Metallic=1, Roughness=0.1)[0]
 
 
+def gold_shell():
+    """Polished gold seen from both sides, for open shapes like a dropper hood."""
+    material, _, created = _principled(
+        "gold_shell", "#e8c888", Metallic=1, Roughness=0.1
+    )
+    if created:
+        material.use_backface_culling = False
+    return material
+
+
+def chrome_light():
+    """The pale chrome collar of the body lotion: between silver and gold."""
+    return _principled("chrome_light", "#e6dcc8", Metallic=1, Roughness=0.08)[0]
+
+
+def beads():
+    """White exfoliating beads settled at the bottom of a serum."""
+    material, shader, created = _principled("serum_beads", "#f2f1ec", Roughness=0.8, IOR=1.45)
+    if created:
+        shader.inputs["Subsurface Weight"].default_value = 0.2
+    return material
+
+
 def plastic(name, colour, roughness=0.38):
     return _principled(name, colour, Roughness=roughness, IOR=1.49)[0]
 
@@ -54,9 +77,22 @@ def clear(name, colour="#ffffff", ior=1.49, roughness=0.02):
     return material
 
 
-def liquid(name, colour):
-    """Solid on purpose: a browser cannot draw a clear liquid inside a clear bottle."""
-    return _principled(name, colour, Roughness=0.16, IOR=1.46)[0]
+def liquid(name, colour, glow=0.0):
+    """Solid on purpose: a browser cannot draw a clear liquid inside a clear bottle.
+
+    A light liquid looks dull when solid, so `glow` adds a little light in its own
+    colour, standing in for light passing through it.
+    """
+    material, shader, created = _principled(name, colour, Roughness=0.16, IOR=1.46)
+    if created and glow:
+        shader.inputs["Emission Color"].default_value = (*_linear(colour), 1)
+        shader.inputs["Emission Strength"].default_value = glow
+    return material
+
+
+def cream(name, colour, roughness=0.45):
+    """Opaque creams and butters pressed against a clear wall."""
+    return _principled(name, colour, Roughness=roughness, IOR=1.45)[0]
 
 
 def printed_label(slug):
@@ -124,10 +160,20 @@ def _save(name, pixels, colour):
 
 def black_soap_paste():
     """Dark paste pressed against the jar, with smeared films and air gaps."""
-    material, shader, created = _principled("black_soap_paste", IOR=1.45)
+    return paste("black_soap_paste", 7, "#1a1311", "#46392f", "#4a2d1a", "#0d0a09")
+
+
+def coffee_scrub():
+    """Coffee grounds in oil: browner and grainier than black soap."""
+    return paste("coffee_scrub", 11, "#2a1a10", "#5a3a22", "#6b4426", "#140c07")
+
+
+def paste(name, seed, dark, film_colour, warm_colour, gap_colour):
+    """A paste pressed against a clear wall, with smeared films and air gaps."""
+    material, shader, created = _principled(name, IOR=1.45)
     if not created:
         return material
-    rng = np.random.default_rng(7)
+    rng = np.random.default_rng(seed)
     width, height = 2048, 1024
     base = _tiling_noise(rng, width, height, 13)
     film = _tiling_noise(rng, width, height, 15, stretch=0.7)
@@ -144,14 +190,15 @@ def black_soap_paste():
     def srgb(value):
         return np.array([int(value[i : i + 2], 16) / 255 for i in (1, 3, 5)])
 
-    colour = srgb("#1a1311") * np.ones((height, width, 3))
-    colour = colour * (1 - smear) + srgb("#46392f") * smear
-    colour = colour * (1 - warm * 0.5) + srgb("#4a2d1a") * warm * 0.5
-    colour = colour * (1 - gap) + srgb("#0d0a09") * gap
+    colour = srgb(dark) * np.ones((height, width, 3))
+    colour = colour * (1 - smear) + srgb(film_colour) * smear
+    colour = colour * (1 - warm * 0.5) + srgb(warm_colour) * warm * 0.5
+    colour = colour * (1 - gap) + srgb(gap_colour) * gap
     colour *= (0.82 + 0.36 * grain)[..., None]
     rough = 0.34 + 0.3 * smear[..., 0] + 0.25 * grain - 0.15 * gap[..., 0]
-    _image(material, shader, "Base Color", _save("black-soap-colour", colour, True))
+    files = name.removesuffix("_paste").replace("_", "-")
+    _image(material, shader, "Base Color", _save(f"{files}-colour", colour, True))
     _image(
-        material, shader, "Roughness", _save("black-soap-roughness", rough, False), False
+        material, shader, "Roughness", _save(f"{files}-roughness", rough, False), False
     )
     return material

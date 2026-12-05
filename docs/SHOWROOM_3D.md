@@ -1,6 +1,6 @@
 # 3D showroom
 
-The home page is a walk through the Kenta Beauty Clinic. This is the centrepiece of the project.
+The home page is the Kenta flagship showroom: a large, professional product showroom that visitors fly into, hall by hall, down to a single product in their hands. This is the centrepiece of the project.
 
 ## Reference
 
@@ -11,23 +11,73 @@ Study these before modelling:
 - `brand/photos/mobile/kenta9.jpg`: shelf depth, certificates, stacked tubs
 - `brand/photos/mobile/kenta11.jpg`: emerald seat, snake plant, rug
 
-Keep the white marble with gold veins, gold edge trim, stone tile floor, roll-up banner, framed certificates, snake plant, topiary ball and emerald seat. We may make the room larger, tidier and better lit. It must still be recognisable as this clinic.
+The showroom is much larger and grander than the real clinic, but built from its own materials: white marble with gold veins, gold edge trim, stone tile floor, roll-up banner, framed certificates, snake plant, topiary ball and emerald seats. Someone who knows the clinic must recognise it.
 
-## Journey
+The interaction model was inspired by a property website where you click a floor of a tower, the floor slides out as a cut-away model, and you fly into its rooms. We take the levels, the glass cards, the hover highlight, the room buttons and the reverse "back" flight. We do not copy its look.
 
-| # | Station | Shows |
+## Halls
+
+| # | Hall | Design | Shows |
+|---|---|---|---|
+| 1 | Entrance | Marble podium under spotlights | Three best sellers |
+| 2 | Face care gallery | Long wall of backlit marble niches, one product each | Cleansers, toner, serums, face creams, sunscreen |
+| 3 | Body care hall | Floor-to-ceiling shelving, stock shown in quantity | Lotions, body butters, stretch mark cream |
+| 4 | Soap and scrub bar | Counter-height marble bar with open tubs and bars | Black soaps, body wash, scrubs |
+| 5 | Glow oil room | Smaller, darker room, bottles on backlit glass | Glow oils |
+| 6 | Routine table | Long table with each set laid out as a routine | The four sets, each added in one tap |
+| 7 | Treatment suite | Calm room, treatment bed, soft light | Treatments, booked through WhatsApp |
+| 8 | Consultation lounge | Emerald seats, certificates, plants | Brand story, certificates, videos |
+| 9 | Counter | Reception counter with the banner | Delivery, WhatsApp, contact, shop link |
+
+## Levels
+
+The showroom has three levels. "Back" always plays the movement in reverse, so the visitor never loses their place.
+
+1. **Showroom.** The page opens on the closed building with the Kenta logo on a glass skylight. The roof lifts away and shows the whole showroom from above as a warm-lit cut-away model. Hovering a hall lights it and shows a frosted-glass card: hall name, product count and starting price from the database, and an "Enter" button. On touch, the first tap shows the card and the button enters.
+2. **Hall.** The camera flies down to eye level inside the hall. The view drifts slowly so it feels alive. Every showcased product can be tapped. A row of hall buttons along the bottom moves between halls without going back up. A small floor plan in a corner shows where the visitor is and jumps to any hall. Each hall ends with a "See all <category> (<count>)" card that opens the shop filtered to that category.
+3. **Product.** The product lifts off the shelf into the product focus below. Arrows move to the next product in the same hall. Adding to cart sends a small copy of the product into the bag icon.
+
+The address follows the level: `?hall=<key>` for a hall and `?product=<slug>` for a product, both without a page load. Opening such a link starts at that level.
+
+## Tour
+
+- **Scroll** takes a guided tour: from the showroom view into each hall in the order above, with a short hold in each and the hall's name and story in large display type.
+- **Clicking** leaves the tour to explore freely. Scrolling again rejoins the tour at the hall the visitor is in.
+- **After the counter**, the showroom shrinks into the top of the page and an editorial page follows: brand story, a row of figures, the four sets as large cards, treatments, Buea delivery and WhatsApp. Figures come only from the client (open question 14 in [CONTENT.md](CONTENT.md#open-questions)); leave the row out until they arrive.
+- Text is real HTML over the images. "Skip to shop" is always available.
+- There is no sound. It costs download size the budget does not have.
+
+## Curated showroom, full shop
+
+The showroom is a flagship store, not the catalogue. It shows a curated selection of products with packaging photos, about 15 to 25 at launch from the photos we have. The shop shows every product, including everything the admin adds later.
+
+- Names, prices, sizes and stock in the showroom are read live from the database. A price change in the dashboard appears in the showroom at once.
+- A showcased product that is out of stock shows "Back soon" and points to similar products in the same hall.
+- A showcased product that is hidden or archived loses its tap area. It stays in the render until the next showroom refresh.
+- Putting a new product on a shelf is a developer job: build its model, add it to the hall layout, and re-render. The admin cannot do it from the dashboard.
+- Shelves look full because each showcased product is repeated as stock.
+
+### Showcase list
+
+Chosen in 2.1 from every photo in `brand/photos`. These 15 models are all the products with a packaging photo clear enough to rebuild. More can join when the client sends photos.
+
+| Hall | Product | Model |
 |---|---|---|
-| 1 | Arrival | The logo outline opens as a doorway and the camera enters |
-| 2 | Shelf wall | The whole range |
-| 3 | Face care | Cleansers, toner, serums, face creams, sunscreen |
-| 4 | Body care | Lotions, body butters, stretch mark cream |
-| 5 | Soaps and scrubs | Black soaps, body wash, scrubs |
-| 6 | Glow oils | Backlit golden bottles |
-| 7 | Routine table | The four sets, each added in one tap |
-| 8 | Lounge | Brand story, certificates, videos, services |
-| 9 | Counter | Delivery, WhatsApp, contact, shop link |
+| Entrance podium | Whitening Black Soap, Radiant Glow Oil, Stretch Mark Repair Cream | Best sellers guessed from how often they appear in the client's photos (open question 16) |
+| Face care | Gentle Face Cleanser, Hydrating & Exfoliating Face Toner, Rose Glow Serum, Whitening Face Cream, Acne & Pimples Face Cream | `gentle-face-cleanser`, `hydrating-exfoliating-face-toner`, `rose-glow-serum`, `whitening-face-cream`, `acne-pimples-face-cream` |
+| Body care | Brightening and Moisturizing Body Lotion, Mango Body Butter, Stretch Mark Repair Cream | `brightening-moisturizing-body-lotion`, `mango-body-butter`, `stretch-mark-repair-cream` |
+| Soap and scrub bar | Whitening Black Soap in both sizes, Rejuvenating and Repair Black Soap, Coffee Scrub, Acne & Pimples Face Soap | `whitening-black-soap`, `whitening-black-soap--large`, `rejuvenating-and-repair-black-soap`, `coffee-scrub`, `acne-pimples-face-soap` |
+| Glow oil room | Radiant Glow Oil in both sizes | `radiant-glow-oil`, `radiant-glow-oil--large` |
+| Routine table | The four sets | Glass cards with each set's price and contents, beside the products that have models. Every set includes a product with no packaging photo, so no set can be shown complete |
 
-Scroll progress from 0 to 1 drives the camera along one curve, with a short hold at each station. Text is real HTML over the canvas. A station menu and a "Skip to shop" link are always available.
+- A model is named after its product's `showroom_key`. A second size of the same product adds `--large`, and opening it selects that size.
+- The toner, the large black soap and the face soap have no price yet. They are rendered, but their tap areas stay off until they can be bought.
+
+## Treatments
+
+The treatment suite shows each treatment on a glass card with its name, duration, price, what it does, and "Request a booking". That button opens WhatsApp with the treatment named in the message. Staff confirm on WhatsApp. There is no booking table, calendar or deposit. The services page in the shop lists the same treatments.
+
+The treatment list comes later from the client (open question 13 in [CONTENT.md](CONTENT.md#open-questions)). Until then the suite shows "Treatments coming soon" with a WhatsApp link. Never invent a treatment, price or duration.
 
 ## Product focus
 
@@ -41,24 +91,61 @@ States: `exploring → focusing → focused → returning → exploring`
 
 Interrupting an animation must never leave a product floating or the page locked.
 
+Over a rendered hall, the live product appears exactly over its rendered copy, because the Three.js camera copies the Blender camera that made the render. As it lifts, the hall image blurs and dims, which hides the copy left on the shelf. Only the focused product is live 3D.
+
+## How it is built
+
+Halls are rendered, not drawn live. Live 3D of a room this size would look worse than a render and run badly on the phones our customers use. The render's quality does not depend on the device, and an ordinary Android phone shows it as well as a desktop.
+
+| Part | Made as |
+|---|---|
+| Showroom view, roof closed and open | Still renders, with an image mask per hall for the hover glow |
+| Roof lifting | Short rendered clip |
+| Each hall | Still render at eye level, shown with a slow drift |
+| Flying into a hall, and between neighbouring halls | Short rendered clips. Back plays a reverse clip, not the forward one backwards |
+| Tap areas | Exported from Blender: each product's outline on screen, per camera and shape |
+| Product focus | Live Three.js over the render, using the product models |
+| Lighting on the live product | An environment map rendered from the hall, so it matches the room |
+
+- Every image and clip exists in landscape for computers and portrait for phones, from cameras framed for each shape.
+- Clips play forward or in reverse and are not scrubbed frame by frame, so they stay small. Scrolling starts a clip and holds at its end.
+- Only the next likely clip is loaded ahead. Clips for halls the visitor never reaches are never downloaded.
+- Stills use Cycles. Clips use EEVEE, which is much faster on this Mac's CPU. Render one clip first to measure the time before committing to the full set.
+- Clips are H.264 MP4 with the index at the start, muted and played inline, so they autoplay on iPhone, Android and in-app browsers. Each has a poster, its first frame.
+- If a clip cannot play, for example in iPhone Low Power Mode, or does not start within 300 ms, the view cuts to the next still with a short fade. The visitor never waits on a clip.
+- Clips are encoded with the installed `ffmpeg-static`.
+- The halls reuse the real marble, shelf construction and products from the shelf section below.
+
+| Output | Place |
+|---|---|
+| Stills, masks and posters (AVIF and WebP) | `public/showroom/<view>/<landscape or portrait>.<ext>` |
+| Clips | `public/showroom/clips/<from>--<to>.<landscape or portrait>.mp4` |
+| Environment maps | `public/showroom/env/<hall>.hdr`, compressed |
+| Tap areas and cameras | `src/features/showroom/generated/*.json`, written by the render script and never edited by hand |
+| Halls: order, keys, categories, copy keys | `src/features/showroom/halls.ts` |
+
 ## Container families
 
 Products share geometry and change label, colour and contents. File names are under `brand/photos/`.
 
-| Key | Form | Example and reference |
-|---|---|---|
-| `tub-white` | White plastic tub | Rejuvenating and Repair Black Soap, `kareme-shoot/HA102243.jpg` |
-| `jar-metal-lid` | Clear jar with gold lid, short and tall | Stretch Mark Repair Cream, `HA102246.jpg`; Whitening Black Soap, `HA102248.jpg`; Coffee Scrub, `HA102259.jpg` |
-| `jar-tall-clear` | Tall clear cylinder | Large Whitening Black Soap, `HA102280.jpg` |
-| `jar-low-black` | Low jar with black lid | Whitening Face Cream, `larry-shoot/_00A6109 copy.jpg.jpg` |
-| `jar-square-pink` | Rounded-square jar with pink lid | Acne & Pimples Face Cream, `mobile/kt3.jpg` |
-| `jar-gold-ring` | Wide jar with white lid and gold ring | Mango Body Butter, `mobile/kt9.jpg` |
-| `bottle-mist` | Slim bottle, gold collar, clear cap | Face Toner, `HA102247.jpg`; Radiant Glow Oil, `HA102250.jpg` |
-| `bottle-square-pump` | Tall square bottle, gold pump | Large Glow Oil, `HA102255.jpg`; Body Lotion, `larry-shoot/_00A6136 copy.jpg.jpg` |
-| `bottle-cleanser` | Short square bottle, dark green pump | Gentle Face Cleanser, `HA102249.jpg` |
-| `bottle-round` | Round bottle, white with clear gold cap or pink with pump | Body Lotion, `HA102251.jpg` and `HA102260.jpg` |
-| `bottle-dropper` | Clear bottle, gold dropper | Rose Glow Serum, `mobile/kt5.jpg` |
-| `soap-wrapped` | Wrapped soap bar | Acne & Pimples Face Soap, `HA102293.jpg` |
+| Key | Form | Function in `containers.py` | Products and reference |
+|---|---|---|---|
+| `tub-white` | White plastic tub | `tub_white` | Rejuvenating and Repair Black Soap, `kareme-shoot/HA102243.jpg` |
+| `jar-metal-lid` | Clear jar with gold lid, short and tall | `jar_metal_lid` | Whitening Black Soap, `HA102248.jpg`; Stretch Mark Repair Cream, `HA102246.jpg`; Coffee Scrub, `mobile/kt8.jpg` |
+| `jar-tall-clear` | Tall clear tube, flat clear lid | `jar_tall_clear` | Whitening Black Soap, large, `HA102280.jpg` |
+| `jar-low-black` | Low white jar, matte black lid | `jar_low` | Whitening Face Cream, `larry-shoot/_00A6109 copy.jpg.jpg` |
+| `jar-square-pink` | Rounded-square jar, pink lid | `jar_square` | Acne & Pimples Face Cream, `mobile/kt3.jpg` |
+| `jar-gold-ring` | Clear jar, white lid with gold band | `jar_ring_lid` | Mango Body Butter, `mobile/kt9.jpg` |
+| `bottle-mist` | Slim bottle, gold collar, clear cap | `bottle_mist` | Radiant Glow Oil, `HA102250.jpg`; Hydrating & Exfoliating Face Toner, `HA102247.jpg` |
+| `bottle-square-pump` | Tall clear square bottle, gold pump | `bottle_square` and `pump_gold` | Radiant Glow Oil, big size, `HA102255.jpg` and `larry-shoot/_00A6141 copy.jpg.jpg` |
+| `bottle-cleanser` | Short dark green square bottle and pump | `bottle_square` and `pump_cleanser` | Gentle Face Cleanser, `HA102249.jpg` and `larry-shoot/_00A6075 copy.jpg.jpg` |
+| `bottle-round` | Tall white bottle, chrome collar, clear cap | `bottle_round` | Brightening and Moisturizing Body Lotion, `HA102251.jpg` |
+| `bottle-dropper` | Clear glass bottle, gold dropper | `bottle_dropper` | Rose Glow Serum, `mobile/kt5.jpg` |
+| `soap-wrapped` | Soap bar in a paper sleeve | `soap_bar` | Acne & Pimples Face Soap, `HA102293.jpg` |
+
+Square shapes use `loft`, which spins a rounded rectangle instead of a circle, and `rect_label`, which wraps a label around it. A ring whose corner equals both half sizes is a circle, so a square body can rise into a round neck.
+
+Where a product comes in more than one packaging, the model follows the clearest photo, listed above. Other packagings seen in the photos are listed in open question 15 in [CONTENT.md](CONTENT.md#open-questions).
 
 A product with no packaging photo appears in the shop but not in the showroom. Never invent its packaging.
 
@@ -68,10 +155,10 @@ Blender is at `/Applications/Blender.app/Contents/MacOS/Blender` (4.5 LTS). It r
 
 1. Python in `blender/scripts/` builds geometry, materials and scene. Run it with `--background --python`.
 2. Label artwork goes in `blender/textures/`, redrawn from photos or taken from client print files.
-3. The room's lighting is baked in Cycles with denoising into lightmaps.
-4. Export GLB in metres, Y up, transforms applied. Name nodes `product__<slug>`, `station__<key>` and `room__<part>`.
-5. Compress with `gltf-transform`: Meshopt geometry and WebP textures.
-6. Only compressed output goes to `public/models` and `public/textures`.
+3. Product models: export GLB in metres, Y up, transforms applied. Name nodes `product__<slug>`, `hall__<key>` and `room__<part>`.
+4. Compress models with `gltf-transform`: Meshopt geometry and WebP textures.
+5. Showroom: one script builds every hall from a shared layout, sets up the cameras for both shapes, renders stills and clips, and exports the tap areas and camera data as JSON for the website.
+6. Only compressed output goes to `public/`. Raw renders stay in `blender/renders`, which is not served.
 
 ### Product models
 
@@ -91,6 +178,10 @@ Blender is at `/Applications/Blender.app/Contents/MacOS/Blender` (4.5 LTS). It r
 - Contents are solid, not transparent, because Three.js does not draw one transmissive object behind another.
 - Label titles use Nunito Sans and small text uses Urbanist. Both are the closest open fonts to the print, not confirmed originals.
 - Side and back text, such as ingredients, is left out until the client sends the label files. No photo shows it completely.
+- Light liquids (the big glow oil, the toner) glow faintly in their own colour. Solid, they look dull behind clear plastic.
+- Label headings keep the font's own letter spacing, centred on the measured position. Stretching them to a measured width spread the letters.
+- The soap bar's "Product info" and "Caution" text is copied from `HA102293`. Its phone and social row is too blurred to read, so it is left blank.
+- The lotion's small text is read across `HA102251` and `kt8`. The cleanser's ends in "moisture", whose last letters run round the corner in every photo.
 - Sizes are estimated from photos and typical packaging. Measure the real containers if exact scale matters.
 
 | Product | File | Full detail | Shelf |
@@ -98,8 +189,26 @@ Blender is at `/Applications/Blender.app/Contents/MacOS/Blender` (4.5 LTS). It r
 | Whitening Black Soap | 339 KB | 42,640 triangles | 5,056 |
 | Radiant Glow Oil | 214 KB | 30,956 triangles | 4,604 |
 | Rejuvenating and Repair Black Soap | 138 KB | 23,664 triangles | 2,400 |
+| Stretch Mark Repair Cream | 209 KB | 42,640 triangles | 3,784 |
+| Coffee Scrub | 346 KB | 42,640 triangles | 3,784 |
+| Gentle Face Cleanser | 120 KB | 11,864 triangles | 1,712 |
+| Radiant Glow Oil, big size | 111 KB | 11,864 triangles | 2,272 |
+| Hydrating & Exfoliating Face Toner | 188 KB | 30,956 triangles | 3,292 |
+| Brightening and Moisturizing Body Lotion | 146 KB | 19,296 triangles | 2,116 |
+| Whitening Face Cream | 79 KB | 11,392 triangles | 1,144 |
+| Acne & Pimples Face Cream | 58 KB | 3,800 triangles | 936 |
+| Mango Body Butter | 147 KB | 26,752 triangles | 2,728 |
+| Rose Glow Serum | 150 KB | 22,400 triangles | 2,456 |
+| Whitening Black Soap, large | 241 KB | 17,664 triangles | 1,744 |
+| Acne & Pimples Face Soap | 100 KB | 1,538 triangles | 386 |
+
+All 15 come to 2.8 MB. Only the focused product's full model is needed at once.
+
+`blender/renders/comparison-2.1.jpg` shows every model beside its reference photo. `render_product.py` renders a product from its matched camera, or front on when none is set yet.
 
 ### Shelf section
+
+Built in 1.5 as a live 3D scene, before the move to rendered halls. Its marble, shelf geometry, stock layout and product focus carry into the showroom. The live shelf scene itself is replaced by rendered halls in 3.1.
 
 `npm run models -- shelf` rebuilds it. It takes about eight minutes, mostly baking.
 
@@ -131,39 +240,40 @@ The glass on the focused product makes the GPU draw the scene a second time, so 
 - The panel is a native modal dialog. Its empty part catches drags to turn the product, and a plain click there closes it. A click within 300 ms of opening is ignored, because it is the end of a double click.
 - `?product=<slug>` is pushed on open. Close, Escape and a click outside go back in history, so Back never reopens it.
 - The still view shows a rendered photo of the product in the panel. Stills come from `npm run models`.
-- Not built yet: depth blur on the high tier, Lenis smooth scrolling, the station menu and "Skip to shop" (Prompt 3.1).
+- Not built yet: depth blur on the high tier, Lenis smooth scrolling, the hall buttons and "Skip to shop" (Prompt 3.1).
 
-Products stay live, with physically based materials and an environment map. Use transmission only on the focused product. Shelf copies use cheaper glass. Repeated stock is instanced.
+The focused product is live, with physically based materials and an environment map. Use transmission only on the focused product.
 
 ## Budgets
 
 | Measure | Budget |
 |---|---|
-| Largest Contentful Paint, mid-range Android on 4G | 2.5s, met by a still image of the room |
-| First showroom download, mobile | 6 MB |
-| Total showroom download, mobile | 15 MB |
-| Draw calls per frame | 120 |
-| Triangles in view | 350,000 |
-| Frame rate | 60 desktop, 30 or better on mid-range Android |
+| Largest Contentful Paint, mid-range Android on 4G | 2.5s, met by the showroom still |
+| First showroom download, mobile | 3 MB: showroom stills, masks and the roof clip |
+| Each hall, mobile | 2.5 MB: its fly-in clip and still |
+| Product focus, mobile | 1 MB: the model and environment map, after the first tap |
+| Total if every hall is visited, mobile | 25 MB, loaded only as the visitor goes |
+| Clip length | 0.8 to 1.5 seconds |
+| Live product focus | 60 fps desktop, 30 or better on mid-range Android, 350,000 triangles |
 | Device pixel ratio cap | 2 desktop, 1.5 mobile |
 
 ## Quality tiers
 
 | Tier | For | Differences |
 |---|---|---|
-| High | Desktop with a capable GPU | Full textures, depth blur (not built yet), transmission on focus |
-| Medium | Good phones | Half-size textures, CSS blur, no postprocessing |
-| Static | No WebGL 2, data saver, reduced motion, or sustained low frame rate | Pre-rendered views from the same cameras with tappable products |
+| Full | Most devices | Clips, drift, live product focus, depth blur on capable desktops (not built yet) |
+| Still | No WebGL 2, data saver, reduced motion, or sustained low frame rate during focus | The same stills and tap areas. Cuts or short fades instead of clips and drift. The panel shows a rendered photo instead of the live product |
 
-Reduced motion, data saver or no WebGL 2 start on the still view. The 3D view lowers its resolution below 26 fps (45 on fast screens), and switches to the still view only if it is still too slow at the lowest resolution. All tiers open the same detail panel and can buy every product.
+Reduced motion, data saver or no WebGL 2 start on the still tier. A clip that cannot play falls back to a cut on any tier. The live product lowers its resolution below 26 fps (45 on fast screens), and switches to the still panel only if it is still too slow at the lowest resolution. Both tiers reach every hall, open the same detail panel and can buy every product.
 
 ## Accessibility
 
-- A real HTML list of products mirrors each station for keyboard and screen reader users.
+- A real HTML list of products mirrors each hall for keyboard and screen reader users.
+- The hall cards, hall buttons and floor plan are real buttons and links, in tour order.
 - The panel is a proper dialog. It traps focus and returns it on close.
-- The canvas is hidden from assistive technology.
+- Images and clips are decorative and hidden from assistive technology. Each hall has a heading and a short description.
 
 ## Approval gates
 
-1. **Day 1:** one shelf section, three products, full focus interaction. The client approves realism before the room is built.
-2. **Day 2:** the finished room as still renders from every station.
+1. **Day 1:** one shelf section, three products, full focus interaction. The client approves realism before the showroom is built.
+2. **Day 2:** the showroom view and every hall as still renders in both shapes, plus one fly-in clip. The client approves before the final renders.

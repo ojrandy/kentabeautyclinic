@@ -223,6 +223,410 @@ const labels: Record<string, Label> = {
   },
 };
 
+/** Small italic lines, each stretched between two edges. */
+function lines(
+  rows: [string, number, number, number][],
+  cap: number,
+  fill = "#f4f9ec",
+  font: "italic" | "small" = "italic",
+  weight = 600,
+) {
+  return rows
+    .map(([line, x0, x1, baseline]) =>
+      text(line, { x0, x1, baseline, cap, fill, font, weight }),
+    )
+    .join("");
+}
+
+/** A rounded rectangle. */
+const box = (
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  fill: string,
+  extra = "",
+) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${extra}/>`;
+
+/** A thin light frame inside a panel, as on most labels. */
+const frame = (x: number, y: number, w: number, h: number, r: number) =>
+  box(x, y, w, h, r, "none", `stroke="#f4f9ec" stroke-width=".32"`);
+
+/** A title that keeps the font's own spacing, centred between two edges. */
+const heading = (
+  content: string,
+  x0: number,
+  x1: number,
+  baseline: number,
+  cap: number,
+  fill: string,
+) =>
+  title(content, x0, x1, baseline, cap, fill).replace(
+    "<text ",
+    '<text data-fit="centre" ',
+  );
+
+Object.assign(labels, {
+  "stretch-mark-repair-cream": {
+    x: -100,
+    width: 200,
+    height: 28.4,
+    pixelsPerMm: 22,
+    art: `
+      <rect x="-100" y="0" width="200" height="28.4" fill="url(#paper)"/>
+      ${band({ x: -100, width: 200, height: 5.5, baseline: 3.75, cap: 2, start: -2.8, textWidth: 26.6, period: 28.9 })}
+      ${box(-12.6, 9.6, 48.7, 22, 1.6, "url(#panel)")}
+      ${box(-11.4, 22.6, 47.5, 9, 2, GREEN_DEEP, `opacity=".55"`)}
+      ${stackedLogo({ symbolX: -32.4, symbolY: 8.4, symbolWidth: 8.8, wordX: -42.6, wordY: 18, wordWidth: 27 })}
+      ${heading("Stretch Mark", -8.2, 31.6, 16.9, 3.65, YELLOW)}
+      ${heading("Repair Cream", -8.3, 33.3, 21.1, 3.65, "#fbfbfa")}
+      ${lines(
+        [
+          [
+            "Improves skin elasticity and firmness, Deeply moisturizes and",
+            -9,
+            33.8,
+            24.4,
+          ],
+          [
+            "nourishes the skin, Supports skin repair and regeneration",
+            -6.9,
+            30.1,
+            25.9,
+          ],
+        ],
+        0.95,
+      )}`,
+  },
+  // kt8: the current Kenta label. The older "kt beauty" label says "Cofee" and
+  // "100% pure & organic", which the claims rules do not allow.
+  "coffee-scrub": {
+    x: -106,
+    width: 212,
+    height: 68,
+    pixelsPerMm: 19.3,
+    art: `
+      <rect x="-110" y="0" width="220" height="68" fill="url(#paper)"/>
+      ${band({ x: -110, width: 220, height: 5.2, baseline: 3.7, cap: 2.05, start: -33.3, textWidth: 26.8, period: 29.5 })}
+      <rect x="-110" y="49.5" width="220" height="18.5" fill="url(#panel)"/>
+      ${box(-33.5, 44.4, 67, 30, 5, "url(#panel)")}
+      ${frame(-30.5, 47.6, 61, 18.6, 2.8)}
+      ${stackedLogo({ symbolX: -6.9, symbolY: 15.6, symbolWidth: 13.8, wordX: -19, wordY: 31.6, wordWidth: 38 })}
+      ${heading("COFFEE", -21, 21, 57.4, 5.2, "#fbfbfa")}
+      ${heading("BODY SCRUB", -28.5, 28.5, 64.4, 5.2, "#fbfbfa")}`,
+  },
+  "gentle-face-cleanser": {
+    x: -79,
+    width: 158,
+    height: 62,
+    pixelsPerMm: 22,
+    art: `
+      <rect x="-80" y="0" width="160" height="62" fill="url(#paper)"/>
+      ${band({ x: -80, width: 160, height: 3.3, baseline: 2.45, cap: 1.6, start: -6, textWidth: 21.5, period: 24 })}
+      ${stackedLogo({ symbolX: -5.5, symbolY: 8.2, symbolWidth: 13.8, wordX: -17.1, wordY: 24.2, wordWidth: 36 })}
+      <rect x="-80" y="34.7" width="160" height="27.3" fill="url(#panel)"/>
+      <rect x="-80" y="52.3" width="160" height="9.7" fill="${GREEN_DEEP}" opacity=".55"/>
+      ${frame(-21.3, 37.4, 47.8, 13.6, 2)}
+      ${heading("Gentle Face", -19.4, 24.3, 42.9, 3.3, YELLOW).replace(
+        "GentIe Face</text>",
+        'GentIe <tspan fill="#fbfbfa" stroke="#fbfbfa">Face</tspan></text>',
+      )}
+      ${heading("Cleanser", -13.6, 18.6, 47.7, 3.3, "#fbfbfa")}
+      ${lines(
+        [
+          [
+            "Formulated with natural exfoliants and hydrating botanicals,",
+            -20.5,
+            27,
+            54.6,
+          ],
+          [
+            "removes dirt, oil, and dead skin cells while replenishing moisture",
+            -21,
+            27.5,
+            56.1,
+          ],
+          [
+            "for a soft, radiant, and healthy glow. Perfect for all skin types.",
+            -19,
+            26,
+            57.6,
+          ],
+        ],
+        0.95,
+      )}`,
+  },
+  "radiant-glow-oil--large": {
+    x: -87,
+    width: 172,
+    height: 58.4,
+    pixelsPerMm: 22,
+    art: `
+      <rect x="-90" y="0" width="180" height="58.4" fill="url(#paper)"/>
+      ${band({ x: -90, width: 180, height: 3.4, baseline: 2.5, cap: 1.7, start: -10, textWidth: 22, period: 24.5 })}
+      ${stackedLogo({ symbolX: -9.7, symbolY: 12.2, symbolWidth: 7.2, wordX: -19.3, wordY: 21.6, wordWidth: 30.4 })}
+      <path fill="url(#panel)" d="M-11 34H20.4Q21.9 34 21.9 35.5V46.5Q21.9 48 20.4 48H-19.2
+        Q-21.2 48 -20.5 46.2L-14.4 35.4Q-13.7 34 -11 34Z"/>
+      <rect x="-90" y="50" width="180" height="8.4" fill="${GREEN}" opacity=".8"/>
+      ${heading("Radiant", -12.5, 7.1, 38.8, 3.2, YELLOW)}
+      ${heading("Moisturizing", -16.9, 13.9, 43, 3.1, YELLOW)}
+      ${heading("Glow Oil", -12.9, 8.3, 47, 3.1, "#fbfbfa")}
+      ${lines(
+        [
+          [
+            "Instantly brightens and enhances skin glow, Deeply",
+            -20.5,
+            21.1,
+            52.4,
+          ],
+          [
+            "moisturizesand nourishes the skin, Improves skin elasticity and",
+            -20.5,
+            21.1,
+            54,
+          ],
+          [
+            "softness, Helps fade dullness and uneven tone, Leaves a radiant,",
+            -20.5,
+            21.1,
+            55.6,
+          ],
+          ["luminous finish.", -4.5, 4.9, 57.2],
+        ],
+        0.8,
+      )}`,
+  },
+  "hydrating-exfoliating-face-toner": {
+    x: -62,
+    width: 124,
+    height: 66.3,
+    pixelsPerMm: 24,
+    art: `
+      <rect x="-65" y="0" width="130" height="66.3" fill="url(#paper)"/>
+      ${band({ x: -65, width: 130, height: 3.1, baseline: 2.3, cap: 1.5, start: -6, textWidth: 22.5, period: 25 })}
+      ${stackedLogo({ symbolX: -3.3, symbolY: 16.7, symbolWidth: 11.1, wordX: -13.6, wordY: 29.5, wordWidth: 33 })}
+      <rect x="-65" y="40.6" width="130" height="25.7" fill="url(#panel)"/>
+      <rect x="-65" y="59.5" width="130" height="6.8" fill="${GREEN_DEEP}" opacity=".55"/>
+      ${frame(-20, 42.7, 46, 16.3, 2)}
+      ${heading("Hydrating &amp;", -12.8, 20.1, 48.7, 3.1, YELLOW)}
+      ${heading("Exfoliating", -11.6, 17.7, 53.1, 3.1, YELLOW)}
+      ${heading("Face Toner", -11.6, 19.4, 57.4, 3.1, "#fbfbfa")}
+      ${lines(
+        [
+          ["Removes dead skin cells while replenishing", -18.3, 25, 63.5],
+          ["moisture", -0.5, 8.3, 65.6],
+        ],
+        1.05,
+      )}`,
+  },
+  // Each word of the small text shows in HA102251 or kt8; the ends of
+  // "longlasting" and "revitalizes" are read across both.
+  "brightening-moisturizing-body-lotion": {
+    x: -80,
+    width: 160,
+    height: 101.5,
+    pixelsPerMm: 18,
+    art: `
+      <rect x="-80" y="0" width="160" height="101.5" fill="url(#paper)"/>
+      ${band({ x: -80, width: 160, height: 4.1, baseline: 3, cap: 1.8, start: -5, textWidth: 27, period: 30 })}
+      ${stackedLogo({ symbolX: -9.7, symbolY: 16.2, symbolWidth: 16.2, wordX: -24.1, wordY: 34.3, wordWidth: 44.4 })}
+      <rect x="-80" y="47.2" width="160" height="54.3" fill="url(#panel)"/>
+      ${frame(-34, 52.4, 140, 34.1, 2.5)}
+      ${box(-30, 87.6, 120, 20, 2.5, GREEN_DEEP, `opacity=".55"`)}
+      ${heading("Brightening and", -33, 39, 59.7, 4, YELLOW)}
+      ${heading("Moisturizing", -24.1, 30, 67.1, 4, YELLOW)}
+      ${heading("Body Lotion", -24.1, 31, 74.5, 4, "#fbfbfa")}
+      ${lines(
+        [
+          [
+            "Lightens and brightens dull, uneven skin tone Provides longlasting",
+            -24,
+            30,
+            90.3,
+          ],
+          [
+            "hydration and nourishment Softens, smoothens, and revitalizes",
+            -24,
+            30,
+            92.1,
+          ],
+          [
+            "skin Improves skin elasticity and radiance Helps maintain a",
+            -24,
+            30,
+            94,
+          ],
+          ["healthy, luminous complexion", -11.3, 18.4, 95.9],
+        ],
+        1.05,
+      )}`,
+  },
+  // Ingredients and directions on the side are left out: no photo shows them whole.
+  "whitening-face-cream": {
+    x: -95,
+    width: 190,
+    height: 30.2,
+    pixelsPerMm: 24,
+    art: `
+      <rect x="-95" y="0" width="190" height="30.2" fill="url(#paper)"/>
+      ${band({ x: -95, width: 190, height: 5, baseline: 3.6, cap: 2, start: -10, textWidth: 24.6, period: 27.4 })}
+      ${box(-25.9, 13.1, 50.6, 13.6, 1.8, "url(#panel)")}
+      <rect x="-25.9" y="25.8" width="50.6" height="4.4" fill="${GREEN_DEEP}" opacity=".6"/>
+      ${stackedLogo({ symbolX: -41.3, symbolY: 13.5, symbolWidth: 6.6, wordX: -47, wordY: 21, wordWidth: 18 })}
+      ${heading("Whitening", -16.7, 15.4, 19, 2.9, YELLOW)}
+      ${heading("Face Cream", -19.9, 18.9, 23.7, 3.1, "#fbfbfa")}
+      ${lines([["Brightening • Moisturizing • Even-Tone", -16.4, 10.1, 29]], 0.95)}
+      ${lines([["50ml", 19, 21.5, 29]], 0.95, "#f4f9ec", "small")}`,
+  },
+  // Benefits and usage on the side are left out: no photo shows them whole.
+  "acne-pimples-face-cream": {
+    x: -105,
+    width: 210,
+    height: 25,
+    pixelsPerMm: 24,
+    art: `
+      <rect x="-105" y="0" width="210" height="25" fill="url(#paper)"/>
+      ${band({ x: -105, width: 210, height: 5.6, baseline: 4, cap: 2.1, start: -12, textWidth: 25.6, period: 28.6 })}
+      ${box(-27.5, 8.3, 49.7, 16.7, 1.6, "url(#panel)")}
+      ${box(-27.5, 20.6, 49.7, 4.4, 1, GREEN_DEEP, `opacity=".6"`)}
+      ${stackedLogo({ symbolX: -45.2, symbolY: 8.5, symbolWidth: 6.5, wordX: -51, wordY: 15.8, wordWidth: 18 })}
+      ${heading("Acne &amp; Pimples", -24.4, 19.2, 14.3, 2.8, YELLOW)}
+      ${heading("Face Cream", -17.4, 14.5, 18.9, 2.8, "#fbfbfa")}
+      ${lines([["PURIFYING • SOOTHING • CLARIFYING", -23.3, 17.4, 24.1]], 1.4, "#fbfbfa", "small")}`,
+  },
+  "mango-body-butter": {
+    x: -106,
+    width: 212,
+    height: 44.4,
+    pixelsPerMm: 19.3,
+    art: `
+      <rect x="-110" y="0" width="220" height="44.4" fill="url(#paper)"/>
+      ${band({ x: -110, width: 220, height: 4.2, baseline: 3, cap: 1.9, start: -8, textWidth: 26.8, period: 29.5 })}
+      <rect x="-110" y="30.1" width="220" height="14.3" fill="url(#panel)"/>
+      ${box(-29, 25.9, 58, 25, 4, "url(#panel)")}
+      ${frame(-25.9, 28, 51.8, 13.8, 2)}
+      ${stackedLogo({ symbolX: -6.7, symbolY: 8.4, symbolWidth: 9.8, wordX: -14.9, wordY: 18.7, wordWidth: 26 })}
+      ${heading("Mango", -11.9, 11.2, 33.4, 3, YELLOW)}
+      ${heading("Body Butter", -21.4, 21.4, 37.9, 3.1, "#fbfbfa")}
+      ${lines([["Deep hydration and repair without a greasy feel", -18, 18, 40.4]], 0.9)}`,
+  },
+  "rose-glow-serum": {
+    x: -52,
+    width: 104,
+    height: 51.2,
+    pixelsPerMm: 28,
+    art: `
+      <rect x="-55" y="0" width="110" height="51.2" fill="url(#paper)"/>
+      ${band({ x: -55, width: 110, height: 4.3, baseline: 3.1, cap: 1.7, start: -6, textWidth: 22, period: 24.6 })}
+      ${stackedLogo({ symbolX: -5.85, symbolY: 12.3, symbolWidth: 10.5, wordX: -14.6, wordY: 23.5, wordWidth: 28 })}
+      <rect x="-55" y="29.9" width="110" height="21.3" fill="url(#panel)"/>
+      ${frame(-20.7, 31.5, 41.4, 16, 2)}
+      ${heading("Rose Glow", -12.5, 10.2, 37.7, 2.6, "#fbfbfa")}
+      ${heading("Exfoliating &amp;", -16.1, 15.2, 42, 2.6, "#fbfbfa")}
+      ${heading("Brightening Serum", -22, 22, 46.3, 2.6, YELLOW)}`,
+  },
+  // The ingredients on the back are left out: no photo shows them whole.
+  "whitening-black-soap--large": {
+    x: -92,
+    width: 184,
+    height: 77,
+    pixelsPerMm: 19.3,
+    art: `
+      <rect x="-95" y="0" width="190" height="77" fill="url(#paper)"/>
+      ${band({ x: -95, width: 190, height: 5.1, baseline: 3.7, cap: 2, start: -20, textWidth: 26.8, period: 29.5 })}
+      ${stackedLogo({ symbolX: -5.2, symbolY: 13.9, symbolWidth: 13, wordX: -19.4, wordY: 30.2, wordWidth: 36 })}
+      <rect x="-95" y="45" width="190" height="32" fill="url(#panel)"/>
+      ${frame(-28.5, 46.4, 55.4, 26.5, 3)}
+      ${heading("Whitening", -15.6, 17.8, 54.3, 4, YELLOW)}
+      ${heading("Black Soap", -21.7, 20, 60.8, 4, "#fbfbfa")}`,
+  },
+  // The flat front of the sleeve. The contact row is too blurred to read, so it is left blank.
+  "acne-pimples-face-soap": {
+    x: -41.8,
+    width: 83.6,
+    height: 50.8,
+    pixelsPerMm: 30,
+    art: `
+      <rect x="-42" y="0" width="84" height="50.8" fill="url(#paper)"/>
+      ${band({ x: -42, width: 84, height: 2.5, baseline: 1.9, cap: 1.2, start: -30, textWidth: 15, period: 17 })}
+      ${stackedLogo({ symbolX: -25.9, symbolY: 10.6, symbolWidth: 9, wordX: -32.9, wordY: 21.1, wordWidth: 23.6 })}
+      <path fill="url(#panel)" d="M0.3 51V19.1Q0.3 15.1 4.3 15.1H41.8V51Z"/>
+      <rect x="0.3" y="18.6" width="41.5" height="1.2" fill="#e3ec7a"/>
+      <rect x="-42" y="45.3" width="84" height="5.5" fill="${GREEN}"/>
+      ${box(8.3, 45.8, 33, 4.5, 1, GREEN_DEEP, `opacity=".5"`)}
+      ${box(-37.3, 28.2, 34.6, 15.1, 3, "url(#panel)")}
+      ${heading("Acne &amp;", -28.9, -11.3, 33, 2.5, YELLOW)}
+      ${heading("Pimples", -29.9, -10.3, 36.5, 2.5, YELLOW)}
+      ${heading("Face Soap", -32.9, -7.2, 40.4, 2.5, "#fbfbfa")}
+      ${box(3.8, 22.4, 10.6, 1.7, 0.8, "#e5ef8a")}
+      ${text("PRODUCT INFO", { x0: 4.8, x1: 13.4, baseline: 23.7, cap: 0.95, fill: INK, weight: 900 })}
+      ${lines(
+        [
+          [
+            "This Acne Bar Soap is specially formulated to gently",
+            3.8,
+            38.6,
+            26.2,
+          ],
+          [
+            "cleanse the skin while helping to fight acne-causing",
+            3.8,
+            38.6,
+            27.5,
+          ],
+          [
+            "bacteria. It removes excess oil, unclogs pores, and",
+            3.8,
+            38.6,
+            28.9,
+          ],
+          [
+            "exfoliates dead skin cells without over-drying the skin.",
+            3.8,
+            38.6,
+            30.2,
+          ],
+          [
+            "Regular use helps reduce breakouts, calm inflammation,",
+            3.8,
+            38.6,
+            31.5,
+          ],
+          [
+            "prevent new pimples, and leave the skin clean,smooth, and",
+            3.8,
+            38.6,
+            32.9,
+          ],
+          ["refreshed", 3.8, 10.5, 34.2],
+        ],
+        0.75,
+      )}
+      ${box(3.8, 37.6, 7, 1.7, 0.8, "#e5ef8a")}
+      ${text("CAUTION", { x0: 4.6, x1: 10, baseline: 38.9, cap: 0.95, fill: INK, weight: 900 })}
+      ${lines(
+        [
+          [
+            "For external use only. Avoid contact with eyes and broken skin.",
+            3.8,
+            37,
+            40.9,
+          ],
+          [
+            "Discontinue use if irritation occurs. Store in a cool, dry place",
+            3.8,
+            37,
+            42.2,
+          ],
+          ["away from direct", 3.8, 12.3, 43.5],
+        ],
+        0.75,
+      )}`,
+  },
+} satisfies Record<string, Label>);
+
 function page(label: Label) {
   const face = (name: string, file: string) =>
     `@font-face{font-family:${name};src:url(${pathToFileURL(join(FONTS, file)).href});font-weight:200 1000;font-stretch:75% 125%}`;
@@ -291,7 +695,13 @@ try {
         element.removeAttribute("textLength");
         const natural = element.getComputedTextLength();
         const spaces = element.textContent?.split(" ").length ?? 1;
-        if (natural < width * 0.85 && spaces > 4) {
+        if (element.dataset.fit === "centre") {
+          const x = Number(element.getAttribute("x"));
+          element.setAttribute("x", String(x + width / 2));
+          element.setAttribute("text-anchor", "middle");
+          if (natural > width)
+            element.setAttribute("textLength", String(width));
+        } else if (natural < width * 0.85 && spaces > 4) {
           element.style.wordSpacing = `${(width - natural) / (spaces - 1)}px`;
         } else {
           element.setAttribute("textLength", String(width));
