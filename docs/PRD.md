@@ -4,7 +4,7 @@ What we are building, for whom, and what counts as done. Read this before any fe
 
 ## Goal
 
-Replace the "Coming Soon" page at kentabeautyclinic.com with a shop that feels like walking through the real Kenta Beauty Clinic, and give the clinic a dashboard to run its products and orders. The project runs for five working days and is priced as a premium build, so finish matters as much as function.
+Replace the "Coming Soon" page at kentabeautyclinic.com with a shop whose home page is a flagship showroom built from the real Kenta Beauty Clinic's materials, and give the clinic a dashboard to run its products and orders. The project runs for five working days and is priced as a premium build, so finish matters as much as function.
 
 ## Users
 
@@ -17,13 +17,13 @@ Replace the "Coming Soon" page at kentabeautyclinic.com with a shop that feels l
 
 ## Public site
 
-1. **Showroom home.** A scroll-driven walk through a 3D clinic. Clicking a product brings it forward with its details. Closing it returns the visitor to the same place. Specified in [SHOWROOM_3D.md](SHOWROOM_3D.md).
-2. **Shop.** A fast, ordinary grid with categories and search. It never depends on 3D.
+1. **Showroom home.** A large flagship showroom with nine halls. Visitors see the whole showroom from above, fly into a hall, and tap a product to bring it forward in 3D with its details. Scrolling takes a guided tour, and clicking explores freely. "Back" reverses each step and returns the visitor to the same place. It shows a curated selection of products, about 15 to 25 at launch. Specified in [SHOWROOM_3D.md](SHOWROOM_3D.md).
+2. **Shop.** A fast, ordinary grid with categories and search, holding every product, about 50 at launch, plus everything the admin adds. It never depends on 3D. Each showroom hall links to its shop category.
 3. **Product page.** Photos, sizes, price, benefits, ingredients, usage, precautions, add to cart.
 4. **Sets.** Four routines sold as one item: Acne Face, Half-Cast, Caramel, Moisturizing Glow.
 5. **Cart and checkout.** No customer account. Phone is required, email is optional.
 6. **Order page.** A private link where the customer sees status, pays and uploads proof.
-7. **Services, about, contact.** Services are booked through WhatsApp.
+7. **Treatments, about, contact.** Treatments appear in the showroom's treatment suite and on the services page. "Request a booking" opens WhatsApp with the treatment named, and staff confirm there. There is no booking system or deposit.
 8. **English and French** for every public and admin screen.
 
 ## Orders and payment
@@ -54,4 +54,6 @@ Automatic payment APIs, online service booking, customer accounts, reviews, mult
 - Budgets in [SHOWROOM_3D.md](SHOWROOM_3D.md) and checks in [TESTING.md](TESTING.md) pass.
 - The client has approved the showroom realism.
 
-If time runs short, simplify the lounge and counter stations first. Never cut the product shelves, checkout, payment verification or dashboard orders.
+If time runs short, simplify in this order: the treatment suite (shown as "coming soon"), then the lounge and counter halls, then clips between neighbouring halls. Never cut the product halls, product focus, checkout, payment verification or dashboard orders.
+
+Adding a product to the showroom shelves needs a developer to model it and re-render. Admins add products to the shop only.

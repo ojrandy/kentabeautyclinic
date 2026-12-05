@@ -10,8 +10,8 @@ Exact versions are in `package.json`.
 |---|---|---|
 | App | Next.js 16 App Router, React 19, TypeScript | Public site, admin and server code in one deployment |
 | Styling | Tailwind CSS 4 | Tokens live in `src/app/globals.css` |
-| 3D | Three.js, React Three Fiber, drei, postprocessing | Declarative scene that shares state with the UI |
-| Motion | GSAP ScrollTrigger, Lenis | One scroll timeline drives the camera |
+| 3D | Three.js, React Three Fiber, drei, postprocessing | The live focused product over the rendered halls, sharing state with the UI |
+| Motion | GSAP ScrollTrigger, Lenis, HTML video | One scroll timeline drives the tour; rendered clips play the moves between views |
 | State | Zustand | Cart and showroom state |
 | Forms | React Hook Form, Zod | The same schema validates on client and server |
 | Languages | next-intl | `/en` and `/fr` routes |
@@ -45,16 +45,17 @@ Browser ── pages ──────────────► Next.js serve
 ```
 brand/              Original photos, videos, flyers and copy. Read only. Never served.
 blender/
-  scripts/          Python that builds, bakes and exports. The source of truth for models.
+  scripts/          Python that builds, bakes, renders and exports. The source of truth for models and showroom renders.
   scenes/           .blend files
   textures/         Label artwork and source textures
-  renders/          Test renders, ignored by git
+  renders/          Test and raw renders, ignored by git
 docs/               Project documentation
 e2e/                Playwright tests
 messages/           en.json and fr.json
 public/             Optimised, served files only
   models/ textures/ images/ videos/
-  images/showroom/  Stills of the showroom, captured from the 3D view
+  showroom/         Rendered stills, masks, clips and environment maps of the halls
+  images/showroom/  Stills of the 1.5 shelf section, captured from the 3D view; replaced in 3.1
   images/products/  Product stills rendered in Blender
 scripts/            Node asset and maintenance scripts
 supabase/           Config, migrations and seed data
@@ -65,7 +66,7 @@ src/
   app/api/          Route handlers, only for callers that are not our own UI
   components/ui/    Generic primitives with no business logic
   components/layout/ Header, footer, language switch
-  features/         showroom, catalogue, cart, checkout, orders, admin
+  features/         showroom, catalogue, cart, checkout, orders, treatments, admin
   emails/           Email templates
   i18n/             Routing and navigation helpers
   lib/              Supabase clients, email, validation, utilities
@@ -79,9 +80,9 @@ src/
 - A route file loads data and composes components. Logic lives in its feature.
 - A feature may hold `components/`, `server/`, `schemas.ts`, `store.ts` and `types.ts`. Create them when needed.
 - Features import from `components`, `lib`, `config` and `types`. If two features need the same thing, move it to one of those.
-- `features/showroom` receives product data as props and calls the cart. It never queries the database.
+- `features/showroom` receives product data as props and calls the cart. It never queries the database. Its hall list and the generated tap areas are its only other data.
 - Files that use secrets start with `import "server-only"`.
-- Three.js code loads only on the home page, through a client-only dynamic import.
+- Three.js code loads only on the home page, through a client-only dynamic import, and only when a product is first focused or about to be. The showroom views themselves are images and video.
 
 ## Rendering and caching
 

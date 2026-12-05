@@ -20,7 +20,7 @@ Open these in the client's name, or transfer them at handover.
 - [ ] Hostinger: access to DNS
 - [ ] GitHub: repository access
 
-Check current plan limits and prices before choosing, and tell the client the monthly cost.
+Check current plan limits and prices before choosing, and tell the client the monthly cost. Showroom clips are the largest transfer, up to 25 MB for a visitor who sees every hall, so estimate Vercel bandwidth from expected visits.
 
 ## Environment variables
 

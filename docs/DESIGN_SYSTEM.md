@@ -4,7 +4,7 @@ The look, the tokens and the rules for using them. Tokens are implemented in `sr
 
 ## Character
 
-A bright, real clinic: white marble, gold trim, fresh green, healthy skin. Premium and warm, never clinical-cold and never a generic template.
+A bright flagship showroom built from the real clinic: white marble, gold trim, fresh green, healthy skin. Premium and warm, never clinical-cold and never a generic template.
 
 ## Colour
 
@@ -72,7 +72,7 @@ Files are in `public/images/logo`. Use the `Logo` component for the full logo.
 
 ## Shape, space and depth
 
-- The logo's rounded leaf outline is the signature shape. Use it for image masks, the loader and the entrance transition, not on every card.
+- The logo's rounded leaf outline is the signature shape. Use it for image masks, the loader and the showroom skylight, not on every card.
 - The thin gold curve from the flyers is a divider accent, at most once per view.
 - Spacing follows Tailwind's 4px scale.
 - Controls have 12px corners (`rounded-control`). Panels have 20px corners (`rounded-panel`).
@@ -81,11 +81,11 @@ Files are in `public/images/logo`. Use the `Logo` component for the full logo.
 ## Motion
 
 - Motion explains where something came from or went. Remove it if it does neither.
-- Interface transitions take 150 to 300ms. Product focus takes about 900ms.
+- Interface transitions take 150 to 300ms. Product focus takes about 900ms. Showroom clips take 0.8 to 1.5s.
 - Duration tokens: `duration-fast` 150ms, `duration-base` 220ms, `duration-slow` 300ms, `duration-focus` 900ms.
 - Easing tokens: `ease-enter` for arriving, `ease-exit` for leaving, `ease-move` for travelling between two places.
 - Animate `transform` and `opacity` only. Colour changes are instant.
-- With `prefers-reduced-motion`, use cuts or short fades, and no smooth scrolling or camera travel.
+- With `prefers-reduced-motion`, use cuts or short fades, and no smooth scrolling, clips, drift or camera travel.
 
 ## Components
 
@@ -102,6 +102,17 @@ Primitives are in `src/components/ui`: button, icon button, input, select, texta
 - Touch targets are at least 44px.
 - Forms keep visible labels, and errors say how to fix the problem.
 - The dashboard uses the same tokens, with denser spacing and no decorative motion.
+
+## Over the showroom
+
+Text and controls over renders need their own care, because the image behind them changes.
+
+- **Glass card:** paper at about 80% opacity with a background blur, `rounded-panel`, `shadow-raised` and ink text. Without blur support, use solid paper. Text must pass contrast against the card alone, whatever is behind it.
+- **Hall buttons:** a row of glass pills along the bottom. The current hall is solid forest with paper text. It scrolls sideways on phones.
+- **Floor plan:** a small line drawing of the halls in a glass card, with the current hall in leaf. It is a list of links for screen readers.
+- **Tour text:** the hall name in the display font over a soft dark gradient at the bottom of the view, with `data-surface="dark"`.
+- **"Back soon":** the `warning` badge on the product's card and panel.
+- Controls never cover a showcased product's tap area. Check this at every hall and shape.
 
 ## Voice
 

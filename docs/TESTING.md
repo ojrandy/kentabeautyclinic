@@ -9,7 +9,7 @@ Test what would cost the clinic an order, money or trust.
 | `npm run check` | Lint, types, unit tests and production build. Required before a task is done. |
 | `npm run test:db` | Database tests in `supabase/tests`, on a temporary local Postgres. Run it after any change in `supabase`. |
 | `npm run test` | Unit tests beside the code, named `*.test.ts` |
-| `npm run test:e2e` | Playwright on desktop and mobile sizes. On a Mac it uses the GPU; elsewhere the 3D view renders in software and is slow. |
+| `npm run test:e2e` | Playwright on desktop and mobile sizes. On a Mac it uses the GPU; elsewhere the live product renders in software and is slow. |
 | `npm run format` | Formats the code |
 
 On a new machine, run `npx playwright install chromium` once.
@@ -21,6 +21,7 @@ On a new machine, run `npx playwright install chromium` once.
 - Order status moves, allowed and refused
 - Validation schemas, including Cameroon phone numbers
 - Showroom focus states, including interruption
+- Showroom levels and tour position: entering, leaving, switching halls, rejoining the tour, and interruption mid-clip
 
 **Database, with `npm run test:db`**
 - `create_order` ignores client prices, handles stock races and respects the idempotency key
@@ -32,21 +33,24 @@ On a new machine, run `npx playwright install chromium` once.
 3. Cash on delivery in Buea works, and is not offered elsewhere
 4. Quoted zone: staff set the fee, then the customer pays
 5. Staff cannot open owner settings
-6. Open a showroom product, close it each way, scroll position unchanged
-7. The static tier can still buy a product
-8. Both languages render with no missing strings
+6. Enter a hall and open a product, then go back each way, and the view and scroll position are unchanged
+7. A `?hall=` or `?product=` link opens at that level, and Back leaves it
+8. The still tier, and a clip that refuses to play, can still reach every hall and buy a product
+9. A showcased product that is out of stock shows "Back soon", and a hidden one cannot be opened
+10. Both languages render with no missing strings
 
 Test data uses obviously fake names. Tests never send real email or run against production.
 
 ## Checked by eye
 
-Automated tests cannot judge realism. Take screenshots of every station at 390px and 1440px wide, look at them, and compare them with the reference photos.
+Automated tests cannot judge realism. Take screenshots of the showroom view and every hall at 390px and 1440px wide, look at them, and compare them with the reference photos. Check that tap areas sit on their products, and watch every clip for jumps between the clip and the still it lands on.
 
 ## Real devices before launch
 
 - [ ] Mid-range Android on mobile data, in Chrome
 - [ ] iPhone, in Safari
-- [ ] Inside the Instagram, Facebook and TikTok in-app browsers, where much traffic will start
+- [ ] Inside the Instagram, Facebook and TikTok in-app browsers, where much traffic will start. Clips must play inline there
+- [ ] iPhone in Low Power Mode, where clips do not autoplay
 - [ ] Laptop in Chrome, Safari and Firefox
 
 Emulators do not reproduce phone GPUs, so record frame rate and load time from the real Android phone.

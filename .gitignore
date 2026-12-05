@@ -53,3 +53,6 @@ next-env.d.ts
 *.blend1
 /blender/textures/generated/
 __pycache__/
+
+# Reference video from the user, another studio's work
+/ssstik.io_*.mp4

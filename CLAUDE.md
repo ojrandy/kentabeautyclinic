@@ -1,6 +1,6 @@
 # Kenta Beauty Clinic
 
-A bilingual (English and French) skincare shop in Buea, Cameroon. The home page is a realistic 3D walk through the real clinic. An admin dashboard runs products, orders and manual payment checks. It is a premium client build on a five-day schedule.
+A bilingual (English and French) skincare shop in Buea, Cameroon. The home page is a flagship showroom built from the real clinic: visitors fly from the whole showroom into its halls and down to a single product in 3D. An admin dashboard runs products, orders and manual payment checks. It is a premium client build on a five-day schedule.
 
 @AGENTS.md
 
@@ -57,6 +57,7 @@ npm run models       # rebuild product labels and 3D models
 
 **3D**
 - Load Three.js only on the home page. Shop, cart, checkout and admin must work without it.
+- Halls are Blender renders and clips. Only the focused product is live 3D.
 - Stay inside the budgets in `docs/SHOWROOM_3D.md`.
 - Build models with scripts in `blender/scripts`, so they can be rebuilt.
 

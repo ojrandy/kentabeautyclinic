@@ -25,6 +25,8 @@ Supabase Postgres. The migrations in `supabase/migrations` are the truth, and th
 | `sets` | `slug`, names and descriptions, `price_xaf`, `status`, `sort_order` |
 | `set_items` | `set_id`, `variant_id`, `quantity` |
 
+`showroom_key` is set only on products shown in the showroom renders. It matches the product's name in the hall layout and tap areas. Which hall a product sits in comes from the showroom layout in code, so categories have no showroom column. A product without a key appears only in the shop.
+
 A product cannot become or stay `active` without at least one priced variant and both names. A set needs a price, both names and contents. Products, sizes and sets that were ordered cannot be deleted; archive them. Stock starts untracked, because the client has not supplied counts; `available` then works as a simple on/off switch.
 
 **Orders**

@@ -165,132 +165,118 @@ Do not build other stations.
 
 ---
 
-# Day 2: build the clinic
+# Day 2: build the showroom
 
-### Prompt 2.1: Remaining containers and labels
+### Prompt 2.1: Remaining containers, labels and showcase list
 
-**Needs:** Day 1 gate · **Read:** SHOWROOM_3D, CONTENT · **Update:** SHOWROOM_3D
+**Needs:** Day 1 gate · **Read:** SHOWROOM_3D, CONTENT · **Update:** SHOWROOM_3D, CONTENT
 
 ```text
-Extend the pipeline from 1.4 to every container family in SHOWROOM_3D, and every product that has a packaging photo.
+Extend the pipeline from 1.4 and choose the products the showroom will show.
 
-1. List the products you will build, with the reference photo for each. Leave out products without packaging photos.
-2. Reuse the container code. Vary size, lid, colour, contents and label.
-3. Redraw each label exactly, correcting only "Cofee" to "Coffee".
-4. Compare each result with its photo, and fix the weakest ones.
-5. Match each product to its database showroom_key.
+1. Go through every photo in brand/photos at full size. List each product with a clear packaging photo, its container family, its hall and its best reference photo.
+2. Propose the showcase list: about 15 to 25 products, with the best sellers and the most photogenic, spread across the halls. Leave out products without packaging photos.
+3. Extend the container code to every family needed. Vary size, lid, colour, contents and label.
+4. Redraw each label exactly, correcting only "Cofee" to "Coffee".
+5. Compare each result with its photo, and fix the weakest ones.
+6. Match each product to its database showroom_key.
 ```
 
 **Done when**
+- The showcase list, with a reference photo per product, is in SHOWROOM_3D.
 - One image shows every model beside its photo.
 - All labels are readable and correct when focused.
-- The combined size is inside the budget.
 
-### Prompt 2.2: Full room
+### Prompt 2.2: Showroom and halls
 
-**Needs:** 1.5, Day 1 gate · **Read:** SHOWROOM_3D · **Update:** SHOWROOM_3D
+**Needs:** 1.5, Day 1 gate · **Read:** SHOWROOM_3D, CONTENT · **Update:** SHOWROOM_3D
 
 ```text
-Model the complete clinic around the approved shelf section.
+Build the flagship showroom in Blender, as described in SHOWROOM_3D.
 
-1. Plan the floor layout for all nine stations, with a camera path that never passes through objects or makes sharp turns. Show a top view.
-2. Model the room and furnishings listed in SHOWROOM_3D. Keep them simple where the camera stays far away.
-3. Create station cameras that frame well in both landscape and portrait.
-4. Put the real logo on the banner. For certificates, use the real ones only if they are readable in the photos; otherwise keep them generic and unreadable.
-5. Render a quick preview from every station, and fix weak compositions.
-
-Do not bake the final lighting yet.
+1. Plan the floor layout of the nine halls, with the walls and roof arranged so the cut-away view from above reads clearly. Show a top view.
+2. Build every hall with scripts in blender/scripts, reusing the real marble, the shelf construction from 1.5 and the product models. Keep it recognisable as the clinic.
+3. Build the closed roof with the logo on a glass skylight, and the roof lifting away.
+4. Place the showcased products and their repeated stock. Put the real logo on the banner. Use the real certificates only if they are readable in the photos; otherwise keep them generic and unreadable.
+5. Set up cameras for the showroom view and each hall, in landscape and portrait.
+6. Render quick previews of every view in both shapes, and fix weak compositions.
+7. Render one fly-in clip in EEVEE at full quality in both shapes. Report the time per frame and the file size, and estimate the full render.
 ```
 
 **Done when**
-- The room is recognisable beside the reference photos.
-- All nine stations frame well at both shapes.
-- Nodes follow the naming rules.
+- The showroom is recognisable beside the reference photos.
+- Every view frames well at both shapes.
+- The test clip's time and size are reported against the budgets, with a plan if they miss.
 
-### Prompt 2.3: Lighting, export and optimisation
+> **Gate:** the client approves the showroom from the preview renders and the test clip.
 
-**Needs:** 2.1, 2.2 · **Read:** SHOWROOM_3D · **Update:** SHOWROOM_3D
+### Prompt 2.3: Final renders, clips and tap areas
+
+**Needs:** 2.1, 2.2, Day 2 gate · **Read:** SHOWROOM_3D · **Update:** SHOWROOM_3D
 
 ```text
-Light, bake and export the finished room with its products.
+Produce everything the website shows from Blender.
 
-1. Light it like a bright premium clinic: soft daylight, warm shelf lights, gentle contact shadows.
-2. Bake a small test first and estimate the full time. This machine renders on the CPU, so run long bakes in the background.
-3. Bake lightmaps, check for seams, noise and light leaks, then export.
-4. Make live products sit naturally in the baked room, with matching light direction, exposure and contact shadows.
-5. Split files so the first station loads first and the others follow.
-6. Compress the files, and measure size, draw calls and triangles.
+1. Light the showroom like a bright premium clinic: soft daylight, warm shelf lights, gentle contact shadows, the darker glow oil room.
+2. Render the stills in Cycles and the clips in EEVEE, in both shapes. Run long renders in the background, and check for noise, flicker and seams.
+3. Render each hall's mask for the hover glow, and an environment map from each hall for the live product.
+4. Export the tap area of every showcased product and the camera of every view as JSON.
+5. Encode the clips and compress the images into public/, and keep raw renders out of it.
+6. Make one command rebuild all of it, and one rebuild a single hall. Write the generated JSON and files to the places listed in SHOWROOM_3D.
+7. Measure every file against the budgets.
 ```
 
 **Done when**
-- The browser view closely matches the Blender render.
+- Every still, clip, mask and tap file exists in both shapes.
 - Every budget is met, or the shortfall is reported with a proposed fix.
 
-### Prompt 2.4: Static views
+---
 
-**Needs:** 2.3 · **Read:** SHOWROOM_3D · **Update:** SHOWROOM_3D
+# Day 3: showroom and shop
+
+### Prompt 3.1: Showroom levels and tour
+
+**Needs:** 2.3 · **Read:** SHOWROOM_3D, DESIGN_SYSTEM, ARCHITECTURE · **Update:** SHOWROOM_3D
 
 ```text
-Create the version for devices that cannot run the 3D scene well.
+Turn the renders into the showroom experience, replacing the live shelf scene from 1.5 on the home page.
 
-1. Render every station in landscape and portrait from the same cameras. Save small AVIF and WebP files in public/showroom-fallback.
-2. Export the screen position of each visible product from Blender, so tap areas line up.
-3. Build the static tier with the same station order, text slots and detail panel as the 3D tier.
-4. Build tier selection as described in SHOWROOM_3D, with a development-only way to force each tier.
-5. Use the arrival image as the first image for every visitor.
+1. Build the three levels: the showroom view with the roof lifting, hover glow and glass cards; the halls with drift, tap areas, hall buttons and the floor plan; and the product focus over the render, matched to the Blender camera.
+2. Play the right clip for every move, forward and back, and load only the next likely clip ahead. If a clip cannot play or is slow to start, cut to the still.
+3. Build the guided tour with GSAP ScrollTrigger and Lenis. Clicking leaves the tour, and scrolling rejoins it at the current hall.
+4. Keep ?hall= and ?product= in the address, and start at that level when such a link is opened.
+5. Build the still tier with the same tap areas, using cuts or fades instead of clips.
+6. Add "Skip to shop" and the "See all" card at the end of each hall.
+7. Handle fast scrolling, jumping, refresh part-way, rotating the phone, mobile address bars, and every interruption the 1.5 tests cover.
 ```
 
 **Done when**
 - Tap areas line up at 360px, 390px, 768px and 1440px.
-- The static tier downloads no Three.js or model files.
-- Station renders are ready for the client.
-
-> **Gate:** the client approves the room.
-
----
-
-# Day 3: journey and shop
-
-### Prompt 3.1: Scroll journey
-
-**Needs:** 2.3, 2.4 · **Read:** SHOWROOM_3D, DESIGN_SYSTEM · **Update:** SHOWROOM_3D
-
-```text
-Turn the room into the full scroll journey.
-
-1. Drive the camera from one GSAP ScrollTrigger timeline, with Lenis smoothing and a hold at each station.
-2. Build the arrival, where the logo outline opens as a doorway. It must not delay the first view or replay on every visit.
-3. Add the station menu, a progress cue, and "Skip to shop".
-4. Make product focus work at every station without losing the scroll position.
-5. Load later stations ahead of need. Pause rendering when the canvas is hidden or nothing is moving.
-6. Handle fast scrolling, jumping, refresh part-way, rotating the phone, and mobile address bars.
-```
-
-**Done when**
-- The camera never jumps, clips or feels forced, checked with a screen recording or frame sequence.
+- Every way back returns to the exact view and scroll position.
 - Refreshing part-way restores the correct view.
-- Frame rate is measured at every station.
+- Downloads are measured against the budgets.
 
-### Prompt 3.2: Station content and sets
+### Prompt 3.2: Hall content, sets, treatments and editorial page
 
 **Needs:** 3.1, 1.3 · **Read:** SHOWROOM_3D, CONTENT, DESIGN_SYSTEM · **Update:** SHOWROOM_3D, CONTENT
 
 ```text
-Fill every station with real content.
+Fill every hall and the editorial page with real content.
 
-1. Connect the showroom to the database catalogue through props, and remove any sample data.
-2. Write short English and French copy for each station, following the voice and claims rules.
+1. Connect the showroom to the database catalogue through props, and remove any sample data. Show "Back soon" for showcased products that are out of stock.
+2. Write short English and French copy for each hall, following the voice and claims rules.
 3. Build the routine table with the four sets, their contents and prices.
-4. Build the lounge with the story, services, and compressed videos that load only when played.
-5. Build the counter with delivery, WhatsApp, contact and shop links.
-6. Add the HTML product list for keyboards and screen readers.
+4. Build the treatment suite as described in CONTENT, in src/features/treatments, with the WhatsApp booking message in the visitor's language. If the treatment list has not arrived, show "Treatments coming soon".
+5. Build the lounge with the story, certificates and compressed videos that load only when played, and the counter with delivery, WhatsApp, contact and shop links.
+6. Build the editorial page after the tour. Show the row of figures only if the client has supplied them (CONTENT question 14).
+7. Add the HTML product list for each hall for keyboards and screen readers.
 
 The cart arrives in 3.4, so define the add-to-cart callback but do not build the cart.
 ```
 
 **Done when**
-- A product hidden in the database disappears from the showroom.
-- Text is readable over the scene at every station and size.
+- A product hidden in the database loses its tap area, and the hall's "See all" count matches the shop.
+- Text is readable over the renders in every hall and size.
 - No text is missing in either language.
 
 ### Prompt 3.3: Shop and product pages
@@ -512,7 +498,7 @@ Build the dashboard home and the customer list.
 ```text
 Make every page complete and easy to find.
 
-1. Finish the about, services, contact, delivery and returns, privacy, terms and not-found pages. Mark any business policy that the client must confirm.
+1. Finish the about, services, contact, delivery and returns, privacy, terms and not-found pages. The services page lists the treatments from 3.2 with the same WhatsApp booking. Mark any business policy that the client must confirm.
 2. Check every string in both languages for missing text, awkward French, and claims that break the rules in CONTENT.
 3. Add titles, descriptions, canonical addresses, language alternates, a sitemap, robots rules and share images.
 4. Add structured data for the business, products and breadcrumbs. Include only facts that appear on the page.
