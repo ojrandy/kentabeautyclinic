@@ -202,3 +202,37 @@ def paste(name, seed, dark, film_colour, warm_colour, gap_colour):
         material, shader, "Roughness", _save(f"{files}-roughness", rough, False), False
     )
     return material
+
+
+def floor_tiles():
+    """Beige stone tiles with thin grout, as in the clinic."""
+    existing = bpy.data.materials.get("floor_tiles")
+    if existing:
+        return existing
+    mat = bpy.data.materials.new("floor_tiles")
+    mat.use_nodes = True
+    tree, links = mat.node_tree, mat.node_tree.links
+    shader = tree.nodes["Principled BSDF"]
+    coords = tree.nodes.new("ShaderNodeTexCoord")
+    bricks = tree.nodes.new("ShaderNodeTexBrick")
+    bricks.inputs["Scale"].default_value = 1
+    bricks.inputs["Brick Width"].default_value = 0.6
+    bricks.inputs["Row Height"].default_value = 0.6
+    bricks.inputs["Mortar Size"].default_value = 0.002
+    bricks.offset = 0
+    bricks.inputs["Color1"].default_value = (0.78, 0.66, 0.52, 1)
+    bricks.inputs["Color2"].default_value = (0.8, 0.69, 0.55, 1)
+    bricks.inputs["Mortar"].default_value = (0.62, 0.55, 0.46, 1)
+    links.new(coords.outputs["Object"], bricks.inputs["Vector"])
+    noise = tree.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 9
+    links.new(coords.outputs["Object"], noise.inputs["Vector"])
+    tint = tree.nodes.new("ShaderNodeMix")
+    tint.data_type = "RGBA"
+    tint.blend_type = "MULTIPLY"
+    tint.inputs["Factor"].default_value = 0.12
+    links.new(bricks.outputs["Color"], tint.inputs[6])
+    links.new(noise.outputs["Color"], tint.inputs[7])
+    links.new(tint.outputs[2], shader.inputs["Base Color"])
+    shader.inputs["Roughness"].default_value = 0.22
+    return mat

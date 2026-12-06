@@ -4,8 +4,8 @@ The project's memory between sessions. Read it first and update it last.
 
 ## Now
 
-- **Stage:** Day 1. The design foundation is done. The database is written and tested locally. Three product models and the first shelf section are done.
-- **Next:** Prompt 2.2. Send the client `blender/renders/comparison-2.1.jpg` and the 1.5 screenshots for the Day 1 gate, which the user chose not to wait for.
+- **Stage:** Day 2. The showroom and its nine halls are built in Blender, with previews of every view in both shapes and one test clip.
+- **Next:** the Day 2 gate. Send the client `blender/renders/showroom-plan.jpg`, the two `showroom-previews.*.jpg` contact sheets and the entrance clip. Then Prompt 2.3. The Day 1 gate (`comparison-2.1.jpg` and the 1.5 screenshots) is still open too.
 - **Changed on 5 December:** the home page is now a flagship showroom with nine halls, three levels (showroom, hall, product) and a guided scroll tour, built from renders with only the focused product live. Day 2 and Day 3 prompts are rewritten. See [SHOWROOM_3D.md](SHOWROOM_3D.md).
 - **Postponed by the user:** everything that needs Supabase keys. That is the last step of 1.2 (link, push, regenerate types) and 1.3.
 
@@ -26,7 +26,7 @@ The project's memory between sessions. Read it first and update it last.
 
 **Day 2: build the showroom**
 - [x] 2.1 Remaining containers, labels and showcase list
-- [ ] 2.2 Showroom and halls
+- [x] 2.2 Showroom and halls
 - [ ] Gate: client approves showroom
 - [ ] 2.3 Final renders, clips and tap areas
 
@@ -96,6 +96,14 @@ The project's memory between sessions. Read it first and update it last.
 | 2026-12-05 | Second sizes are separate models named `<showroom_key>--large` | `showroom_key` is unique per product |
 | 2026-12-05 | Sets appear as glass cards on the routine table | Every set includes a product with no packaging photo |
 | 2026-12-05 | Products without a price are modelled, with tap areas off | They are real packaging; prices are open questions 1 and 2 |
+| 2026-12-06 | Hall keys and a loop layout: entrance, face care, body care, soap bar, glow oil, routine table, treatments, lounge, counter | Every hall shares a doorway with the next, so tour clips are short walks |
+| 2026-12-06 | Certificates in the lounge are generic frames with no legible text | The photos do not show readable certificates |
+| 2026-12-06 | The ceiling is visible from below and invisible from above | One scene serves the cut-away view, eye-level views and the fly-ins |
+| 2026-12-06 | Marble prints 2.6 times larger, laid as separate slabs on walls | The real-size print repeated into a kaleidoscope on large surfaces |
+| 2026-12-06 | The soap bar shows open bowls of paste and scrub, not open containers | No photo shows an open container; bowls invent no packaging |
+| 2026-12-06 | The routine table only stands products that have models; set cards are blank | Sets include products with no packaging photo |
+| 2026-12-06 | EEVEE clips: area fills cast no shadows, rays at half resolution | Cut frame time from 52 s to about 11 s with no visible change |
+| 2026-12-06 | Long renders run under `caffeinate -i` | A preview took 6,101 s when the Mac slept |
 
 Questions for the client are listed in [CONTENT.md](CONTENT.md#open-questions).
 
@@ -107,6 +115,8 @@ Questions for the client are listed in [CONTENT.md](CONTENT.md#open-questions).
 ## Log
 
 Newest first. One short entry per task: what changed, how it was checked, what is left.
+
+- **2026-12-06, 2.2:** Built the flagship showroom from scripts: nine halls in a loop, the shell, a ceiling hidden from above, the closed roof with the logo on the skylight, the real marble, the 1.5 shelf (refactored into `kenta/fixtures.py` and checked pixel-identical) and the 15 product models as showcases and stock. Drew the banner, sign, skylight and screen from the real logo paths; certificates are generic. Rendered the labelled plan, previews of all 11 views in both shapes over two rounds of fixes, and the entrance fly-in in EEVEE: 8.4 to 9.2 s a frame, 453 to 620 KB at full size. The full set is estimated at about 5.5 hours overnight, inside every budget. No new packages. Left: the client's verdict, the lighting and wall detail in 2.3, products are small in the wide views, the treatments and lounge halls are sparse, and the roof-lift and hall-to-hall clips are not rendered yet.
 
 - **2026-12-05, 2.1:** Went through all 95 photos and chose 15 showcase products. Built 12 new models, 8 new container shapes (rounded-square shapes, a dropper hood and a soap sleeve) and 12 labels. Compared each with its photo over three rounds and fixed proportions, colours, spacing and shapes. All 15 files open with both nodes and their label, and the 12 new ones total 1.9 MB. Left: the client's verdict, which packaging is current (question 15), the best sellers (question 16), and a look at the new models in the browser scene, which loads only the first three until 3.1.
 

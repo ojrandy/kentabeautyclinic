@@ -17,17 +17,19 @@ The interaction model was inspired by a property website where you click a floor
 
 ## Halls
 
-| # | Hall | Design | Shows |
-|---|---|---|---|
-| 1 | Entrance | Marble podium under spotlights | Three best sellers |
-| 2 | Face care gallery | Long wall of backlit marble niches, one product each | Cleansers, toner, serums, face creams, sunscreen |
-| 3 | Body care hall | Floor-to-ceiling shelving, stock shown in quantity | Lotions, body butters, stretch mark cream |
-| 4 | Soap and scrub bar | Counter-height marble bar with open tubs and bars | Black soaps, body wash, scrubs |
-| 5 | Glow oil room | Smaller, darker room, bottles on backlit glass | Glow oils |
-| 6 | Routine table | Long table with each set laid out as a routine | The four sets, each added in one tap |
-| 7 | Treatment suite | Calm room, treatment bed, soft light | Treatments, booked through WhatsApp |
-| 8 | Consultation lounge | Emerald seats, certificates, plants | Brand story, certificates, videos |
-| 9 | Counter | Reception counter with the banner | Delivery, WhatsApp, contact, shop link |
+| # | Hall | Key | Design | Shows |
+|---|---|---|---|---|
+| 1 | Entrance | `entrance` | Marble podium under spotlights | Three best sellers |
+| 2 | Face care gallery | `face-care` | Long wall of backlit marble niches, one product each | Cleansers, toner, serums, face creams, sunscreen |
+| 3 | Body care hall | `body-care` | Floor-to-ceiling shelving, stock shown in quantity | Lotions, body butters, stretch mark cream |
+| 4 | Soap and scrub bar | `soap-bar` | Counter-height marble bar with open bowls and bars | Black soaps, body wash, scrubs |
+| 5 | Glow oil room | `glow-oil` | Smaller, darker room, bottles on backlit glass | Glow oils |
+| 6 | Routine table | `routine-table` | Long table with each set laid out as a routine | The four sets, each added in one tap |
+| 7 | Treatment suite | `treatments` | Calm room, treatment bed, soft light | Treatments, booked through WhatsApp |
+| 8 | Consultation lounge | `lounge` | Emerald seats, certificates, plants, a screen | Brand story, certificates, videos |
+| 9 | Counter | `counter` | Reception counter, the banner and the logo on marble | Delivery, WhatsApp, contact, shop link |
+
+The key is the value of `?hall=` and the name used in Blender (`hall__<key>`).
 
 ## Levels
 
@@ -217,6 +219,76 @@ Built in 1.5 as a live 3D scene, before the move to rendered halls. Its marble, 
 - The stock layout is `src/features/showroom/stock.ts`. Each product's light version is drawn once per part with instancing.
 - Contact shadows under the stock are drawn once, when the scene loads.
 - `npx tsx scripts/capture-showroom.mts` saves the stills in `public/images/showroom` from the 3D view itself, so the first paint matches the scene. Run it against the running site after any change to the shelf, stock or cameras.
+
+### Showroom build
+
+Built in 2.2. `blender/renders/showroom-plan.jpg` is the labelled top view.
+
+```
+    y=13 +-----------+---------+-----------+
+         | 4 soap    | 5 glow  | 7         |
+         | bar       |  oil    | treatment |
+     y=5 +-----------+---------+  suite    |  y=4
+         | 3 body    | 6       +-----------+
+         | care      | routine | 8 lounge  |
+    y=-3 +-----------+ table   |           |
+         | 2 face    |---------+-----------+  y=-5
+         | care      | 1       | 9 counter |
+         | gallery   | entrance|           |
+   y=-13 +-----------+--glass--+-----------+
+        x=-15      x=-4       x=4        x=15      (metres, street at the bottom)
+```
+
+- The building is 30 by 26 metres with 3.4 m walls. The halls form a loop: in through the glass front, up the left side, across the back, down the right side, and out past the counter beside the door. Each hall shares a doorway with the next one in the tour, so every hall-to-hall clip is a short walk. The entrance opens onto the routine table through a wide arch.
+- Doorways run the full wall height, so the plan reads cleanly from above.
+- The ceiling and its light panels are solid from below and invisible from above (a backfacing switch in their materials). The cut-away view looks straight into the halls, eye-level views have a ceiling, and the fly-in clips need no switch. The ceiling also keeps sunlight out, so a hall looks the same from above and inside.
+- The closed roof is a white membrane with a gold edge band and a 12 by 6 m skylight over the middle, with the logo printed on the glass. Its parts hang from one object, `roof`, which the roof-lift clip in 2.3 moves.
+- The marble is the 1.5 print. The shelf parts keep it at real size. Anything larger than 0.8 m uses it 2.6 times larger, and wall-sized surfaces are laid as separate slabs about a metre wide, each with its own piece of the print and a hairline joint, like book-matched marble. At real size on a wall the print mirrors into visible kaleidoscope patterns.
+- The body care and soap bar shelving is the 1.5 shelf at 3.2 m. The lounge and the counter use the clinic's own 2 m shelf, beside the banner as in `_00A6320`.
+- Products are placed as instances of one built copy each, so the halls hold thousands of containers cheaply. In each hall one full-detail copy per product carries a `showcase` property with its slug and hall. 2.3 finds the tap areas by that property.
+- The banner, the logo behind the counter, the skylight and the lounge screen use the real logo paths, drawn by `scripts/build-showroom-art.mts`. The certificates in the photos cannot be read, so the frames hold generic certificates with grey lines in place of text.
+- The soap bar shows the paste and the scrub in open bowls beside the closed containers. No container is shown open, because no photo shows one open.
+- The routine table lays out only products that have models: Whitening Black Soap, Whitening Face Cream and Coffee Scrub for Half-Cast, and Radiant Glow Oil for Caramel. Each set has a blank glass card for the website to write on in 3.2. The Acne Face and Moisturizing Glow places hold a towel and a sprig until their products have packaging photos.
+- Cameras for both shapes are in `blender/scripts/kenta/showroom.py`. Portrait cameras stand closer with a longer lens, because a tall frame otherwise fills with floor and ceiling.
+
+| File | Holds |
+|---|---|
+| `blender/scripts/kenta/showroom.py` | Plan: halls, walls and doorways, skylight, cameras |
+| `blender/scripts/kenta/building.py` | Floor, walls, shopfront, ceiling, roof, ground, sky and lights |
+| `blender/scripts/kenta/halls.py` | The contents of each hall |
+| `blender/scripts/kenta/props.py` | Seats, plants, banner, frames, lamps, stools and their materials |
+| `blender/scripts/kenta/fixtures.py` | The marble slab and shelf unit, shared with the 1.5 shelf |
+| `blender/scripts/kenta/stock.py` | Product instances, rows and showcase copies |
+| `blender/scripts/build_showroom.py` | Builds the scene and renders the plan, previews and clips |
+
+| Command | Does |
+|---|---|
+| `npm run showroom -- plan` | `blender/renders/showroom-plan.jpg` |
+| `npm run showroom -- previews [view ...]` | Cycles stills of each view in both shapes, and two contact sheets |
+| `npm run showroom -- clip <hall>` | The fly-in from the showroom view, in EEVEE, encoded to MP4 at two sizes |
+| `npm run showroom -- save` | `blender/renders/showroom.blend`, to open by hand |
+
+Options pass through to Blender: `--samples`, `--scale` (percent) and `--frames`. Building the scene takes about 20 seconds. Everything goes to `blender/renders`, which is not served. Prompt 2.3 writes the final files to `public/`.
+
+### Test clip, measured on 7 December 2026
+
+The entrance fly-in: 36 frames at 30 fps (1.2 s), EEVEE at 64 samples with ray tracing, full size, on the 2019 MacBook Pro (i9-9980HK). Long renders run under `caffeinate -i`, because a sleeping Mac stalls them.
+
+| Measure | Landscape 1920 x 1080 | Portrait 1080 x 1920 | Budget |
+|---|---|---|---|
+| Time per frame | 9.2 s | 8.4 s | |
+| Whole clip | 5.5 min | 5.0 min | |
+| MP4 at full size | 620 KB | 453 KB | |
+| MP4 at 720 | 297 KB | 253 KB | |
+| Poster (WebP) | 36 KB | 29 KB | |
+| Hall on mobile (clip plus still) | | about 0.6 MB | 2.5 MB |
+
+- The first attempt took 52 s a frame and overflowed the shadow pool. In EEVEE the area fills now cast no shadows (the sun and spots still do), the pool is 1 GB, and rays run at half resolution, denoised. Frames look the same.
+- The entrance is a hard case for size: the whole frame moves and the marble is detailed. Other clips should be the same or smaller.
+- **Full set:** 9 fly-ins, 8 walks between neighbouring halls, and the roof lift: 18 clips, 1,296 frames in both shapes. At about 9 s a frame that is about 3.5 hours with scene builds. Reverse clips reuse the same frames, so they cost only encoding. The Cycles stills at full size come to about 2 hours more. Both fit overnight.
+- **Total on mobile** if every hall is visited: about 18 portrait clips at roughly 0.45 MB plus stills, about 10 MB against 25 MB. Every budget is met, so no plan change is needed.
+
+Preview stills (Cycles, half size, 48 samples, denoised) take 8 to 59 s each. The labelled top view is `blender/renders/showroom-plan.jpg`, and the contact sheets are `blender/renders/showroom-previews.landscape.jpg` and `.portrait.jpg`.
 
 ### Measured on 5 December 2026
 
