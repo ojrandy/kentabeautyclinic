@@ -253,9 +253,20 @@ def _light(name, kind, location, target, energy, colour, where, size=None, spot=
 WARM = (1.0, 0.9, 0.78)
 
 
+DAY = (0.93, 0.96, 1.0)
+
+
 def daylight(where):
-    """Late-morning sun from the front left, for the outside and the roof."""
+    """Late-morning sun from the front left, for the outside and the roof, and the
+    daylight it lets in. The ceiling keeps the sun out of the halls, so the light
+    through the shopfront and the skylight is added as soft cool panels."""
     _light("light__sun", "SUN", (-30, -40, 50), (0, 0, 0), 3.2, (1.0, 0.96, 0.9), where)
+    _light("light__shopfront", "AREA", (0, plan.FRONT + 0.25, 1.7), (0, -6.0, 0.6), 260, DAY,
+           where, (7.6, 3.0))
+    sx0, sy0, sx1, sy1 = plan.SKYLIGHT
+    # Under the skylight, inside the routine table's walls.
+    _light("light__skylight", "AREA", (0, (sy0 + sy1) / 2, plan.WALL_HEIGHT - 0.06),
+           (0, (sy0 + sy1) / 2, 0), 320, DAY, where, (7.4, sy1 - sy0))
 
 
 def hall_light(hall, where, strength=1.0, colour=WARM):
@@ -264,7 +275,7 @@ def hall_light(hall, where, strength=1.0, colour=WARM):
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     area = (x1 - x0) * (y1 - y0)
     return _light(f"light__{hall.key}", "AREA", (cx, cy, plan.WALL_HEIGHT - 0.05), (cx, cy, 0),
-                  9 * area * strength, colour, where, ((x1 - x0) * 0.75, (y1 - y0) * 0.75))
+                  9 * area * strength, colour, where, ((x1 - x0) * 0.55, (y1 - y0) * 0.55))
 
 
 def spot(name, location, target, energy, where, angle=28, colour=WARM):

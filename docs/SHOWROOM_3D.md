@@ -120,11 +120,13 @@ Halls are rendered, not drawn live. Live 3D of a room this size would look worse
 
 | Output | Place |
 |---|---|
-| Stills, masks and posters (AVIF and WebP) | `public/showroom/<view>/<landscape or portrait>.<ext>` |
+| Stills (AVIF and WebP) | `public/showroom/<view>/<landscape or portrait>.<ext>` |
+| Hover masks (WebP, white with the hall in the alpha) | `public/showroom/masks/<hall>.<landscape or portrait>.webp` |
+| Posters | None of their own: a clip's first frame is the still it starts on, so that still is its poster |
 | Clips | `public/showroom/clips/<from>--<to>.<landscape or portrait>.mp4` |
-| Environment maps | `public/showroom/env/<hall>.hdr`, compressed |
-| Tap areas and cameras | `src/features/showroom/generated/*.json`, written by the render script and never edited by hand |
-| Halls: order, keys, categories, copy keys | `src/features/showroom/halls.ts` |
+| Environment maps | `public/showroom/env/<hall>.hdr`, run-length compressed Radiance HDR |
+| Cameras, tap areas, file sizes | `src/features/showroom/generated/cameras.json`, `taps.json` and `media.json`, written by the render script and never edited by hand. Read them through `src/features/showroom/renders.ts` |
+| Halls: order, keys, categories, copy keys | `src/features/showroom/halls.ts` (order, keys and moves so far; categories and copy keys join in 3.1) |
 
 ## Container families
 
@@ -249,7 +251,9 @@ Built in 2.2. `blender/renders/showroom-plan.jpg` is the labelled top view.
 - The banner, the logo behind the counter, the skylight and the lounge screen use the real logo paths, drawn by `scripts/build-showroom-art.mts`. The certificates in the photos cannot be read, so the frames hold generic certificates with grey lines in place of text.
 - The soap bar shows the paste and the scrub in open bowls beside the closed containers. No container is shown open, because no photo shows one open.
 - The routine table lays out only products that have models: Whitening Black Soap, Whitening Face Cream and Coffee Scrub for Half-Cast, and Radiant Glow Oil for Caramel. Each set has a blank glass card for the website to write on in 3.2. The Acne Face and Moisturizing Glow places hold a towel and a sprig until their products have packaging photos.
-- Cameras for both shapes are in `blender/scripts/kenta/showroom.py`. Portrait cameras stand closer with a longer lens, because a tall frame otherwise fills with floor and ceiling.
+- In 2.3 the doorway from the treatment suite to the lounge moved to the east end: it stood behind the sofa, with certificates hanging in the opening. The glow oil room's dark lining now leaves the doorway from the soap bar open, the body care seats moved clear of the soap bar doorway, and the counter's products stand at the end both camera shapes see.
+- Each hall gathers its showcased products into one featured display, so a camera can frame them all close up in both shapes. Face care shows them in two neighbouring niche columns in the middle of the wall. Body care has a featured bay in its middle shelf unit, one product to a compartment at eye level. The soap bar has a stepped display in the middle of the bar: three trays in front, two raised behind, with the bowls beside it and stock at both ends. The glow oil room shows both sizes side by side on its plinth. The rest of each hall is stock.
+- Cameras for both shapes are in `blender/scripts/kenta/showroom.py`. Each hall camera frames its featured display from about 1.4 to 4 m. `npm run showroom -- fit [hall ...]` computes them: for each hall `FRAMING` in `build_showroom.py` gives the direction, the lens for each shape and the smallest area to keep in view, and the camera backs off until all its showcased products fit inside a margin. It prints the cameras and warns if one would stand outside its hall. Copy them into `CAMERAS` after a look at the previews.
 
 | File | Holds |
 |---|---|
@@ -265,10 +269,73 @@ Built in 2.2. `blender/renders/showroom-plan.jpg` is the labelled top view.
 |---|---|
 | `npm run showroom -- plan` | `blender/renders/showroom-plan.jpg` |
 | `npm run showroom -- previews [view ...]` | Cycles stills of each view in both shapes, and two contact sheets |
-| `npm run showroom -- clip <hall>` | The fly-in from the showroom view, in EEVEE, encoded to MP4 at two sizes |
 | `npm run showroom -- save` | `blender/renders/showroom.blend`, to open by hand |
 
-Options pass through to Blender: `--samples`, `--scale` (percent) and `--frames`. Building the scene takes about 20 seconds. Everything goes to `blender/renders`, which is not served. Prompt 2.3 writes the final files to `public/`.
+Options pass through to Blender: `--samples`, `--scale` (percent), `--frames` and `--exposure`. Building the scene takes about 20 seconds. Previews go to `blender/renders`, which is not served. The final renders are below.
+
+### Final renders
+
+Built in 2.3. `npm run showroom -- all` rebuilds everything the website shows from Blender; `npm run showroom -- hall <key>` rebuilds one hall's still, environment map, fly-in and walks. The showroom stills and the other fly-ins see every hall from above, so a change visible from above needs `all`. Add `--resume` to pick up a stopped run: frames and stills already on disk are kept, so delete them first when the scene has changed. `encode` re-encodes and re-measures what is rendered, `encode stills` publishes only the stills, masks and maps (for a look while clips still render), and `measure` only measures.
+
+| Step | Made by | Raw output in `blender/renders/final` |
+|---|---|---|
+| Stills | Cycles, full size, 96 samples, adaptive, denoised | `stills/<view>.<shape>.png` |
+| Clips | EEVEE, full size, 64 samples | `clips/<name>.<shape>/####.png` |
+| Hover masks | Workbench: a box per hall from floor to wall top, white on black | `masks/<hall>.<shape>.png` |
+| Environment maps | Cycles equirectangular, 512 x 256, 0.6 m in front of the landscape camera, level, facing into the hall | `env/<hall>.hdr` |
+| Cameras and tap areas | Projected from the scene, no rendering | written to `src/features/showroom/generated` |
+
+For review, `/en/showroom-review` in development shows every still with its tap areas and their sizes, the hover masks over the open showroom, every clip both ways, the environment maps and the budgets (`?shape=portrait` for the phone files). Contact sheets: `blender/renders/showroom-stills.*.jpg` and `showroom-clips.*.jpg` (three frames of every clip).
+
+**Lighting.** Each hall keeps its warm ceiling area light, now smaller (55% of the hall) for gentler contact shadows. Daylight comes in as cool soft panels behind the shopfront and under the skylight over the routine table, because the ceiling keeps the sun out. Every marble shelf has a warm LED strip under the front of each board. The glow oil room stays dark, lit by its amber wall. Exposure is -0.6 with AgX Medium High Contrast; `cameras.json` records it for the live product.
+
+**Clips.** 18 are rendered: the roof lift (42 frames), a fly-in to each hall (36) and a walk between each pair of halls next in the tour (45), all at 30 fps. Each is encoded forward and in reverse, so there are 36 files per shape. The camera holds still for the first and last two frames, and the first and last four are corrected towards the Cycles still the clip starts or ends on (see Seams below). H.264 high profile, CRF 24, `+faststart`, no audio, at full size.
+
+- The roof rises 2.5 m, then glides back and away out of the frame while the camera holds.
+- A walk follows straight lines to and from the middle of the shared doorway, with the corner rounded. It turns steadily from one hall's heading to the next by the shorter way instead of facing its path, because several hall cameras face back towards the door they are entered from. From the glow oil room to the routine table it simply backs out. Walks cover 8 to 18 m in 1.5 s, so they read as a quick sweep, and some pass close to a door frame.
+- `DOORS` in `kenta/showroom.py` lists the doorway of each walk.
+
+**Tap areas** (`taps.json`). For each hall and shape: every showcased product's outline (the convex hull of its projected full-detail mesh, clipped to the image), its box and area as fractions of the image from the top left, the share not hidden by something in front (rays from the camera, passing through glass), and the matrix that places its GLB node over the render in Three.js axes. `halls` holds each hall's area over the showroom view: its rectangle at wall-top height, so the halls tile the view without overlapping.
+
+- Every showcased product is in frame in both shapes, and `renders.test.ts` checks it. Products stand 26 to 127 px tall at 1440 px and 11 to 47 px on a 390 px phone; the entrance is smallest on a phone, because its three podiums cannot stand closer. Even so, 3.1 should mark each product with an HTML pin of at least 44 px at the centre of its outline, which names it and makes it easy to tap.
+
+**Cameras** (`cameras.json`). Position, quaternion, vertical field of view, aspect and clip range of every view in Three.js axes (Y up: Blender's x, y, z become x, z, -y). The Blender film is 36 mm on the longer side. `env` gives where each environment map was taken and the direction at the middle of the image.
+
+### Final renders, measured on 7 December 2026
+
+Second full run, with the close-up hall cameras, on the 2019 MacBook Pro (i9-9980HK, CPU only), under `caffeinate -i`: 6 hours 15 minutes in all.
+
+| Step | Time |
+|---|---|
+| Cycles stills, 96 samples | 75 s for the closed roof, 3 to 8 min for the open showroom and each hall; 2 hours for all 22 |
+| EEVEE clips | 7.7 to 14.7 s a frame (dense shelving is slowest); about 4 hours for all 18 in both shapes (1,458 frames) |
+| Environment maps | 20 to 55 s each |
+| Masks and data | under 2 minutes |
+| Encoding and compressing | 6 minutes |
+
+The first hall stills used 256 samples and took 17 minutes each with no visible gain; 96 with denoising shows no noise.
+
+| Budget (phone, portrait files) | Measured | Budget |
+|---|---|---|
+| First showroom download: both showroom stills, 9 masks, roof clip | 0.28 MB | 3 MB |
+| Each hall: fly-in and still | 0.47 to 1.39 MB (body care is largest) | 2.5 MB |
+| Product focus: largest model and largest map | 0.68 MB | 1 MB |
+| Whole tour: every still, fly-in and walk | 12.1 MB (8.5 MB by the scroll tour alone) | 25 MB |
+| Clip length | 1.2 s fly-ins, 1.4 s roof, 1.5 s walks | 0.8 to 1.5 s |
+
+| File | Size |
+|---|---|
+| Still, AVIF quality 64 | 8 to 246 KB (WebP quality 84 about 1.3 times larger) |
+| Clip, full size | 150 KB (roof) to 2 MB (the landscape walks past the body care shelves, dense close-up stock) |
+| Mask, lossless WebP at half size | 6 to 13 KB |
+| Environment map, 512 x 256 | 271 to 346 KB |
+
+Everything in `public/showroom` comes to 63 MB, forward and reverse clips in both shapes; a visitor downloads only what they reach. `npm run check` fails if a file is missing, a showcased product is out of frame in either shape, or a budget is broken (`renders.test.ts`).
+
+- **Seams.** EEVEE draws the gold tops shinier than Cycles, so a clip's own end frame differs from the still. The camera holds still for two frames at each end, and encoding adds the difference back over the first and last four frames, easing in. Measured: a clip's first and last frames differ from their stills by about 2 levels in 255, which is the video compression, and the change between frames eases to near zero at each end with no step where the correction begins.
+- **Flicker.** None: with the camera still at the end of the roof lift, frames differ by at most 1 level in 255.
+- **Paths.** `blender/renders/showroom-clips.*.jpg` shows three frames of every clip. No clip crosses a wall. Walks pass close to door frames at their midpoint, and the walk from the lounge to the counter brushes past the counter's marble wall before turning to it.
+- **Review page.** `/en/showroom-review` checked at 1440 and 390 px and in French: tap areas sit on the products, the hall masks light on hover, clips play at full size, no console errors or failed requests.
 
 ### Test clip, measured on 7 December 2026
 

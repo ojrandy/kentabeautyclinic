@@ -4,8 +4,8 @@ The project's memory between sessions. Read it first and update it last.
 
 ## Now
 
-- **Stage:** Day 2. The showroom and its nine halls are built in Blender, with previews of every view in both shapes and one test clip.
-- **Next:** the Day 2 gate. Send the client `blender/renders/showroom-plan.jpg`, the two `showroom-previews.*.jpg` contact sheets and the entrance clip. Then Prompt 2.3. The Day 1 gate (`comparison-2.1.jpg` and the 1.5 screenshots) is still open too.
+- **Stage:** Day 2 done. Every still, clip, mask, environment map, camera and tap area is rendered with close-up hall views, and is in `public/showroom` and `src/features/showroom/generated`, inside every budget. Review it all at `/en/showroom-review` in development.
+- **Next:** Prompt 3.1, with a pin of at least 44 px on each product. The Day 2 gate is still open, and the hall views changed after the 2.2 previews: show the client `blender/renders/showroom-stills.*.jpg` or the review page. The 2.2 files are kept in `blender/renders/gate-2.2/`. The Day 1 gate is still open too.
 - **Changed on 5 December:** the home page is now a flagship showroom with nine halls, three levels (showroom, hall, product) and a guided scroll tour, built from renders with only the focused product live. Day 2 and Day 3 prompts are rewritten. See [SHOWROOM_3D.md](SHOWROOM_3D.md).
 - **Postponed by the user:** everything that needs Supabase keys. That is the last step of 1.2 (link, push, regenerate types) and 1.3.
 
@@ -28,7 +28,7 @@ The project's memory between sessions. Read it first and update it last.
 - [x] 2.1 Remaining containers, labels and showcase list
 - [x] 2.2 Showroom and halls
 - [ ] Gate: client approves showroom
-- [ ] 2.3 Final renders, clips and tap areas
+- [x] 2.3 Final renders, clips and tap areas
 
 **Day 3: showroom and shop**
 - [ ] 3.1 Showroom levels and tour
@@ -104,6 +104,15 @@ The project's memory between sessions. Read it first and update it last.
 | 2026-12-06 | The routine table only stands products that have models; set cards are blank | Sets include products with no packaging photo |
 | 2026-12-06 | EEVEE clips: area fills cast no shadows, rays at half resolution | Cut frame time from 52 s to about 11 s with no visible change |
 | 2026-12-06 | Long renders run under `caffeinate -i` | A preview took 6,101 s when the Mac slept |
+| 2026-12-07 | 2.3 ran before the client's Day 2 verdict | User's direction |
+| 2026-12-07 | Final stills at 96 Cycles samples, not 256 | 17 min a hall at 256 with no visible gain; 96 denoised shows no noise |
+| 2026-12-07 | Clips start and end exactly on their Cycles stills, by adding the EEVEE-to-Cycles difference over six frames | Blending the still itself doubled moving objects |
+| 2026-12-07 | A clip's poster is the still it starts on; no separate poster files | Its first frame is that still |
+| 2026-12-07 | Walks turn steadily between the two halls' headings instead of facing their path | Several hall cameras face back towards the door they are entered from |
+| 2026-12-07 | Hall views frame each hall's showcased products close up, gathered into one featured display per hall | User asked to enlarge the products; products were 3 to 26 px on a phone. Scaling the models would break realism and the live product's match |
+| 2026-12-07 | Clips hold still for two frames at each end | The seam correction then lands on still frames and leaves no trace |
+| 2026-12-07 | A development-only review page at `/[locale]/showroom-review` | Checking renders, tap areas, masks, clips and budgets in the browser |
+| 2026-12-07 | Moved the treatments-to-lounge doorway to the east end; opened the glow oil room's lining at its doorway; moved the counter products to the end both shapes see | The doorway stood behind the sofa with certificates in it; the lining blocked a walk; the portrait counter view had no product |
 
 Questions for the client are listed in [CONTENT.md](CONTENT.md#open-questions).
 
@@ -115,6 +124,10 @@ Questions for the client are listed in [CONTENT.md](CONTENT.md#open-questions).
 ## Log
 
 Newest first. One short entry per task: what changed, how it was checked, what is left.
+
+- **2026-12-07, 2.3 fixes:** Enlarged the products in every hall view: each hall now gathers its showcased products into one featured display (two niche columns in face care, a featured bay in body care, a stepped display on the soap bar, both oil sizes on the glow oil plinth), and a new `npm run showroom -- fit` frames both camera shapes on it. Products went from 3 to 26 px to 11 to 47 px on a phone and from 5 to 60 px to 26 to 127 px at 1440, and every showcased product is now in frame in both shapes. Clips hold still for two frames at each end, so the seams leave no trace. Added the review page, `halls.ts`, one shared budget calculation for the page and the tests, and clip lengths read from the encoded files. Re-rendered everything (6 h 15 min). Checked clip paths on the frame sheet, seams frame by frame, the review page at 1440 and 390 px in both languages with a clip played through, and `npm run check` (23 tests). Every budget is met. No new packages. Left: the entrance stays smallest on a phone (11 to 18 px); walks are fast and brush past door frames; the body care walks are the largest clips at about 2 MB; the client has not seen the new hall views.
+
+- **2026-12-07, 2.3:** Lit the showroom (smaller warm ceiling lights, cool daylight through the shopfront and skylight, warm LED strips under every shelf board, the glow oil room left dark), fixed three layout faults, and rendered everything the website shows: 22 Cycles stills, 18 EEVEE clips encoded both ways in both shapes (72 MP4s), 18 hover masks, 9 environment maps, and cameras and tap areas as JSON. `npm run showroom -- all` rebuilds it all, `hall <key>` one hall, `--resume` picks up a stopped run. Checked every clip path on a frame sheet, seams frame by frame, flicker (none), still compression against the PNGs, and tap outlines over the renders. Every budget is met with room: 0.29 MB first download, 0.46 to 0.99 MB a hall, 0.68 MB product focus, 7.2 MB for the whole tour. `renders.test.ts` enforces them. `npm run check` passes. No new packages. Left: products are tiny in the hall views (3 to 26 px on a phone), so 3.1 needs pins; a few products fall outside the portrait frames; walks are fast (8 to 18 m in 1.5 s) and brush past door frames; a faint trace of the seam correction for a frame or two; the client's verdict on the showroom.
 
 - **2026-12-06, 2.2:** Built the flagship showroom from scripts: nine halls in a loop, the shell, a ceiling hidden from above, the closed roof with the logo on the skylight, the real marble, the 1.5 shelf (refactored into `kenta/fixtures.py` and checked pixel-identical) and the 15 product models as showcases and stock. Drew the banner, sign, skylight and screen from the real logo paths; certificates are generic. Rendered the labelled plan, previews of all 11 views in both shapes over two rounds of fixes, and the entrance fly-in in EEVEE: 8.4 to 9.2 s a frame, 453 to 620 KB at full size. The full set is estimated at about 5.5 hours overnight, inside every budget. No new packages. Left: the client's verdict, the lighting and wall detail in 2.3, products are small in the wide views, the treatments and lounge halls are sparse, and the roof-lift and hall-to-hall clips are not rendered yet.
 

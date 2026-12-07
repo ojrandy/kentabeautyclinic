@@ -34,6 +34,9 @@ TALL_SHELF = dict(width=0.81, depth=0.36, height=3.2, panel=0.018, board=0.02,
 
 _SHELVES = {}
 
+# Face care: the niche columns holding the showcased products (see face_care).
+FEATURE_COLUMNS = (5, 6)
+
 
 def _shelf_parts(config):
     key = tuple(config["boards"]) + (config["height"], config["depth"])
@@ -58,7 +61,19 @@ def shelf(parent, name, x, y, turn, config):
         copy.name = f"{name}__{part.name.split('_')[0]}"
         fixtures.link(copy, holder.users_collection[0])
         copy.parent = holder
+    shelf_lights(holder, name, config)
     return holder
+
+
+def shelf_lights(holder, name, config):
+    """A warm LED strip under the front of each board, lighting the compartment
+    below it, as in a lit retail shelf."""
+    strip = props.glow("shelf_led", "#ffd7a6", 30.0)
+    inner = config["width"] - 2 * config["panel"] - 0.02
+    ceilings = [config["height"]] + config["boards"][:-1]
+    for i, top in enumerate(ceilings):
+        props.box(holder, f"{name}__led_{i}", 0, 0.03, top - config["board"] - 0.004, inner, 0.012,
+                  0.004, strip, 0)
 
 
 def compartments(config):
@@ -96,15 +111,16 @@ def fill(slug, parent, x0, x1, y0, y1, z, clear, hall=None, seed=0, max_high=3, 
                                     stock._jitter(seed + i * 5 + level) * 0.1)
 
 
-def stock_shelf(holder, config, plan_rows, hall=None, showcase_row=None, seed=0):
+def stock_shelf(holder, config, plan_rows, hall=None, showcase_rows=(), seed=0):
     """Fills a shelf's compartments, top first, with one product each.
-    `plan_rows` lists a slug (or None) per compartment."""
+    `plan_rows` lists a slug (or None) per compartment; `showcase_rows` the
+    compartments whose front middle copy is the one a visitor taps."""
     inner = config["width"] / 2 - config["panel"] - 0.012
     for index, ((floor, clear), slug) in enumerate(zip(compartments(config), plan_rows)):
         if not slug:
             continue
         fill(slug, holder, -inner, inner, 0.018, config["depth"] - 0.02, floor, clear,
-             hall if index == showcase_row else None, seed + index)
+             hall if index in showcase_rows else None, seed + index)
 
 
 # Halls -----------------------------------------------------------------------
@@ -160,7 +176,7 @@ def entrance(hall, where):
         for edge in (-7.25, -4.35):
             props.box(root, f"room__cladding_trim_{side}_{edge}", x - side * 0.035, edge, 0, 0.012,
                       0.02, plan.WALL_HEIGHT, gold, 0.002)
-    building.hall_light(hall, where, 0.75)
+    building.hall_light(hall, where, 0.55)
     return root
 
 
@@ -198,15 +214,18 @@ def face_care(hall, where):
     products = ["gentle-face-cleanser", "hydrating-exfoliating-face-toner", "rose-glow-serum",
                 "whitening-face-cream", "acne-pimples-face-cream"]
     inner = pitch - fin
+    featured = set()
     for c in range(columns):
         cx = -length / 2 + (c + 0.5) * pitch
         for r, (floor, top) in enumerate(rows):
             slug = products[(c + r * 2) % len(products)]
             w, d, h = stock.size(slug)
             spot = props.group(f"room__niche_{c}_{r}", wall, (cx, 0, floor))
-            # The middle row of five columns shows each product once, at eye level.
-            hero = r == 1 and 2 <= c <= 6
+            # Two neighbouring columns in the middle of the wall show each product
+            # once, so the camera can frame all five close up.
+            hero = c in FEATURE_COLUMNS and slug not in featured
             if hero:
+                featured.add(slug)
                 stock.showcase(slug, spot, (0, 0.1, 0), hall.key)
             else:
                 stock.place(slug, spot, (0, 0.1, 0), stock._jitter(c * 3 + r) * 0.15)
@@ -271,18 +290,24 @@ def body_care(hall, where):
                                       "stretch-mark-repair-cream", "stretch-mark-repair-cream",
                                       "stretch-mark-repair-cream"],
     }
-    order = ["brightening-moisturizing-body-lotion"] * 3 + ["mango-body-butter"] * 3 + \
+    # The middle unit is a featured bay: one of each product, stacked at eye
+    # level, so a camera can frame all three close up in both shapes.
+    layouts["feature"] = ["mango-body-butter", "stretch-mark-repair-cream",
+                          "stretch-mark-repair-cream", "brightening-moisturizing-body-lotion",
+                          "mango-body-butter", "brightening-moisturizing-body-lotion",
+                          "mango-body-butter"]
+    order = ["brightening-moisturizing-body-lotion"] * 3 + ["mango-body-butter", "feature",
+                                                          "mango-body-butter"] + \
         ["stretch-mark-repair-cream"] * 3
-    # The showcase copies sit at eye level, in the middle unit of each group.
-    eye = 3
     for i in range(units):
         y = first + i * width
         unit = shelf(root, f"room__tall_shelf_{i}", WEST + config["depth"], y, QUARTER, config)
         slug = order[i]
-        stock_shelf(unit, config, layouts[slug], hall.key if i % 3 == 1 else None,
-                    eye if i % 3 == 1 else None, seed=i * 11)
-    props.ottoman(root, "room__ottoman_body_1", -10.4, 3.4)
-    props.ottoman(root, "room__ottoman_body_2", -9.5, 4.1, turn=0.3)
+        featured = slug == "feature"
+        stock_shelf(unit, config, layouts[slug], hall.key if featured else None,
+                    (2, 3, 4) if featured else (), seed=i * 11)
+    props.ottoman(root, "room__ottoman_body_1", -12.3, 3.5)
+    props.ottoman(root, "room__ottoman_body_2", -11.4, 4.1, turn=0.3)
     props.snake_plant(root, "room__snake_body_2", -7.6, 4.4, 1.1, 11)
     props.topiary(root, "room__topiary_body", -4.7, 4.3, radius=0.3, stem=0.45)
     props.snake_plant(root, "room__snake_body", -14.4, -2.55, 1.0, 4)
@@ -308,26 +333,41 @@ def soap_bar(hall, where):
     props.box(bar, "room__bar_top", 0, depth / 2 - 0.03, height - 0.05, length + 0.08, depth + 0.1,
               0.05, top_stone, 0.006)
     props.box(bar, "room__bar_line", 0, -0.001, height - 0.11, length, 0.004, 0.012, gold, 0.001)
-    # On the bar, from left to right as the visitor sees it.
+    # A stepped display in the middle of the bar: three trays in front and two
+    # raised behind, so all five products sit close together for the camera.
+    # Left to right as the visitor sees it.
     z = height
+    riser = 0.2
+    props.box(bar, "room__bar_riser", 0, 0.5, z, 1.12, 0.26, riser, vinyl, 0.004, 7)
+    props.box(bar, "room__bar_riser_trim", 0, 0.369, z + riser - 0.012, 1.12, 0.004, 0.012, gold,
+              0.001)
     displays = [
-        ("rejuvenating-and-repair-black-soap", -2.2, -1.45),
-        ("whitening-black-soap", -1.25, -0.55),
-        ("acne-pimples-face-soap", -0.25, 0.45),
-        ("coffee-scrub", 0.65, 1.4),
-        ("whitening-black-soap--large", 1.6, 2.3),
+        # slug, centre along the bar, depth from, depth to, height, stacked
+        ("rejuvenating-and-repair-black-soap", -0.56, 0.08, 0.34, z, 1),
+        ("whitening-black-soap", 0.0, 0.08, 0.34, z, 1),
+        ("acne-pimples-face-soap", 0.56, 0.08, 0.34, z, 2),
+        ("coffee-scrub", -0.28, 0.4, 0.62, z + riser, 1),
+        ("whitening-black-soap--large", 0.28, 0.4, 0.62, z + riser, 1),
     ]
-    for i, (slug, x0, x1) in enumerate(displays):
-        tray = props.group(f"room__tray_{slug}", bar, (0, 0, z))
-        props.box(tray, f"room__tray_{i}", (x0 + x1) / 2, 0.36, 0, x1 - x0 + 0.06, 0.46, 0.012,
-                  gold, 0.003)
-        fill(slug, tray, x0, x1, 0.15, 0.57, 0.012, 0.4, hall.key, seed=i, max_high=2)
+    for i, (slug, x, y0, y1, base, high) in enumerate(displays):
+        half = 0.24 if base == z else 0.26
+        tray = props.group(f"room__tray_{slug}", bar, (0, 0, base))
+        props.box(tray, f"room__tray_{i}", x, (y0 + y1) / 2, 0, 2 * half + 0.04, y1 - y0 + 0.04,
+                  0.012, gold, 0.003)
+        fill(slug, tray, x - half, x + half, y0, y1, 0.012, 0.4, hall.key, seed=i, max_high=high)
     # Open bowls of the soap paste and the scrub, to show what is inside.
     bowl = m.plastic("bowl_ceramic", "#f6f4ef", 0.2)
-    for i, (x, paste) in enumerate([(-1.75, m.black_soap_paste()), (1.1, m.coffee_scrub())]):
-        props.cylinder(bar, f"room__bowl_{i}", x, 0.12, z, 0.1, 0.07, bowl, 48, radius_top=0.14)
-        props.sphere(bar, f"room__paste_{i}", x, 0.12, z + 0.035, 0.12, paste, 3, 0.04).scale = (
+    for i, (x, paste) in enumerate([(-1.08, m.black_soap_paste()), (1.08, m.coffee_scrub())]):
+        props.cylinder(bar, f"room__bowl_{i}", x, 0.2, z, 0.1, 0.07, bowl, 48, radius_top=0.14)
+        props.sphere(bar, f"room__paste_{i}", x, 0.2, z + 0.035, 0.12, paste, 3, 0.04).scale = (
             1, 1, 0.32)
+    # Stock at both ends of the bar.
+    for i, (slug, x0, x1) in enumerate((("whitening-black-soap", -2.35, -1.35),
+                                        ("coffee-scrub", 1.35, 2.35))):
+        tray = props.group(f"room__end_tray_{i}", bar, (0, 0, z))
+        props.box(tray, f"room__end_tray_{i}_base", (x0 + x1) / 2, 0.36, 0, x1 - x0 + 0.06, 0.46,
+                  0.012, gold, 0.003)
+        fill(slug, tray, x0, x1, 0.15, 0.57, 0.012, 0.4, None, seed=20 + i, max_high=2)
     # Stock behind the bar, on the clinic's shelves.
     behind = {
         0: ["rejuvenating-and-repair-black-soap"] * 7,
@@ -366,9 +406,14 @@ def glow_oil(hall, where):
     lining = 0.02
     props.box(root, "room__glow_lining_back", 0, y1 - lining / 2, 0, x1 - x0, lining,
               plan.WALL_HEIGHT, dark, 0)
-    for side, x in ((-1, x0 + lining / 2), (1, x1 - lining / 2)):
-        props.box(root, f"room__glow_lining_{side}", x, (y0 + y1) / 2, 0, lining, y1 - y0,
-                  plan.WALL_HEIGHT, dark, 0)
+    props.box(root, "room__glow_lining_1", x1 - lining / 2, (y0 + y1) / 2, 0, lining, y1 - y0,
+              plan.WALL_HEIGHT, dark, 0)
+    # The west wall keeps its doorway from the soap bar open.
+    door0, door1 = plan.DOORS[("soap-bar", "glow-oil")][1] - 1.0, \
+        plan.DOORS[("soap-bar", "glow-oil")][1] + 1.0
+    for name, (a, b) in (("south", (y0, door0)), ("north", (door1, y1))):
+        props.box(root, f"room__glow_lining_west_{name}", x0 + lining / 2, (a + b) / 2, 0, lining,
+                  b - a, plan.WALL_HEIGHT, dark, 0)
     for side in (-1, 1):
         props.box(root, f"room__glow_lining_front_{side}", side * 2.46, y0 + lining / 2, 0, 2.92,
                   lining, plan.WALL_HEIGHT, dark, 0)
@@ -392,7 +437,7 @@ def glow_oil(hall, where):
         props.box(wall, f"room__glass_edge_{i}", 0, 0.0, z - 0.016, 5.7, 0.006, 0.006, gold, 0.001)
         slug = "radiant-glow-oil--large" if i in (0, 3) else "radiant-glow-oil"
         # One spaced row, so each bottle reads against the light.
-        fill(slug, wall, -2.7, 2.7, 0.08, 0.13, z, 0.42, hall.key if i == 1 else None, seed=i,
+        fill(slug, wall, -2.7, 2.7, 0.08, 0.13, z, 0.42, None, seed=i,
              gap=0.11)
     # Both sizes again on a plinth in the middle of the room.
     plinth = props.group("room__glow_plinth", root, (-1.0, 10.4, 0))
@@ -400,7 +445,8 @@ def glow_oil(hall, where):
     props.box(plinth, "room__glow_plinth_ring", 0, 0, 0.94, 0.72, 0.72, 0.012, gold, 0.002)
     top = props.group("room__glow_plinth_top", plinth, (0, 0, 0.952))
     stock.showcase("radiant-glow-oil--large", top, (-0.09, -0.05, 0), hall.key)
-    stock.place("radiant-glow-oil", top, (0.08, -0.08, 0), 0.1)
+    # Both sizes are showcased side by side on the plinth, close to the camera.
+    stock.showcase("radiant-glow-oil", top, (0.08, -0.08, 0), hall.key, 0.1)
     stock.place("radiant-glow-oil", top, (0.15, 0.08, 0), -0.2)
     stock.place("radiant-glow-oil--large", top, (-0.02, 0.15, 0), 0.15)
     building.spot("light__glow_plinth", (-1.0, 9.4, plan.WALL_HEIGHT - 0.05), (-1.0, 10.4, 1.0), 90,
@@ -466,7 +512,8 @@ def routine_table(hall, where):
         props.snake_plant(root, f"room__snake_table_{x}", x, y, 1.0, int(x + 7))
     props.topiary(root, "room__topiary_table_l", -3.4, 6.4, radius=0.32, stem=0.5)
     props.topiary(root, "room__topiary_table_r", 3.4, 6.4, radius=0.32, stem=0.5)
-    building.hall_light(hall, where, 0.6)
+    # Daylight from the skylight lights the table too.
+    building.hall_light(hall, where, 0.4)
     return root
 
 
@@ -511,7 +558,7 @@ def treatments(hall, where):
         stock.place(slug, shelf_bar, (-0.8 + i * 0.4, 0.12, 0.04), 0.0)
     props.snake_plant(root, "room__snake_treat_1", 7.6, 12.3, 1.15, 6)
     props.snake_plant(root, "room__snake_treat_2", 13.2, 12.3, 1.15, 7)
-    props.topiary(root, "room__topiary_treat", 14.3, 4.7, radius=0.3, stem=0.45)
+    props.topiary(root, "room__topiary_treat", 11.9, 4.7, radius=0.3, stem=0.45)
     building.area("light__treatment_soft", (10.4, 8.4, plan.WALL_HEIGHT - 0.06), (10.4, 9.6, 0),
                   260, (2.6, 1.6), where)
     building.hall_light(hall, where, 0.35)
@@ -549,8 +596,8 @@ def lounge(hall, where):
                                      "rejuvenating-and-repair-black-soap",
                                      "rejuvenating-and-repair-black-soap"], seed=70)
     props.snake_plant(root, "room__snake_lounge_1", 5.0, NORTH_LOUNGE - 0.4, 1.2, 8)
-    props.snake_plant(root, "room__snake_lounge_2", 14.3, NORTH_LOUNGE - 0.4, 1.2, 9)
-    props.topiary(root, "room__topiary_lounge", 14.3, -4.4, radius=0.3, stem=0.45)
+    props.snake_plant(root, "room__snake_lounge_2", 11.9, NORTH_LOUNGE - 0.4, 1.2, 9)
+    props.topiary(root, "room__topiary_lounge", 11.8, -4.4, radius=0.3, stem=0.45)
     building.area("light__lounge_wall", (10.0, 1.6, plan.WALL_HEIGHT - 0.06), (10.0, 3.9, 1.4), 300,
                   (3.4, 0.4), where)
     building.hall_light(hall, where, 0.5)
@@ -587,10 +634,11 @@ def counter(hall, where):
     for z in (0.42, 0.74):
         props.box(desk, f"room__desk_line_{z}", 0, -0.001, z, length, 0.004, 0.012, gold, 0.001)
     on_top = props.group("room__counter_top", desk, (0, 0, height))
-    props.topiary(on_top, "room__topiary_counter", -1.35, 0.32, radius=0.13, stem=0.12)
-    stock.showcase("whitening-black-soap", on_top, (1.05, 0.25, 0), hall.key)
-    stock.place("radiant-glow-oil", on_top, (1.22, 0.3, 0), -0.2)
-    stock.place("stretch-mark-repair-cream", on_top, (0.86, 0.36, 0), 0.25)
+    # The products stand at the end nearer the door, which both camera shapes see.
+    props.topiary(on_top, "room__topiary_counter", 1.35, 0.32, radius=0.13, stem=0.12)
+    stock.showcase("whitening-black-soap", on_top, (-1.05, 0.25, 0), hall.key)
+    stock.place("radiant-glow-oil", on_top, (-0.88, 0.3, 0), -0.2)
+    stock.place("stretch-mark-repair-cream", on_top, (-1.24, 0.36, 0), 0.25)
     # The banner and the clinic's shelf, side by side as in _00A6320.
     unit = shelf(root, "room__clinic_shelf_counter", 6.3, back - CLINIC_SHELF["depth"], 0.0,
                  CLINIC_SHELF)

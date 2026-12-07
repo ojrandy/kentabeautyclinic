@@ -1,0 +1,526 @@
+{
+  "note": "Written by npm run showroom. Sizes in bytes. Never edit by hand.",
+  "stills": {
+    "showroom-closed": {
+      "landscape": {
+        "avif": 12457,
+        "webp": 18264
+      },
+      "portrait": {
+        "avif": 7801,
+        "webp": 12796
+      }
+    },
+    "showroom-open": {
+      "landscape": {
+        "avif": 40018,
+        "webp": 49210
+      },
+      "portrait": {
+        "avif": 29637,
+        "webp": 37494
+      }
+    },
+    "entrance": {
+      "landscape": {
+        "avif": 53477,
+        "webp": 66254
+      },
+      "portrait": {
+        "avif": 30859,
+        "webp": 41692
+      }
+    },
+    "face-care": {
+      "landscape": {
+        "avif": 77210,
+        "webp": 87976
+      },
+      "portrait": {
+        "avif": 64453,
+        "webp": 74154
+      }
+    },
+    "body-care": {
+      "landscape": {
+        "avif": 245454,
+        "webp": 331924
+      },
+      "portrait": {
+        "avif": 252329,
+        "webp": 342080
+      }
+    },
+    "soap-bar": {
+      "landscape": {
+        "avif": 139425,
+        "webp": 188926
+      },
+      "portrait": {
+        "avif": 113088,
+        "webp": 150710
+      }
+    },
+    "glow-oil": {
+      "landscape": {
+        "avif": 55764,
+        "webp": 62804
+      },
+      "portrait": {
+        "avif": 55620,
+        "webp": 62616
+      }
+    },
+    "routine-table": {
+      "landscape": {
+        "avif": 33376,
+        "webp": 39432
+      },
+      "portrait": {
+        "avif": 33430,
+        "webp": 39666
+      }
+    },
+    "treatments": {
+      "landscape": {
+        "avif": 51546,
+        "webp": 69740
+      },
+      "portrait": {
+        "avif": 56260,
+        "webp": 70608
+      }
+    },
+    "lounge": {
+      "landscape": {
+        "avif": 36007,
+        "webp": 50694
+      },
+      "portrait": {
+        "avif": 53991,
+        "webp": 78780
+      }
+    },
+    "counter": {
+      "landscape": {
+        "avif": 40940,
+        "webp": 50926
+      },
+      "portrait": {
+        "avif": 46729,
+        "webp": 58262
+      }
+    }
+  },
+  "masks": {
+    "entrance": {
+      "landscape": 10948,
+      "portrait": 8036
+    },
+    "face-care": {
+      "landscape": 13416,
+      "portrait": 9542
+    },
+    "body-care": {
+      "landscape": 8516,
+      "portrait": 8076
+    },
+    "soap-bar": {
+      "landscape": 7288,
+      "portrait": 7816
+    },
+    "glow-oil": {
+      "landscape": 5780,
+      "portrait": 6096
+    },
+    "routine-table": {
+      "landscape": 8792,
+      "portrait": 8380
+    },
+    "treatments": {
+      "landscape": 7822,
+      "portrait": 8232
+    },
+    "lounge": {
+      "landscape": 9378,
+      "portrait": 8816
+    },
+    "counter": {
+      "landscape": 12034,
+      "portrait": 8294
+    }
+  },
+  "clips": {
+    "showroom-closed--showroom-open": {
+      "landscape": {
+        "frames": 42,
+        "bytes": 209003
+      },
+      "portrait": {
+        "frames": 42,
+        "bytes": 178389
+      }
+    },
+    "showroom-open--showroom-closed": {
+      "landscape": {
+        "frames": 42,
+        "bytes": 200436
+      },
+      "portrait": {
+        "frames": 42,
+        "bytes": 154415
+      }
+    },
+    "showroom-open--entrance": {
+      "landscape": {
+        "frames": 36,
+        "bytes": 712316
+      },
+      "portrait": {
+        "frames": 36,
+        "bytes": 492569
+      }
+    },
+    "entrance--showroom-open": {
+      "landscape": {
+        "frames": 36,
+        "bytes": 629180
+      },
+      "portrait": {
+        "frames": 36,
+        "bytes": 449484
+      }
+    },
+    "showroom-open--face-care": {
+      "landscape": {
+        "frames": 36,
+        "bytes": 803724
+      },
+      "portrait": {
+        "frames": 36,
+        "bytes": 694492
+      }
+    },
+    "face-care--showroom-open": {
+      "landscape": {
+        "frames": 36,
+        "bytes": 800511
+      },
+      "portrait": {
+        "frames": 36,
+        "bytes": 676921
+      }
+    },
+    "showroom-open--body-care": {
+      "landscape": {
+        "frames": 36,
+        "bytes": 1336325
+      },
+      "portrait": {
+        "frames": 36,
+        "bytes": 1205069
+      }
+    },
+    "body-care--showroom-open": {
+      "landscape": {
+        "frames": 36,
+        "bytes": 1310230
+      },
+      "portrait": {
+        "frames": 36,
+        "bytes": 1180590
+      }
+    },
+    "showroom-open--soap-bar": {
+      "landscape": {
+        "frames": 36,
+        "bytes": 958514
+      },
+      "portrait": {
+        "frames": 36,
+        "bytes": 811747
+      }
+    },
+    "soap-bar--showroom-open": {
+      "landscape": {
+        "frames": 36,
+        "bytes": 1019559
+      },
+      "portrait": {
+        "frames": 36,
+        "bytes": 874053
+      }
+    },
+    "showroom-open--glow-oil": {
+      "landscape": {
+        "frames": 36,
+        "bytes": 580947
+      },
+      "portrait": {
+        "frames": 36,
+        "bytes": 514235
+      }
+    },
+    "glow-oil--showroom-open": {
+      "landscape": {
+        "frames": 36,
+        "bytes": 639896
+      },
+      "portrait": {
+        "frames": 36,
+        "bytes": 571548
+      }
+    },
+    "showroom-open--routine-table": {
+      "landscape": {
+        "frames": 36,
+        "bytes": 532747
+      },
+      "portrait": {
+        "frames": 36,
+        "bytes": 460229
+      }
+    },
+    "routine-table--showroom-open": {
+      "landscape": {
+        "frames": 36,
+        "bytes": 535697
+      },
+      "portrait": {
+        "frames": 36,
+        "bytes": 472043
+      }
+    },
+    "showroom-open--treatments": {
+      "landscape": {
+        "frames": 36,
+        "bytes": 610554
+      },
+      "portrait": {
+        "frames": 36,
+        "bytes": 583374
+      }
+    },
+    "treatments--showroom-open": {
+      "landscape": {
+        "frames": 36,
+        "bytes": 672071
+      },
+      "portrait": {
+        "frames": 36,
+        "bytes": 635914
+      }
+    },
+    "showroom-open--lounge": {
+      "landscape": {
+        "frames": 36,
+        "bytes": 757572
+      },
+      "portrait": {
+        "frames": 36,
+        "bytes": 725579
+      }
+    },
+    "lounge--showroom-open": {
+      "landscape": {
+        "frames": 36,
+        "bytes": 789497
+      },
+      "portrait": {
+        "frames": 36,
+        "bytes": 767110
+      }
+    },
+    "showroom-open--counter": {
+      "landscape": {
+        "frames": 36,
+        "bytes": 718333
+      },
+      "portrait": {
+        "frames": 36,
+        "bytes": 653072
+      }
+    },
+    "counter--showroom-open": {
+      "landscape": {
+        "frames": 36,
+        "bytes": 652270
+      },
+      "portrait": {
+        "frames": 36,
+        "bytes": 630044
+      }
+    },
+    "entrance--face-care": {
+      "landscape": {
+        "frames": 45,
+        "bytes": 1012768
+      },
+      "portrait": {
+        "frames": 45,
+        "bytes": 786043
+      }
+    },
+    "face-care--entrance": {
+      "landscape": {
+        "frames": 45,
+        "bytes": 1113663
+      },
+      "portrait": {
+        "frames": 45,
+        "bytes": 785814
+      }
+    },
+    "face-care--body-care": {
+      "landscape": {
+        "frames": 45,
+        "bytes": 1545899
+      },
+      "portrait": {
+        "frames": 45,
+        "bytes": 1412072
+      }
+    },
+    "body-care--face-care": {
+      "landscape": {
+        "frames": 45,
+        "bytes": 1645623
+      },
+      "portrait": {
+        "frames": 45,
+        "bytes": 1483115
+      }
+    },
+    "body-care--soap-bar": {
+      "landscape": {
+        "frames": 45,
+        "bytes": 2022235
+      },
+      "portrait": {
+        "frames": 45,
+        "bytes": 1500054
+      }
+    },
+    "soap-bar--body-care": {
+      "landscape": {
+        "frames": 45,
+        "bytes": 1826299
+      },
+      "portrait": {
+        "frames": 45,
+        "bytes": 1600600
+      }
+    },
+    "soap-bar--glow-oil": {
+      "landscape": {
+        "frames": 45,
+        "bytes": 919042
+      },
+      "portrait": {
+        "frames": 45,
+        "bytes": 752730
+      }
+    },
+    "glow-oil--soap-bar": {
+      "landscape": {
+        "frames": 45,
+        "bytes": 991635
+      },
+      "portrait": {
+        "frames": 45,
+        "bytes": 792139
+      }
+    },
+    "glow-oil--routine-table": {
+      "landscape": {
+        "frames": 45,
+        "bytes": 711718
+      },
+      "portrait": {
+        "frames": 45,
+        "bytes": 701405
+      }
+    },
+    "routine-table--glow-oil": {
+      "landscape": {
+        "frames": 45,
+        "bytes": 638298
+      },
+      "portrait": {
+        "frames": 45,
+        "bytes": 678070
+      }
+    },
+    "routine-table--treatments": {
+      "landscape": {
+        "frames": 45,
+        "bytes": 702441
+      },
+      "portrait": {
+        "frames": 45,
+        "bytes": 662457
+      }
+    },
+    "treatments--routine-table": {
+      "landscape": {
+        "frames": 45,
+        "bytes": 773038
+      },
+      "portrait": {
+        "frames": 45,
+        "bytes": 666419
+      }
+    },
+    "treatments--lounge": {
+      "landscape": {
+        "frames": 45,
+        "bytes": 715195
+      },
+      "portrait": {
+        "frames": 45,
+        "bytes": 744762
+      }
+    },
+    "lounge--treatments": {
+      "landscape": {
+        "frames": 45,
+        "bytes": 663736
+      },
+      "portrait": {
+        "frames": 45,
+        "bytes": 708244
+      }
+    },
+    "lounge--counter": {
+      "landscape": {
+        "frames": 45,
+        "bytes": 850292
+      },
+      "portrait": {
+        "frames": 45,
+        "bytes": 882643
+      }
+    },
+    "counter--lounge": {
+      "landscape": {
+        "frames": 45,
+        "bytes": 824409
+      },
+      "portrait": {
+        "frames": 45,
+        "bytes": 920738
+      }
+    }
+  },
+  "env": {
+    "entrance": 281931,
+    "face-care": 289102,
+    "body-care": 334875,
+    "soap-bar": 305854,
+    "glow-oil": 354751,
+    "routine-table": 325235,
+    "treatments": 277749,
+    "lounge": 327862,
+    "counter": 295205
+  }
+}

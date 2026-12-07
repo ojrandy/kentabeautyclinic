@@ -78,7 +78,9 @@ WALLS = [
     # Across the right column.
     # The counter's back wall carries the logo, so its doorway sits at the east end.
     ((4, -5), (RIGHT, -5), INNER, [(8.4, 10.4)]),
-    ((4, 4), (RIGHT, 4), INNER, [(4.5, 6.5)]),
+    # Treatments to the lounge at the east end, clear of the sofa and certificates,
+    # in line with the lounge's doorway to the counter.
+    ((4, 4), (RIGHT, 4), INNER, [(8.4, 10.4)]),
     # The middle: an archway from the entrance to the table, a door to glow oil.
     ((-4, -4), (4, -4), INNER, [(1.2, 6.8)]),
     ((-4, 7), (4, 7), INNER, [(3.0, 5.0)]),
@@ -88,7 +90,9 @@ WALLS = [
 SKYLIGHT = (-6.0, -1.5, 6.0, 4.5)
 
 # Cameras: position, target, focal length (36 mm film on the longer side).
-# "showroom" is the whole building from above. Each hall has an eye-level view.
+# "showroom" is the whole building from above. Each hall's view frames its
+# showcased products close up; the numbers come from `npm run showroom -- fit`,
+# which places each camera from the directions in FRAMING in build_showroom.py.
 SHAPES = {"landscape": (1920, 1080), "portrait": (1080, 1920)}
 
 CAMERAS = {
@@ -97,42 +101,68 @@ CAMERAS = {
         "portrait": dict(position=(0, -15.0, 58.0), target=(0, 0.4, 0), lens=37),
     },
     "entrance": {
-        "landscape": dict(position=(0.0, -10.9, 1.5), target=(0.0, -7.3, 0.95), lens=24),
-        "portrait": dict(position=(0.0, -10.6, 1.4), target=(0.0, -7.4, 0.95), lens=23),
+        "landscape": dict(position=(0.0, -10.21, 1.66), target=(0.0, -7.65, 1.03), lens=28),
+        "portrait": dict(position=(0.0, -11.63, 2.02), target=(0.0, -7.65, 1.03), lens=26),
     },
     "face-care": {
-        "landscape": dict(position=(-11.0, -12.3, 1.5), target=(-14.6, -6.4, 1.25), lens=22),
-        "portrait": dict(position=(-12.0, -11.9, 1.5), target=(-14.8, -7.4, 1.3), lens=22),
+        "landscape": dict(position=(-12.23, -6.93, 1.49), target=(-14.55, -7.6, 1.32), lens=30),
+        "portrait": dict(position=(-12.59, -7.04, 1.46), target=(-14.55, -7.6, 1.32), lens=26),
     },
     "body-care": {
-        "landscape": dict(position=(-8.6, -2.5, 1.6), target=(-14.6, 2.6, 1.4), lens=21),
-        "portrait": dict(position=(-12.3, -2.6, 1.6), target=(-14.8, 1.2, 1.55), lens=21),
+        "landscape": dict(position=(-12.35, 1.33, 1.72), target=(-14.55, 1.02, 1.64), lens=28),
+        "portrait": dict(position=(-12.39, 1.33, 1.71), target=(-14.55, 1.02, 1.64), lens=26),
     },
     "soap-bar": {
-        "landscape": dict(position=(-7.0, 7.0, 1.6), target=(-11.8, 9.6, 1.05), lens=23),
-        "portrait": dict(position=(-7.8, 7.4, 1.5), target=(-11.4, 9.4, 1.1), lens=22),
+        "landscape": dict(position=(-9.0, 9.78, 1.68), target=(-10.68, 9.16, 1.17), lens=28),
+        "portrait": dict(position=(-8.09, 10.1, 1.96), target=(-10.68, 9.16, 1.17), lens=26),
     },
     "glow-oil": {
-        "landscape": dict(position=(0.4, 7.9, 1.45), target=(-0.3, 12.8, 1.35), lens=24),
-        "portrait": dict(position=(0.6, 8.4, 1.45), target=(0.0, 12.8, 1.45), lens=21),
+        "landscape": dict(position=(-0.83, 8.64, 1.27), target=(-1.01, 10.34, 1.03), lens=32),
+        "portrait": dict(position=(-0.81, 8.49, 1.29), target=(-1.01, 10.34, 1.03), lens=28),
     },
     "routine-table": {
-        "landscape": dict(position=(0.0, -3.0, 1.75), target=(0.0, 3.6, 0.75), lens=23),
-        "portrait": dict(position=(0.0, -3.2, 1.8), target=(0.0, 2.8, 0.7), lens=20),
+        "landscape": dict(position=(-0.0, -2.1, 1.83), target=(0.0, 0.14, 0.92), lens=28),
+        "portrait": dict(position=(-0.0, -1.81, 1.71), target=(0.0, 0.14, 0.92), lens=26),
     },
     "treatments": {
-        "landscape": dict(position=(6.8, 6.1, 1.5), target=(10.6, 10.2, 0.95), lens=24),
-        "portrait": dict(position=(7.4, 6.4, 1.5), target=(10.4, 9.8, 0.95), lens=21),
+        "landscape": dict(position=(7.97, 7.16, 1.29), target=(8.62, 8.37, 0.9), lens=30),
+        "portrait": dict(position=(7.88, 6.98, 1.36), target=(8.62, 8.37, 0.9), lens=26),
     },
     "lounge": {
-        "landscape": dict(position=(6.2, -3.8, 1.5), target=(11.0, 1.6, 1.0), lens=23),
-        "portrait": dict(position=(7.0, -3.6, 1.5), target=(10.4, 1.6, 1.05), lens=21),
+        "landscape": dict(position=(9.62, -0.63, 1.07), target=(9.88, 0.6, 0.46), lens=30),
+        "portrait": dict(position=(9.51, -1.14, 1.33), target=(9.88, 0.6, 0.46), lens=26),
     },
     "counter": {
-        "landscape": dict(position=(6.0, -11.6, 1.55), target=(9.0, -5.8, 1.25), lens=23),
-        "portrait": dict(position=(6.8, -11.4, 1.5), target=(8.6, -6.0, 1.25), lens=21),
+        "landscape": dict(position=(8.62, -8.71, 1.41), target=(8.95, -7.15, 1.13), lens=30),
+        "portrait": dict(position=(8.5, -9.29, 1.51), target=(8.95, -7.15, 1.13), lens=26),
     },
 }
 
 # The views the website shows, in tour order. The showroom is rendered twice.
 VIEWS = ["showroom-closed", "showroom-open"] + [hall.key for hall in HALLS]
+
+# Doorways each tour walk passes through, at the middle of the opening.
+DOORS = {
+    ("entrance", "face-care"): (-4.0, -8.4),
+    ("face-care", "body-care"): (-9.5, -3.0),
+    ("body-care", "soap-bar"): (-9.5, 5.0),
+    ("soap-bar", "glow-oil"): (-4.0, 9.5),
+    ("glow-oil", "routine-table"): (0.0, 7.0),
+    ("routine-table", "treatments"): (4.0, 5.4),
+    ("treatments", "lounge"): (13.4, 4.0),
+    ("lounge", "counter"): (13.4, -5.0),
+}
+
+# Clip lengths in frames at 30 fps, inside the 0.8 to 1.5 second budget.
+FRAMES = {"roof": 42, "fly": 36, "walk": 45}
+
+
+def clips():
+    """Every clip rendered, as (name, kind, from view, to view). Each is also
+    encoded in reverse for going back, so only forward moves are rendered."""
+    found = [("showroom-closed--showroom-open", "roof", "showroom-closed", "showroom-open")]
+    for hall in HALLS:
+        found.append((f"showroom-open--{hall.key}", "fly", "showroom-open", hall.key))
+    for a, b in DOORS:
+        found.append((f"{a}--{b}", "walk", a, b))
+    return found

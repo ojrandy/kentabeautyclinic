@@ -8,3 +8,4 @@ src/types/database.ts
 AGENTS.md
 *.md
 supabase/config.jsonc
+src/features/showroom/generated
