@@ -80,6 +80,8 @@ src/
 - A feature may hold `components/`, `server/`, `schemas.ts`, `store.ts` and `types.ts`. Create them when needed.
 - Features import from `components`, `lib`, `config` and `types`. If two features need the same thing, move it to one of those.
 - `features/showroom` receives product data as props and calls the cart. It never queries the database. Its hall list and the generated tap areas are its only other data.
+- `features/catalogue/queries.ts` reads the public catalogue with the cookie-free client in `lib/supabase/public.ts`, cached with `unstable_cache` under the `catalogue` tag. Its types are in `src/types/catalogue.ts`, so other features can use them.
+- A feature that shows another feature's component receives it as a prop from the route: the home page passes the treatment list into the showroom.
 - Files that use secrets start with `import "server-only"`.
 - Three.js code loads only on the home page, through a client-only dynamic import, and only when a product is first focused or about to be. The showroom views themselves are images and video.
 

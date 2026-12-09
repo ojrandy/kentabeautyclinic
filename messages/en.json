@@ -71,7 +71,11 @@
     "enterHall": "Enter {hall}",
     "hallProducts": "{count, plural, =1 {1 product} other {# products}} from {price}",
     "seeAllCount": "{label} ({count})",
-    "openShelf": "Hold the shelf in 3D"
+    "openShelf": "Hold the shelf in 3D",
+    "backSoon": "Back soon",
+    "backSoonSimilar": "Sold out for now. Similar products in this hall:",
+    "soldOut": "back soon",
+    "listTitle": "Products in this hall"
   },
   "halls": {
     "entrance": {
@@ -124,13 +128,65 @@
     "title": "The shelf in 3D",
     "close": "Close the 3D shelf",
     "loading": "Setting out the shelf…",
-    "hintPointer": "Drag to turn the shelf, scroll to come closer, click a product to pick it up",
-    "hintTouch": "Drag to turn, pinch to zoom, tap a product to pick it up",
-    "cameraLabel": "Move round the shelf",
-    "turnLeft": "Turn left",
-    "turnRight": "Turn right",
+    "hintPointer": "Drag sideways to move along the shelf, scroll to come closer, click a product to pick it up",
+    "hintTouch": "Swipe to move along the shelf, pinch to zoom, tap a product to pick it up",
+    "cameraLabel": "Move along the shelf",
+    "turnLeft": "Move left",
+    "turnRight": "Move right",
     "closer": "Come closer",
     "further": "Step back",
-    "reset": "Back to the front"
+    "reset": "Back to the start"
+  },
+  "hallContent": {
+    "sets": {
+      "open": "See the four sets",
+      "title": "Our sets",
+      "intro": "Each set is a full routine. Its price is the total of what is inside.",
+      "contents": "In this set",
+      "add": "Add the set to cart"
+    },
+    "treatments": {
+      "open": "Book a treatment",
+      "title": "Treatments",
+      "comingSoon": "Treatments coming soon",
+      "comingSoonText": "Our treatment menu is on its way. Message us on WhatsApp to ask about a treatment today.",
+      "request": "Request a booking",
+      "duration": "{minutes} min",
+      "bookingMessage": "Hello Kenta Beauty Clinic, I would like to book this treatment: {treatment}.",
+      "askMessage": "Hello Kenta Beauty Clinic, I would like to ask about your treatments."
+    },
+    "lounge": {
+      "open": "Our story",
+      "title": "Our story",
+      "p1": "Kenta Beauty Clinic, also known as KT Beauty Clinic, is a beauty and wellness brand in Buea. We make and sell our own skincare, and welcome you at the clinic for beauty treatments.",
+      "p2": "Our soaps, creams, lotions, oils and scrubs are made with skin-loving ingredients, for face and body.",
+      "p3": "Our mission is to help you look and feel your best, with skincare and services that bring out your natural beauty and make self-care part of every day.",
+      "videos": "From the clinic",
+      "video": "Video {number} of {count}"
+    },
+    "counter": {
+      "open": "Delivery and contact",
+      "title": "Delivery and contact",
+      "delivery": "Delivery",
+      "quoted": "Price quoted before you pay",
+      "cod": "Cash on delivery",
+      "contact": "Talk to us",
+      "call": "Call {phone}",
+      "orderMessage": "Hello Kenta Beauty Clinic, I would like to place an order."
+    },
+    "whatsapp": "Message us on WhatsApp",
+    "shop": "Visit the shop"
+  },
+  "editorial": {
+    "title": "Kenta Beauty Clinic, from Buea",
+    "storyTitle": "Our story",
+    "setsTitle": "Four routines, ready to go",
+    "setsIntro": "Each set brings together the products of one routine. Its price is the total of what is inside.",
+    "treatmentsTitle": "Treatments at the clinic",
+    "deliveryTitle": "Delivered from Buea",
+    "deliveryBuea": "Delivery in {zone}: {fee}, and you can pay cash when it arrives.",
+    "deliveryQuoted": "Everywhere else, in Cameroon or abroad, we quote the delivery before you pay.",
+    "whatsappTitle": "Questions? Talk to us",
+    "whatsappText": "Message us on WhatsApp for advice on your routine or to order."
   }
 }

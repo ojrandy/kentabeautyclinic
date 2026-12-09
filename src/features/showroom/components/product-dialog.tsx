@@ -14,6 +14,7 @@ import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Button, IconButton } from "@/components/ui/button";
+import { cn } from "@/lib/utils/cn";
 import { formatXaf } from "@/lib/utils/money";
 import { useFocus } from "../store";
 import type { AddToCart, LocalisedProduct } from "../types";
@@ -31,6 +32,9 @@ type Props = {
   onAddToCart: AddToCart;
   /** Turns the 3D product. The hall's live product unless another is given. */
   onTurn?: (spin: number, tilt?: number) => void;
+  /** Others in the same hall, offered when this one is sold out. */
+  similar?: LocalisedProduct[];
+  onPick?: (key: string) => void;
 };
 
 const turnFocused = (spin: number, tilt?: number) =>
@@ -60,6 +64,8 @@ export function ProductDialog({
   onShownChange,
   onAddToCart,
   onTurn = turnFocused,
+  similar = [],
+  onPick,
 }: Props) {
   const t = useTranslations("showroom");
   const locale = useLocale();
@@ -239,7 +245,39 @@ export function ProductDialog({
               <p className="mt-3">{product.description}</p>
             )}
 
-            <div className="mt-5 flex flex-wrap items-end gap-3">
+            {!product.inStock && (
+              <div
+                data-back-soon
+                className="mt-5 grid gap-3 rounded-control bg-mint p-4"
+              >
+                <p className="font-semibold text-forest">{t("backSoon")}</p>
+                {similar.length > 0 && onPick && (
+                  <>
+                    <p className="text-sm">{t("backSoonSimilar")}</p>
+                    <ul className="flex flex-wrap gap-2">
+                      {similar.map((other) => (
+                        <li key={other.key}>
+                          <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => onPick(other.key)}
+                          >
+                            {other.name}
+                          </Button>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+            )}
+
+            <div
+              className={cn(
+                "mt-5 flex flex-wrap items-end gap-3",
+                !product.inStock && "hidden",
+              )}
+            >
               <fieldset className="grid gap-1.5">
                 <legend className="mb-1.5 text-sm font-semibold">
                   {t("quantity")}
@@ -271,7 +309,19 @@ export function ProductDialog({
               </fieldset>
               <Button
                 className="flex-1"
-                onClick={() => onAddToCart(product, quantity)}
+                onClick={() =>
+                  onAddToCart(
+                    {
+                      kind: "variant",
+                      variantId: product.variantId,
+                      slug: product.slug,
+                      name: product.name,
+                      size: product.size,
+                      priceXaf: product.priceXaf,
+                    },
+                    quantity,
+                  )
+                }
               >
                 <ShoppingBag aria-hidden className="size-5" />
                 {t("addToCart")}

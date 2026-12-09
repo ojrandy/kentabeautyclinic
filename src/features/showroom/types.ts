@@ -1,42 +1,60 @@
-import type { Locale } from "@/i18n/routing";
-
-type Localised = Record<Locale, string>;
-
 /**
- * What the showroom needs about a product it can sell. `key` is the
- * product's `showroom_key`, the name of its model and tap areas; a second size
- * adds `--large` (docs/SHOWROOM_3D.md). `slug` is the product's shop page. A
- * showcased product missing from the list has no tap area.
+ * A showcased product the showroom can sell, in the visitor's language. `key`
+ * is the name of its model and tap areas: the product's `showroom_key`, plus
+ * `--large` for a second size (docs/SHOWROOM_3D.md). `slug` is its shop page.
+ * A showcased product missing from the list has no tap area.
  */
-export type ShowroomProduct = {
+export type LocalisedProduct = {
   key: string;
   slug: string;
   /** The size the panel sells. */
   variantId: string;
-  name: Localised;
-  size: Localised;
-  priceXaf: number;
-  description?: Localised;
-  benefits?: Record<Locale, string[]>;
-  usage?: Localised;
-  precautions?: Localised;
-  /** Only when the client has confirmed the real formula. */
-  ingredients?: Localised;
-};
-
-/** The same product in the visitor's language. */
-export type LocalisedProduct = {
-  key: string;
-  slug: string;
-  variantId: string;
   name: string;
   size: string;
   priceXaf: number;
+  /** False shows "Back soon" in place of the add button. */
+  inStock: boolean;
+  /** The shop category, for "Back soon" suggestions. */
+  category: string;
   description?: string;
   benefits?: string[];
   usage?: string;
   precautions?: string;
+  /** Only when the client has confirmed the real formula. */
   ingredients?: string;
 };
 
-export type AddToCart = (product: LocalisedProduct, quantity: number) => void;
+/** A set from the routine table, in the visitor's language. */
+export type LocalisedSet = {
+  id: string;
+  slug: string;
+  name: string;
+  priceXaf: number;
+  inStock: boolean;
+  items: {
+    productSlug: string;
+    name: string;
+    size: string;
+    quantity: number;
+  }[];
+};
+
+/** What goes into the cart. The cart itself arrives in 3.4. */
+export type CartItem =
+  | {
+      kind: "variant";
+      variantId: string;
+      slug: string;
+      name: string;
+      size: string;
+      priceXaf: number;
+    }
+  | {
+      kind: "set";
+      setId: string;
+      slug: string;
+      name: string;
+      priceXaf: number;
+    };
+
+export type AddToCart = (item: CartItem, quantity: number) => void;

@@ -1,9 +1,9 @@
 "use client";
 
 import {
+  ChevronLeft,
+  ChevronRight,
   Hand,
-  RotateCcw,
-  RotateCw,
   Scan,
   X,
   ZoomIn,
@@ -57,7 +57,7 @@ const turnShelfProduct = (spin: number, tilt?: number) =>
   useShelfFocus.getState().turn(spin, tilt);
 
 /**
- * A hall's display shelf in live 3D, over the page: drag to walk round it,
+ * A hall's display shelf in live 3D, over the page: drag to slide along it,
  * pinch or scroll to come closer, and tap a product or its card to lift it
  * off and open its panel. A native modal dialog, so focus stays inside.
  */
@@ -77,11 +77,6 @@ export function ShelfView({
     setReadyFor(hall);
     setReady(false);
   }
-  const tall = useSyncExternalStore(
-    onResize,
-    () => window.innerHeight > window.innerWidth,
-    () => false,
-  );
   const compact = useSyncExternalStore(
     onResize,
     () => window.innerWidth < 640,
@@ -115,6 +110,19 @@ export function ShelfView({
   }, [hall, ready]);
   const hintDone = moved || timedOut;
 
+  // A card off screen that takes focus makes the browser scroll the page
+  // behind, which would move the tour on. The page stays where it was.
+  useEffect(() => {
+    if (!open) return;
+    const y = window.scrollY;
+    const keep = () => {
+      if (window.scrollY !== y)
+        window.scrollTo({ top: y, behavior: "instant" });
+    };
+    window.addEventListener("scroll", keep);
+    return () => window.removeEventListener("scroll", keep);
+  }, [open]);
+
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
@@ -137,8 +145,8 @@ export function ShelfView({
   const index = openKey ? keys.indexOf(openKey) : -1;
 
   const camera: { action: CameraAction; label: string; icon: typeof Hand }[] = [
-    { action: "left", label: t("turnLeft"), icon: RotateCcw },
-    { action: "right", label: t("turnRight"), icon: RotateCw },
+    { action: "left", label: t("turnLeft"), icon: ChevronLeft },
+    { action: "right", label: t("turnRight"), icon: ChevronRight },
     { action: "closer", label: t("closer"), icon: ZoomIn },
     { action: "further", label: t("further"), icon: ZoomOut },
     { action: "reset", label: t("reset"), icon: Scan },
@@ -170,7 +178,6 @@ export function ShelfView({
               hall={hall}
               productKeys={keys}
               products={byKey}
-              tall={tall}
               compact={compact}
               coarsePointer={coarsePointer}
               reducedMotion={reducedMotion}
@@ -257,6 +264,13 @@ export function ShelfView({
             onShownChange={() => {}}
             onAddToCart={onAddToCart}
             onTurn={turnShelfProduct}
+            similar={products.filter(
+              (product) =>
+                product.inStock &&
+                product.key !== openKey &&
+                product.slug !== openProduct?.slug,
+            )}
+            onPick={(key) => useShelfFocus.getState().open(key)}
           />
         </>
       )}

@@ -71,7 +71,11 @@
     "enterHall": "Entrer : {hall}",
     "hallProducts": "{count, plural, =1 {1 produit} other {# produits}} à partir de {price}",
     "seeAllCount": "{label} ({count})",
-    "openShelf": "Voir l’étagère en 3D"
+    "openShelf": "Voir l’étagère en 3D",
+    "backSoon": "Bientôt de retour",
+    "backSoonSimilar": "Épuisé pour le moment. Produits similaires dans ce hall :",
+    "soldOut": "bientôt de retour",
+    "listTitle": "Produits de ce hall"
   },
   "halls": {
     "entrance": {
@@ -124,13 +128,65 @@
     "title": "L’étagère en 3D",
     "close": "Fermer l’étagère 3D",
     "loading": "Mise en place de l’étagère…",
-    "hintPointer": "Faites glisser pour tourner l’étagère, faites défiler pour vous approcher, cliquez sur un produit pour le prendre",
-    "hintTouch": "Glissez pour tourner, pincez pour zoomer, touchez un produit pour le prendre",
-    "cameraLabel": "Se déplacer autour de l’étagère",
-    "turnLeft": "Tourner à gauche",
-    "turnRight": "Tourner à droite",
+    "hintPointer": "Faites glisser sur le côté pour longer l’étagère, faites défiler pour vous approcher, cliquez sur un produit pour le prendre",
+    "hintTouch": "Balayez pour longer l’étagère, pincez pour zoomer, touchez un produit pour le prendre",
+    "cameraLabel": "Longer l’étagère",
+    "turnLeft": "Aller à gauche",
+    "turnRight": "Aller à droite",
     "closer": "S’approcher",
     "further": "Reculer",
-    "reset": "Revenir de face"
+    "reset": "Revenir au début"
+  },
+  "hallContent": {
+    "sets": {
+      "open": "Voir les quatre coffrets",
+      "title": "Nos coffrets",
+      "intro": "Chaque coffret est une routine complète. Son prix est le total de ce qu’il contient.",
+      "contents": "Dans ce coffret",
+      "add": "Ajouter le coffret au panier"
+    },
+    "treatments": {
+      "open": "Réserver un soin",
+      "title": "Soins",
+      "comingSoon": "Les soins arrivent bientôt",
+      "comingSoonText": "Notre carte des soins arrive bientôt. Écrivez-nous sur WhatsApp pour vous renseigner sur un soin dès aujourd’hui.",
+      "request": "Demander une réservation",
+      "duration": "{minutes} min",
+      "bookingMessage": "Bonjour Kenta Beauty Clinic, je souhaite réserver ce soin : {treatment}.",
+      "askMessage": "Bonjour Kenta Beauty Clinic, je souhaite me renseigner sur vos soins."
+    },
+    "lounge": {
+      "open": "Notre histoire",
+      "title": "Notre histoire",
+      "p1": "Kenta Beauty Clinic, aussi appelée KT Beauty Clinic, est une marque de beauté et de bien-être à Buea. Nous fabriquons et vendons nos propres soins pour la peau, et nous vous accueillons à la clinique pour des soins de beauté.",
+      "p2": "Nos savons, crèmes, laits, huiles et gommages sont préparés avec des ingrédients qui prennent soin de la peau, pour le visage et le corps.",
+      "p3": "Notre mission : vous aider à être et à vous sentir au mieux, avec des soins et des services qui révèlent votre beauté naturelle et font du soin de soi un geste de chaque jour.",
+      "videos": "À la clinique",
+      "video": "Vidéo {number} sur {count}"
+    },
+    "counter": {
+      "open": "Livraison et contact",
+      "title": "Livraison et contact",
+      "delivery": "Livraison",
+      "quoted": "Prix indiqué avant le paiement",
+      "cod": "Paiement à la livraison",
+      "contact": "Parlez-nous",
+      "call": "Appeler le {phone}",
+      "orderMessage": "Bonjour Kenta Beauty Clinic, je souhaite passer une commande."
+    },
+    "whatsapp": "Écrivez-nous sur WhatsApp",
+    "shop": "Voir la boutique"
+  },
+  "editorial": {
+    "title": "Kenta Beauty Clinic, depuis Buea",
+    "storyTitle": "Notre histoire",
+    "setsTitle": "Quatre routines prêtes à l’emploi",
+    "setsIntro": "Chaque coffret réunit les produits d’une routine. Son prix est le total de ce qu’il contient.",
+    "treatmentsTitle": "Les soins à la clinique",
+    "deliveryTitle": "Livré depuis Buea",
+    "deliveryBuea": "Livraison à {zone} : {fee}, et vous pouvez payer en espèces à la réception.",
+    "deliveryQuoted": "Partout ailleurs, au Cameroun ou à l’étranger, nous indiquons le prix de la livraison avant le paiement.",
+    "whatsappTitle": "Une question ? Parlez-nous",
+    "whatsappText": "Écrivez-nous sur WhatsApp pour un conseil sur votre routine ou pour commander."
   }
 }

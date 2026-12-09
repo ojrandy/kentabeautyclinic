@@ -118,7 +118,7 @@ test.describe("levels", () => {
     await openShowroom(page, "/en?hall=soap-bar");
     await settledOn(page, "soap-bar");
     await pin(page, "coffee-scrub").click({ force: true });
-    await expect(dialog(page, "Coffee Scrub")).toBeVisible();
+    await expect(dialog(page, "Coffee Body Scrub")).toBeVisible();
     await page.getByRole("button", { name: "Next product" }).click();
     await expect(page).toHaveURL(/product=whitening-black-soap/);
     await expect(dialog(page, "Whitening Black Soap")).toBeVisible();
@@ -178,15 +178,15 @@ test.describe("3D shelf", () => {
     });
 
     const card = shelf.locator('[data-shelf-card="coffee-scrub"]');
-    await expect(card).toContainText("Coffee Scrub");
+    await expect(card).toContainText("Coffee Body Scrub");
     await expect(card).toContainText("5,000 FCFA");
     await expect(card).toContainText("coffee grounds");
 
-    await shelf.getByRole("button", { name: "Turn left" }).click();
-    await shelf.getByRole("button", { name: "Back to the front" }).click();
+    await shelf.getByRole("button", { name: "Move right" }).click();
+    await shelf.getByRole("button", { name: "Back to the start" }).click();
 
     await card.click();
-    const panel = dialog(page, "Coffee Scrub");
+    const panel = dialog(page, "Coffee Body Scrub");
     await expect(
       panel.getByRole("button", { name: "Add to cart" }),
     ).toBeVisible();
@@ -199,6 +199,128 @@ test.describe("3D shelf", () => {
     await expect(page).toHaveURL(/\?hall=soap-bar$/);
     expect(await page.evaluate(() => window.scrollY)).toBe(before);
     await expect(pin(page, "coffee-scrub")).toBeVisible();
+  });
+});
+
+test.describe("3D shelf sliding", () => {
+  test("a sideways drag slides along the shelf and settles on a product", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(!isMobile, "On a wide screen the whole row fits");
+    await openShowroom(page, "/en?hall=face-care");
+    await settledOn(page, "face-care");
+    await page.getByRole("button", { name: "Hold the shelf in 3D" }).click();
+    const shelf = page.getByRole("dialog", { name: "The shelf in 3D" });
+    await expect(shelf).toHaveAttribute("data-ready", "true", {
+      timeout: 30_000,
+    });
+    /** The card nearest the middle of the screen, and its height on screen. */
+    const centred = () =>
+      page.evaluate(() => {
+        const middle = window.innerWidth / 2;
+        const cards = [...document.querySelectorAll("[data-shelf-card]")];
+        return cards
+          .map((card) => {
+            const box = card.getBoundingClientRect();
+            return {
+              key: card.getAttribute("data-shelf-card"),
+              offset: Math.abs(box.left + box.width / 2 - middle),
+              top: Math.round(box.top),
+            };
+          })
+          .sort((a, b) => a.offset - b.offset)[0];
+      });
+    await page.waitForTimeout(1500);
+    const before = await centred();
+    const { width, height } = page.viewportSize()!;
+    await page.mouse.move(width * 0.8, height / 2);
+    await page.mouse.down();
+    for (let step = 1; step <= 10; step++)
+      await page.mouse.move(width * 0.8 - step * 25, height / 2 + step * 4);
+    await page.mouse.up();
+    await page.waitForTimeout(1500);
+    const after = await centred();
+    expect(after.key).not.toBe(before.key);
+    // Settled on the product, at the same height: the drag never tilts.
+    expect(after.offset).toBeLessThan(40);
+    expect(Math.abs(after.top - before.top)).toBeLessThan(4);
+  });
+});
+
+test.describe("hall content", () => {
+  test("the routine table shows the four sets with their prices", async ({
+    page,
+  }) => {
+    await openShowroom(page, "/en?hall=routine-table");
+    await settledOn(page, "routine-table");
+    await expect(
+      page.getByRole("link", { name: "See all sets (4)" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "See the four sets" }).click();
+    const sets = page.getByRole("dialog", { name: "Our sets" });
+    await expect(sets.locator("[data-set]")).toHaveCount(4);
+    await expect(sets.locator('[data-set="half-cast-set"]')).toContainText(
+      "68,000 FCFA",
+    );
+    await expect(
+      sets.getByRole("button", { name: "Add the set to cart" }),
+    ).toHaveCount(4);
+    await page.keyboard.press("Escape");
+    await expect(sets).toBeHidden();
+  });
+
+  test("the treatment suite, lounge and counter open their panels in French", async ({
+    page,
+  }) => {
+    await openShowroom(page, "/fr?hall=treatments");
+    await settledOn(page, "treatments");
+    await page.getByRole("button", { name: "Réserver un soin" }).click();
+    const soins = page.getByRole("dialog", { name: "Soins" });
+    await expect(soins).toContainText("Les soins arrivent bientôt");
+    await expect(
+      soins.getByRole("link", { name: "Écrivez-nous sur WhatsApp" }),
+    ).toHaveAttribute("href", /^https:\/\/wa\.me\/237675527368\?text=Bonjour/);
+    await page.keyboard.press("Escape");
+
+    await page.goto("/fr?hall=counter");
+    await settledOn(page, "counter");
+    await page.getByRole("button", { name: "Livraison et contact" }).click();
+    const counter = page.getByRole("dialog", { name: "Livraison et contact" });
+    await expect(counter).toContainText("Buea");
+    await expect(counter).toContainText("1 000 FCFA");
+    await page.keyboard.press("Escape");
+
+    await page.goto("/fr?hall=lounge");
+    await settledOn(page, "lounge");
+    await page.getByRole("button", { name: "Notre histoire" }).click();
+    const story = page.getByRole("dialog", { name: "Notre histoire" });
+    // Videos wait until they are played.
+    await expect(story.locator("video")).toHaveCount(3);
+    for (const video of await story.locator("video").all())
+      await expect(video).toHaveAttribute("preload", "none");
+  });
+
+  test("each hall has a keyboard list of its products", async ({ page }) => {
+    await openShowroom(page, "/en?hall=soap-bar");
+    await settledOn(page, "soap-bar");
+    const list = page.getByRole("navigation", {
+      name: "Products in this hall",
+    });
+    await expect(list.getByRole("button")).not.toHaveCount(0);
+    await list.getByRole("button", { name: /Coffee Body Scrub/ }).focus();
+    await expect(list).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(dialog(page, "Coffee Body Scrub")).toBeVisible();
+  });
+
+  test("the editorial page follows the tour", async ({ page }) => {
+    await page.goto("/en");
+    const editorial = page.locator("[data-editorial]");
+    await editorial.scrollIntoViewIfNeeded();
+    await expect(editorial.locator("[data-set]")).toHaveCount(4);
+    await expect(editorial).toContainText("Treatments coming soon");
+    await expect(editorial).toContainText("Delivery in Buea: 1,000 FCFA");
   });
 });
 
@@ -355,6 +477,8 @@ test.describe("tap areas", () => {
       )) {
         await openShowroom(page, `/${locale}?hall=${key}`);
         await settledOn(page, key);
+        // The hall's words try their places over a frame or two.
+        await expect(page.locator('[data-placed="true"]')).toBeAttached();
         const problems = await page.evaluate(() => {
           const found: string[] = [];
           const img = document.querySelector<HTMLImageElement>(

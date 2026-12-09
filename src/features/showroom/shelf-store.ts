@@ -17,18 +17,21 @@ type ShelfFocus = {
   /** Whether the visitor has turned or zoomed the shelf yet. */
   moved: boolean;
   /** The last camera button pressed; `count` makes a repeat press a change. */
-  command: { action: CameraAction; count: number } | null;
+  command: { action: CameraAction; count: number; key?: string } | null;
   open: (key: string) => void;
   close: () => void;
   setProgress: (progress: number) => void;
   turn: (spin: number, tilt?: number) => void;
   hover: (key: string | null) => void;
   send: (action: CameraAction) => void;
+  /** Slides the view to a product, for a card reached by the keyboard. */
+  show: (key: string) => void;
   markMoved: () => void;
   reset: () => void;
 };
 
-export type CameraAction = "reset" | "closer" | "further" | "left" | "right";
+export type CameraAction =
+  "reset" | "closer" | "further" | "left" | "right" | "show";
 
 const idle = {
   key: null,
@@ -80,6 +83,11 @@ export const useShelfFocus = create<ShelfFocus>((set, get) => ({
     set((state) => ({
       moved: true,
       command: { action, count: (state.command?.count ?? 0) + 1 },
+    }));
+  },
+  show(key) {
+    set((state) => ({
+      command: { action: "show", key, count: (state.command?.count ?? 0) + 1 },
     }));
   },
   markMoved() {

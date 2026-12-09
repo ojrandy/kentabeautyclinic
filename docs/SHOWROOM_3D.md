@@ -39,7 +39,7 @@ The showroom has three levels. "Back" always plays the movement in reverse, so t
 2. **Hall.** The camera flies down to eye level inside the hall. The view drifts slowly so it feels alive. Every showcased product can be tapped. A row of hall buttons along the bottom moves between halls without going back up. A small floor plan in a corner shows where the visitor is and jumps to any hall. Each hall ends with a "See all <category> (<count>)" card that opens the shop filtered to that category. Beside it, "Hold the shelf in 3D" opens the hall's 3D display shelf (below).
 3. **Product.** The product lifts off the shelf into the product focus below. Arrows move to the next product in the same hall. Adding to cart sends a small copy of the product into the bag icon.
 
-**The 3D display shelf.** Chosen by the user on 9 December 2026, because the products in a hall render were too small to read and could not be turned. From any hall with showcased products, "Hold the shelf in 3D" opens a full-screen live 3D view of the clinic's marble display unit holding that hall's products at real size. The visitor drags to walk round it, pinches or scrolls to come closer, and has buttons to turn, zoom and return to the front. Under each product a label card on the board edge shows its name, size, price and the first sentence of its description. Tapping a product or its card lifts it towards the visitor, dims the shelf and opens the same panel as the hall, where dragging turns the product and the arrows move along the shelf. Escape closes the panel, then the shelf, and the hall and scroll are where they were. The shelf has no address of its own.
+**The 3D display shelf.** Chosen by the user on 9 December 2026, because the products in a hall render were too small to read and could not be turned. From any hall with showcased products, "Hold the shelf in 3D" opens a full-screen live 3D view of the clinic's marble display unit holding that hall's products at real size. The products stand in one row at eye level, framed so each fills about 45% of the view's height. The visitor drags or swipes sideways to slide along the shelf, which stays at the same height and never turns or tilts (user's direction, 9 December); pinch or scroll comes closer, and buttons move one product left or right, zoom and return to the start. Under each product a label card on the board edge shows its name, size, price and the first sentence of its description. Tapping a product or its card lifts it towards the visitor, dims the shelf and opens the same panel as the hall, where dragging turns the product and the arrows move along the shelf. Escape closes the panel, then the shelf, and the hall and scroll are where they were. The shelf has no address of its own.
 
 The address follows the level: `?hall=<key>` for a hall and `?product=<slug>` for a product, both without a page load. Opening such a link starts at that level.
 
@@ -419,6 +419,20 @@ Built in 3.1. The home page shows only renders, clips and HTML; Three.js loads w
 
 **Overlays.** "Skip to shop" and, in a hall, "Back to the whole showroom" at the top left; the floor plan at the top right, folded into a button on phones; the hall buttons along the bottom. All are real buttons and links in tour order.
 
+## Hall content, as built
+
+Built in 3.2 on 9 December 2026.
+
+- **Data.** The home page reads the catalogue from the database (`features/catalogue/queries.ts`), cached for five minutes under the `catalogue` tag; the dashboard (4.3) must call `revalidateTag("catalogue")` on save so a change shows at once. A showcased product's default size takes its `showroom_key`, a second priced size `<key>--large`. Products that are drafts, hidden or archived are not returned, so they lose their tap area; sizes without a price get none.
+- **Back soon.** A showcased size that is switched off or out of tracked stock keeps its pin. Its panel says "Back soon" in place of the add button and offers the hall's other products that are in stock; the 3D shelf card says "Back soon" in place of the price.
+- **See all.** Each category hall's count is the category's active products, the shop's own filter; the routine table counts active sets.
+- **Content halls.** The routine table, treatment suite, lounge and counter have a lime button in the hall's words that opens a panel (`components/hall-content.tsx`): the four sets with contents, price and "Add the set to cart"; the treatments, or "Treatments coming soon" with a WhatsApp link while the list is empty (`src/config/treatments.ts`, `features/treatments`); the story and the clinic's three videos; delivery zones and fees from the database, WhatsApp, the phone and the shop.
+- **Videos.** `npm run videos` compresses `brand/videos` to 540 × 960 H.264 with AAC sound (2.1 to 2.9 MB each, 7.3 MB in all) and a WebP poster (about 35 KB). They load nothing until played (`preload="none"`).
+- **Product list.** Each hall's words carry a list of its products for keyboards and screen readers. It is hidden until it takes focus, then shows over the hall.
+- **Space.** Where the words must go compact, their buttons keep to one row that scrolls sideways. Each form's height is remembered per hall, so the choice of place settles and does not flicker.
+- **Editorial page** after the tour (`components/editorial.tsx`): the story, the four sets as large cards, treatments, Buea delivery and WhatsApp. The row of figures waits for open question 14. Not built: the showroom shrinking into the top of the page as the editorial page arrives.
+- **Cart.** Adding a product or set calls `onAddToCart` with a `CartItem`; until 3.4 it shows how to order on WhatsApp.
+
 ## Budgets
 
 | Measure | Budget |
@@ -428,6 +442,7 @@ Built in 3.1. The home page shows only renders, clips and HTML; Three.js loads w
 | Each hall, mobile | 2.5 MB: its fly-in clip and still |
 | Product focus, mobile | 1 MB: the model and environment map, after the first tap |
 | 3D display shelf, mobile | 3 MB on opening: the shelf, the environment map and the hall's models |
+| Lounge videos | Nothing until played; 2.1 to 2.9 MB each when played |
 | Total if every hall is visited, mobile | 25 MB, loaded only as the visitor goes |
 | Clip length | 0.8 to 1.5 seconds |
 | Live product focus | 60 fps desktop, 30 or better on mid-range Android, 350,000 triangles |
@@ -447,9 +462,9 @@ Reduced motion, data saver or no WebGL 2 start on the still tier. A clip that ca
 Built on 9 December 2026. Code: `src/features/showroom/shelf.ts` (layout and framing), `shelf-store.ts` (the lifted product), `scene/shelf-canvas.tsx` and `components/shelf-view.tsx`.
 
 - **Products.** The hall's showcased products that have a price, each once, in the hall's order (the tap data's order). A product without a price has no card, as in the hall.
-- **Layout.** A wide screen stands them all on the eye-level board, evenly spaced, and frames the whole unit's width. A tall screen stands two to a board, down to three boards, 0.21 m apart, and frames only the products, so they stay large on a phone. Products stand 0.1 m behind the shelf front, clear of the cards.
-- **Camera.** Orbit controls round the middle of the unit, without panning, between 0.3 and 3.2 m and between 20° and 106° from straight up. On opening it swings in from 30° to the side so the shelf reads as 3D; reduced motion starts straight on. Resizing does not reset the view.
-- **Cards** are HTML buttons placed in 3D, so the keyboard reaches every product. They hide when the shelf is turned more than 43° or a product is out.
+- **Layout.** Every product stands on the eye-level board, evenly spaced and at most 0.2 m apart, 0.1 m behind the shelf front.
+- **Camera** (changed in 3.2 at the user's request). It faces the shelf straight on at product height and only slides sideways. At its starting distance it shows 0.36 m of shelf height, so a product fills about 45% of the view on any screen (it was 25 to 29%). A drag moves with the finger and coasts briefly; where the row is wider than the view, the slide comes to rest centred on the nearest product, like a carousel. A wide screen that shows the whole row does not slide. Pinch, the wheel and the buttons zoom from 55% of the starting distance out to the whole unit, at most 3 m. The arrows step one product; a sideways trackpad scroll slides. It opens on the first product with a short glide from the right; reduced motion starts in place. Resizing does not reset the view. Code: `Rig` in `scene/shelf-canvas.tsx`, numbers in `shelf.ts`.
+- **Cards** are HTML buttons placed in 3D at the product's own depth, so they stay under it wherever the view slides. The keyboard reaches every card, and focusing one slides the shelf to it. They hide while a product is out, and show "Back soon" for a sold-out product. While the shelf is open the page behind keeps its scroll, so focusing a card off screen cannot move the tour.
 - **Lifting** reuses the panel and the resting place of the hall's product focus. The lifted product draws in a second pass over a dark veil, so the veil does not cover it. It rests at the panel's share of the height but never wider than 55% of the screen, so a wide jar fits a phone.
 - **Tiers.** The shelf needs WebGL 2 only. Reduced motion and data saver still offer it, because the visitor asks for it and drives every movement. Without WebGL 2 the button is not shown.
 - **Downloads**, on opening: the shelf (1.1 MB), the hall's environment map (0.3 MB) and its product models, 1.6 to 2.5 MB a hall. Three.js and the scene load only when the button is hovered, focused or pressed.

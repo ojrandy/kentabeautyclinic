@@ -5,7 +5,7 @@ The project's memory between sessions. Read it first and update it last.
 ## Now
 
 - **Stage:** Day 3 started. The home page showroom works end to end: the closed building, the roof lift, the showroom with hall cards, nine halls with pins and drift, the live product over its render, the scroll tour, the address and the still tier. See "Levels and tour, as built" in [SHOWROOM_3D.md](SHOWROOM_3D.md).
-- **Next:** Prompt 3.2 (hall content, sets, treatments and the editorial page). It can now read products and sets from the database and delete `src/features/showroom/sample-products.ts`. The Day 1 and Day 2 gates are still open: show the client the home page at 390 and 1440 px.
+- **Next:** Prompt 3.3 (shop and product pages). Its category filter must use the same counts as the halls' "See all" cards. The Day 1 and Day 2 gates are still open: show the client the home page at 390 and 1440 px.
 - **Changed on 5 December:** the home page is now a flagship showroom with nine halls, three levels (showroom, hall, product) and a guided scroll tour, built from renders with only the focused product live. Day 2 and Day 3 prompts are rewritten. See [SHOWROOM_3D.md](SHOWROOM_3D.md).
 - **Changed on 9 December:** each hall now opens a live 3D display shelf ("Hold the shelf in 3D"), because the products in the hall renders were too small to read and could not be turned. Seven of the ten priced showcase products now have descriptions. See "3D display shelf, as built" in [SHOWROOM_3D.md](SHOWROOM_3D.md).
 - **Database:** the Supabase project `kentabeautyclinic` is linked, migrated and checked. It is the live project, used for development until launch and wiped before it (DEPLOYMENT step 3). It holds the seeded catalogue: 28 products (26 for sale), 4 sets, 3 zones and 14 photos. Public sign-up is off.
@@ -33,7 +33,7 @@ The project's memory between sessions. Read it first and update it last.
 
 **Day 3: showroom and shop**
 - [x] 3.1 Showroom levels and tour
-- [ ] 3.2 Hall content, sets, treatments and editorial page
+- [x] 3.2 Hall content, sets, treatments and editorial page
 - [ ] 3.3 Shop and product pages
 - [ ] 3.4 Cart
 - [ ] 3.5 Checkout
@@ -116,6 +116,13 @@ The project's memory between sessions. Read it first and update it last.
 | 2026-12-07 | Clips hold still for two frames at each end | The seam correction then lands on still frames and leaves no trace |
 | 2026-12-07 | A development-only review page at `/[locale]/showroom-review` | Checking renders, tap areas, masks, clips and budgets in the browser |
 | 2026-12-07 | Moved the treatments-to-lounge doorway to the east end; opened the glow oil room's lining at its doorway; moved the counter products to the end both shapes see | The doorway stood behind the sofa with certificates in it; the lining blocked a walk; the portrait counter view had no product |
+| 2026-12-09 | The 3D shelf faces the products straight on and only slides sideways, settling on a product where the row is wider than the screen | User's direction: draggable "on the same horizontal plane", chosen as sliding along the shelf |
+| 2026-12-09 | The 3D shelf frames 0.36 m of height, so a product fills about 45% of the view; the models keep their real size | User asked for bigger products; scaling models would break the match with the renders |
+| 2026-12-09 | The public catalogue is cached five minutes under the `catalogue` tag; the dashboard must revalidate it on save (4.3) | Fast cached home page, with changes visible at once once 4.3 is built |
+| 2026-12-09 | The routine table, treatment suite, lounge and counter open a side panel from a button in the hall's words | Text over the renders stays short and clear of the pins on phones |
+| 2026-12-09 | The lounge shows the client's three videos, compressed to 540 × 960 and loaded only when played | The prompt asks for them; consent and claims are open question 22 |
+| 2026-12-09 | Catalogue types live in `src/types/catalogue.ts`; the route passes the treatment list into the showroom | Features import only from shared folders (ARCHITECTURE) |
+| 2026-12-09 | The earlier 3D shelf work was committed as it stood, on `task/3d-shelf`, then merged into 3.2 | User's choice |
 | 2026-12-09 | Development uses the live Supabase project `kentabeautyclinic` until launch; its test data is wiped before launch | User's direction; replaces "development and production never share a database" until 5.5 |
 | 2026-12-09 | `db:push` and `db:types` pass `--remote` | Supabase CLI 3 targets a local stack by default, and there is none |
 | 2026-12-09 | The seed only adds rows, with fixed IDs and `on conflict do nothing`; sizes, photos and set contents only with a new product or set | Running it again changes nothing and never overwrites a dashboard edit |
@@ -147,6 +154,8 @@ Questions for the client are listed in [CONTENT.md](CONTENT.md#open-questions).
 ## Log
 
 Newest first. One short entry per task: what changed, how it was checked, what is left.
+
+- **2026-12-09, 3.2:** Connected the showroom to the database: a cached public catalogue query, showroom keys and `--large` sizes mapped from it, and the sample data deleted. Sold-out products say "Back soon" and offer others from the hall; "See all" counts come from the categories and sets. Added content panels for the routine table (four sets, contents, prices, add in one tap), the treatment suite (`features/treatments`, "Treatments coming soon" with a WhatsApp link in the visitor's language), the lounge (story and three compressed videos, `npm run videos`) and the counter (zones and fees, WhatsApp, phone, shop). Added the editorial page after the tour, and a keyboard and screen reader product list in every hall. At the user's request the 3D shelf now slides along one row at product height, settles on a product on narrow screens, keeps cards under their products, and frames products at about 45% of the view (from 25 to 29%). Checked: `npm run check` (60 unit tests), new browser tests (sets, French panels and WhatsApp link, lazy videos, keyboard list, editorial, a swipe that settles on the next product at the same height), the full Playwright suite (48 passed, 4 skipped by device), the tap-area tests at 360 to 1440 px in both languages run twice, and screenshots of every content hall, panel, the shelf and the editorial page at 390 and 1440 px in both languages. No new packages. Left: questions 22 and 23, the showroom shrinking into the editorial page, and the cart (3.4).
 
 - **2026-12-09, 1.3:** Read the price list and all ten flyers at full size and wrote the catalogue in `supabase/seed/catalogue.ts`: 4 categories matching the hall links, 28 products with 33 sizes, 4 sets, 3 zones, and English and French text that follows the claims rules (UV, skin-condition, prevention and "lightens" claims rewritten; Example List ingredients left out). Chose 14 photos for 12 products from a contact sheet of all 118, made 1200 × 1500 WebP copies (811 KB in all) and uploaded them. `npm run seed` uploads, then runs one transaction that only adds rows. Checked: 10 new database tests (every price against the parsed price list, every list line used, set totals, drafts and unpriced sizes refused by `create_order`, drafts hidden from visitors, a second run identical, dashboard edits kept); `npm run test:db` 93 passed; on the live project a second run kept all 14 photos and left every table's fingerprint identical; a visitor sees 26 products, 4 sets and 3 zones and loads a photo. No new packages. Left: questions 17 to 21, photos for 16 products, and a fluent speaker's check of the French. Public sign-up was switched off afterwards and checked.
 

@@ -8,7 +8,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   useCallback,
   useEffect,
@@ -18,10 +18,12 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type ReactNode,
 } from "react";
 import { Spinner } from "@/components/ui/spinner";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
+import { formatXaf } from "@/lib/utils/money";
 import {
   hallOf,
   historyState,
@@ -49,8 +51,15 @@ import {
 import { productTapsFor, renderUrls, type Shape } from "../renders";
 import { phaseOf, useFocus } from "../store";
 import { likelyNext, route, tourStep, tourView, TOUR } from "../tour";
-import type { AddToCart, LocalisedProduct } from "../types";
+import type { AddToCart, LocalisedProduct, LocalisedSet } from "../types";
 import { useTourScroll } from "../use-tour-scroll";
+import {
+  HallContentSheet,
+  isContentHall,
+  useContentLabel,
+  type ContentHall,
+  type LocalisedZone,
+} from "./hall-content";
 import { FloorPlan, HallButtons } from "./hall-nav";
 import { HallOverview, type HallSummary } from "./hall-overview";
 import { ProductDialog } from "./product-dialog";
@@ -150,14 +159,28 @@ function Still({
 
 type Props = {
   products: LocalisedProduct[];
+  sets: LocalisedSet[];
+  zones: LocalisedZone[];
+  /** The treatment list, from the treatments feature. */
+  treatments: ReactNode;
   onAddToCart: AddToCart;
-  /** Product count per hall for its "See all" card, from the shop (3.2). */
+  /** Product count per hall for its "See all" card, the same as the shop's. */
   hallCounts?: Partial<Record<HallKey, number>>;
 };
 
-export function Showroom({ products, onAddToCart, hallCounts }: Props) {
+export function Showroom({
+  products,
+  sets,
+  zones,
+  treatments,
+  onAddToCart,
+  hallCounts,
+}: Props) {
   const t = useTranslations("showroom");
   const halls = useTranslations("halls");
+  const contentLabel = useContentLabel();
+  const locale = useLocale();
+  const [contentHall, setContentHall] = useState<ContentHall | null>(null);
   const detectedTier = useSyncExternalStore(
     noSubscription,
     chooseTier,
@@ -443,8 +466,8 @@ export function Showroom({ products, onAddToCart, hallCounts }: Props) {
     onStep,
   });
 
-  // While a product or the shelf is open the page must not scroll.
-  const holdScroll = focusOpen || shelfHall !== null;
+  // While a product, the shelf or a hall's panel is open the page must not scroll.
+  const holdScroll = focusOpen || shelfHall !== null || contentHall !== null;
   useEffect(() => {
     if (holdScroll) tour.current?.pause();
     else tour.current?.resume();
@@ -560,6 +583,26 @@ export function Showroom({ products, onAddToCart, hallCounts }: Props) {
     const index = hallProducts.findIndex(({ tap }) => tap.slug === openKey);
     return index < 0 ? null : { index, count: hallProducts.length };
   }, [hallProducts, openKey]);
+
+  /** In-stock products of the same hall, offered when the open one is sold out. */
+  const similar = useMemo(() => {
+    const seen = new Set<string>();
+    return hallProducts.flatMap(({ product }) => {
+      if (!product.inStock || product.key === openKey || seen.has(product.slug))
+        return [];
+      seen.add(product.slug);
+      return [product];
+    });
+  }, [hallProducts, openKey]);
+
+  const pick = useCallback(
+    (key: string) => {
+      if (!focusHall) return;
+      replacePlace({ product: key });
+      focusProduct(key, focusHall, false);
+    },
+    [focusHall, focusProduct],
+  );
 
   const step = useCallback(
     (direction: 1 | -1) => {
@@ -682,6 +725,13 @@ export function Showroom({ products, onAddToCart, hallCounts }: Props) {
   const [placement, setPlacement] = useState({ top: false, compact: false });
   const textAtTop = placement.top;
   const storyHeight = useRef(44);
+  // Each form's height as last measured in this hall. The compact form keeps
+  // its buttons to one row, so it is not simply the full form less the story.
+  const formHeights = useRef<{
+    hall: HallKey | null;
+    full?: number;
+    compact?: number;
+  }>({ hall: null });
 
   useEffect(() => {
     const buttons = buttonsBox.current;
@@ -711,6 +761,9 @@ export function Showroom({ products, onAddToCart, hallCounts }: Props) {
       const buttons = buttonsBox.current?.getBoundingClientRect();
       if (!block || !area || !buttons) return;
       const { left, right, height } = block.getBoundingClientRect();
+      if (formHeights.current.hall !== settled)
+        formHeights.current = { hall: settled };
+      formHeights.current[placement.compact ? "compact" : "full"] = height;
       // The story's height, remembered from the last time it was shown: in the
       // compact form it is only there for screen readers.
       if (!placement.compact)
@@ -733,8 +786,8 @@ export function Showroom({ products, onAddToCart, hallCounts }: Props) {
       });
       const covers = (rect: Rect) =>
         pins.some((pinRect) => overlaps(rect, pinRect));
-      // Measured in full; the compact form leaves the story out.
-      const full = placement.compact ? height + story : height;
+      // The full form leaves room for the story and wrapping buttons.
+      const full = formHeights.current.full ?? height + story;
       const fits = (top: boolean, size: number) => {
         const rect = top
           ? {
@@ -744,7 +797,7 @@ export function Showroom({ products, onAddToCart, hallCounts }: Props) {
           : { top: buttons.top - size - 40, bottom: buttons.top };
         return !covers({ left, right, ...rect });
       };
-      const compactSize = full - story;
+      const compactSize = formHeights.current.compact ?? full - story;
       const choice = [
         { top: false, compact: false, size: full },
         { top: true, compact: false, size: full },
@@ -754,6 +807,10 @@ export function Showroom({ products, onAddToCart, hallCounts }: Props) {
         top: true,
         compact: true,
       };
+      const stays =
+        placement.top === choice.top && placement.compact === choice.compact;
+      // Tells tests the words have found their place for this hall.
+      if (textBox.current) textBox.current.dataset.placed = String(stays);
       setPlacement((current) =>
         current.top === choice.top && current.compact === choice.compact
           ? current
@@ -761,7 +818,15 @@ export function Showroom({ products, onAddToCart, hallCounts }: Props) {
       );
     });
     return () => cancelAnimationFrame(id);
-  }, [settled, stage, frame, buttonsHeight, topHeight, placement.compact]);
+  }, [
+    settled,
+    stage,
+    frame,
+    buttonsHeight,
+    topHeight,
+    placement.top,
+    placement.compact,
+  ]);
 
   // ---- Render ---------------------------------------------------------------
 
@@ -779,6 +844,15 @@ export function Showroom({ products, onAddToCart, hallCounts }: Props) {
       : t("seeAllCount", { label: halls(`${textHall}.seeAll`), count })
     : "";
   const ready = started && frame && shape;
+  const listed = useMemo(() => {
+    if (!hall || !shape) return [];
+    const seen = new Set<string>();
+    return tapsFor(hall, shape).flatMap(({ product }) => {
+      if (seen.has(product.key)) return [];
+      seen.add(product.key);
+      return [product];
+    });
+  }, [hall, shape, tapsFor]);
 
   return (
     <section
@@ -1039,8 +1113,29 @@ export function Showroom({ products, onAddToCart, hallCounts }: Props) {
                   {halls(`${textHall}.description`)}
                 </p>
                 {(link ||
+                  isContentHall(textHall) ||
                   (shelfAvailable && summaries[textHall].count > 0)) && (
-                  <p className="mt-1 flex flex-wrap gap-2">
+                  <p
+                    data-hall-actions
+                    className={cn(
+                      "mt-1 flex gap-2",
+                      // Where space is short the buttons keep to one row that
+                      // scrolls sideways, so they never grow over a product.
+                      placement.compact
+                        ? "pointer-events-auto -mx-1 [scrollbar-width:none] flex-nowrap overflow-x-auto px-1 pb-1 [&>*]:shrink-0 [&>*]:whitespace-nowrap"
+                        : "flex-wrap",
+                    )}
+                  >
+                    {isContentHall(textHall) && (
+                      <button
+                        type="button"
+                        data-hall-content-open={textHall}
+                        onClick={() => setContentHall(textHall)}
+                        className="pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-lime px-4 text-sm font-semibold text-forest shadow-raised hover:bg-paper"
+                      >
+                        {contentLabel(textHall)}
+                      </button>
+                    )}
                     {shelfAvailable && summaries[textHall].count > 0 && (
                       <button
                         type="button"
@@ -1071,6 +1166,32 @@ export function Showroom({ products, onAddToCart, hallCounts }: Props) {
                       </Link>
                     )}
                   </p>
+                )}
+                {listed.length > 0 && (
+                  <nav
+                    aria-label={t("listTitle")}
+                    className="sr-only focus-within:pointer-events-auto focus-within:not-sr-only focus-within:mt-2 focus-within:rounded-panel focus-within:bg-paper focus-within:p-3 focus-within:text-ink focus-within:shadow-overlay focus-within:[text-shadow:none]"
+                  >
+                    <ul data-hall-list className="grid gap-1 text-sm">
+                      {listed.map((product) => (
+                        <li key={product.key}>
+                          <button
+                            type="button"
+                            onClick={() => open(product.key)}
+                            className="min-h-9 w-full rounded-control px-2 text-left hover:bg-mint"
+                          >
+                            {product.name}, {product.size},{" "}
+                            {product.inStock
+                              ? formatXaf(
+                                  product.priceXaf,
+                                  locale === "fr" ? "fr" : "en",
+                                )
+                              : t("soldOut")}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </nav>
                 )}
               </div>
             )}
@@ -1110,6 +1231,17 @@ export function Showroom({ products, onAddToCart, hallCounts }: Props) {
         onStep={step}
         onClose={close}
         onShownChange={onPanelShown}
+        onAddToCart={onAddToCart}
+        similar={similar}
+        onPick={pick}
+      />
+
+      <HallContentSheet
+        hall={contentHall}
+        onClose={() => setContentHall(null)}
+        sets={sets}
+        zones={zones}
+        treatments={treatments}
         onAddToCart={onAddToCart}
       />
     </section>

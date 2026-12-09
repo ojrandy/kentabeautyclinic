@@ -78,6 +78,10 @@ The catalogue in the database was loaded from `supabase/seed/catalogue.ts` on 9 
 - The client must check whitening products against the rules in Cameroon and each destination country.
 - Correct "Cofee" to "Coffee" everywhere. The 3D Coffee Scrub uses the newer Kenta label from `mobile/kt8.jpg`, which spells it correctly. The older "kt beauty" label also says "100% pure & organic", which these rules do not allow.
 
+## Showroom copy
+
+Hall names, stories and the content panels' words are in the messages files (`halls`, `hallContent`, `editorial`). The story is rewritten from `brand/copy/brand-story.txt` without its superlatives. Product text comes from the database.
+
 ## Languages
 
 - Every string exists in `messages/en.json` and `messages/fr.json`. Product text lives in the database.
@@ -126,3 +130,5 @@ The showroom shows a curated selection of products, chosen in Prompt 2.1 from pr
 | 19 | Ingredients as printed: "Payton Fat" (Stretch Mark Repair Cream), "Margo Butter" (Turmeric Body Butter), "Sander Wood Powder" (Rejuvenating and Repair Black Soap). What are they? | Stretch Mark Repair Cream's list hidden; the other two shown as printed |
 | 20 | The Whitening Face Cream has two ingredient lists: the price list's (sunflower oil, "organ" oil, benzoate, glycerin, cetearyl alcohol, niacinamide, retinol, vitamin E) and the flyer's "Example List". Which is the real formula? | Hidden |
 | 21 | A studio photo of the Coffee Body Scrub with the current label, and photos of every product that has none | Coffee Scrub uses a close-up from a phone photo |
+| 22 | The three videos in `brand/videos` show people talking about the products. Did everyone agree to appear, and should anything they say be cut under the claims rules (prices and results are mentioned)? | Shown in the lounge, played only when pressed |
+| 23 | Scans or photos of the clinic's certificates to show in the lounge | The lounge shows the story and videos; its rendered frames stay generic |

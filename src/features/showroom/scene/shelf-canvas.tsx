@@ -1,19 +1,14 @@
 "use client";
 /* eslint-disable react-hooks/immutability -- Three.js objects are changed in place every frame by design. */
 
-import {
-  Environment,
-  Html,
-  OrbitControls,
-  PerformanceMonitor,
-} from "@react-three/drei";
+import { Environment, Html, PerformanceMonitor } from "@react-three/drei";
 import {
   Canvas,
   useFrame,
   useThree,
   type ThreeEvent,
 } from "@react-three/fiber";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   Suspense,
   useCallback,
@@ -23,7 +18,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type ComponentRef,
 } from "react";
 import * as THREE from "three";
 import { cn } from "@/lib/utils/cn";
@@ -31,8 +25,12 @@ import { formatXaf } from "@/lib/utils/money";
 import { RENDER_EXPOSURE, renderUrls } from "../renders";
 import {
   arrangeShelf,
-  fitDistance,
-  ORBIT,
+  homeDistance,
+  restingPlace,
+  SET_BACK,
+  stepPlace,
+  slideLimit,
+  zoomRange,
   type ShelfLayout,
   type Slot,
 } from "../shelf";
@@ -46,11 +44,8 @@ const FOV = 35;
 const LIFT = 0.8;
 /** The lifted product never covers more than this share of the width. */
 const MAX_WIDTH_SHARE = 0.55;
-const INTRO = 1.4;
 /** Products leave the shelf on this layer, so they draw over the dimmed room. */
 const LIFTED_LAYER = 1;
-/** Beyond this turn the cards face away from the visitor, so they hide. */
-const CARD_ANGLE = 0.75;
 const UP = new THREE.Vector3(0, 1, 0);
 const SIDE = new THREE.Vector3(1, 0, 0);
 
@@ -237,34 +232,30 @@ type CardsProps = {
 
 /**
  * A label card on the board's front edge below each product: name, size,
- * price and its first line. Cards are buttons, so the shelf works from the
- * keyboard, and they hide while the shelf is turned away or a product is out.
+ * price, or "Back soon", and its first line. Cards are buttons, so the shelf
+ * works from the keyboard, and they hide while a product is out.
  */
 function Cards({ layout, products, compact }: CardsProps) {
   const locale = useLocale();
-  const camera = useThree((state) => state.camera);
-  const [facing, setFacing] = useState(true);
+  const t = useTranslations("showroom");
   const focused = useShelfFocus((state) => state.key !== null);
   const hovered = useShelfFocus((state) => state.hovered);
   const hover = useShelfFocus((state) => state.hover);
   const open = useShelfFocus((state) => state.open);
+  const show = useShelfFocus((state) => state.show);
 
-  useFrame(() => {
-    const dx = camera.position.x - layout.target[0];
-    const dz = camera.position.z - layout.target[2];
-    const next = Math.abs(Math.atan2(dx, dz)) < CARD_ANGLE;
-    if (next !== facing) setFacing(next);
-  });
-
-  const visible = facing && !focused;
+  const visible = !focused;
   return layout.slots.map((slot) => {
     const product = products.get(slot.key);
     if (!product) return null;
     const [x, y] = slot.position;
+
     return (
       <Html
         key={slot.key}
-        position={[x, y - 0.004, 0.012]}
+        // At the product's own depth, so the card stays under it wherever
+        // the view has slid to.
+        position={[x, y - 0.004, slot.position[2]]}
         zIndexRange={[30, 0]}
         className={cn(
           "transition-opacity duration-fast",
@@ -278,7 +269,10 @@ function Cards({ layout, products, compact }: CardsProps) {
           onClick={() => open(slot.key)}
           onPointerEnter={() => hover(slot.key)}
           onPointerLeave={() => hover(null)}
-          onFocus={() => hover(slot.key)}
+          onFocus={() => {
+            hover(slot.key);
+            show(slot.key);
+          }}
           onBlur={() => hover(null)}
           className={cn(
             "grid -translate-x-1/2 gap-0.5 rounded-control border bg-paper/95 text-left text-ink shadow-raised backdrop-blur-md transition-[transform,border-color] duration-fast",
@@ -306,7 +300,9 @@ function Cards({ layout, products, compact }: CardsProps) {
           >
             <span className="text-muted">{product.size}</span>
             <span className="font-semibold whitespace-nowrap tabular-nums">
-              {formatXaf(product.priceXaf, locale === "fr" ? "fr" : "en")}
+              {product.inStock
+                ? formatXaf(product.priceXaf, locale === "fr" ? "fr" : "en")
+                : t("backSoon")}
             </span>
           </span>
           {product.description && (
@@ -326,8 +322,9 @@ function Cards({ layout, products, compact }: CardsProps) {
 }
 
 /**
- * Orbit round the shelf, from where the whole display fits the screen. The
- * camera buttons and a short turn on arrival show that the shelf is 3D.
+ * The camera faces the shelf straight on at product height and slides along
+ * it. Dragging or swiping moves it sideways, pinch and the wheel come closer,
+ * and the toolbar moves one product at a time. It never turns or tilts.
  */
 function Rig({
   layout,
@@ -336,102 +333,193 @@ function Rig({
   layout: ShelfLayout;
   reducedMotion: boolean;
 }) {
-  const controls = useRef<ComponentRef<typeof OrbitControls>>(null);
   const camera = useThree((state) => state.camera as THREE.PerspectiveCamera);
+  const element = useThree((state) => state.gl.domElement);
   const get = useThree((state) => state.get);
-  const intro = useRef(reducedMotion ? 1 : 0);
-  const target = useMemo(
-    () => new THREE.Vector3(...layout.target),
-    [layout.target],
+  const view = useRef({ x: 0, distance: homeDistance(FOV), velocity: 0 });
+  const wanted = useRef({ x: 0, distance: homeDistance(FOV) });
+
+  const limits = useCallback(
+    (distance: number) => {
+      const { width, height } = get().size;
+      const aspect = width / Math.max(1, height);
+      return {
+        zoom: zoomRange(FOV, aspect),
+        slide: slideLimit(layout, distance, FOV, aspect),
+      };
+    },
+    [get, layout],
   );
 
-  const home = useCallback(
-    (angle = 0) => {
-      const { width, height } = get().size;
-      const distance = fitDistance(layout.span, FOV, width / height);
-      const offset = new THREE.Vector3(
-        0,
-        distance * 0.1,
-        distance,
-      ).applyAxisAngle(UP, angle);
-      camera.position.copy(target).add(offset);
-      camera.lookAt(target);
-      controls.current?.target.copy(target);
-      controls.current?.update();
-    },
-    [camera, get, layout.span, target],
-  );
+  /** The first product at the left edge, or the middle when all fit. */
+  const start = useCallback(() => {
+    const distance = homeDistance(FOV);
+    return { x: -limits(distance).slide, distance };
+  }, [limits]);
 
   // Only when the display changes: a phone's toolbar resizing the canvas must
-  // not throw away where the visitor has turned to.
+  // not throw away where the visitor has slid to.
   useLayoutEffect(() => {
-    home(reducedMotion ? 0 : 0.55);
-  }, [home, reducedMotion]);
+    const home = start();
+    wanted.current = { ...home };
+    // A short glide in from the right shows that the shelf moves.
+    view.current = {
+      x: home.x + (reducedMotion ? 0 : layout.gap * 0.8),
+      distance: home.distance,
+      velocity: 0,
+    };
+  }, [start, reducedMotion, layout.gap]);
 
   useEffect(
     () =>
       useShelfFocus.subscribe((state, previous) => {
-        const orbit = controls.current;
-        if (!orbit) return;
-        orbit.enabled = state.key === null;
         const command = state.command;
         if (!command || command === previous.command) return;
-        intro.current = 1;
-        const offset = camera.position.clone().sub(orbit.target);
+        const target = wanted.current;
+        view.current.velocity = 0;
         switch (command.action) {
           case "reset":
-            home();
+            wanted.current = start();
             return;
-          case "closer":
-          case "further": {
-            const length = THREE.MathUtils.clamp(
-              offset.length() * (command.action === "closer" ? 0.8 : 1.25),
-              ORBIT.minDistance,
-              ORBIT.maxDistance,
-            );
-            offset.setLength(length);
-            break;
+          case "show": {
+            const slot = layout.slots.find((s) => s.key === command.key);
+            if (!slot) return;
+            const limit = limits(target.distance).slide;
+            target.x = THREE.MathUtils.clamp(slot.position[0], -limit, limit);
+            return;
           }
+          case "closer":
+          case "further":
+            target.distance *= command.action === "closer" ? 0.8 : 1.25;
+            return;
           case "left":
           case "right":
-            offset.applyAxisAngle(
-              UP,
-              ((command.action === "left" ? -1 : 1) * Math.PI) / 6,
+            target.x = stepPlace(
+              layout,
+              target.x,
+              command.action === "left" ? -1 : 1,
+              limits(target.distance).slide,
             );
-            break;
+            return;
         }
-        camera.position.copy(orbit.target).add(offset);
-        orbit.update();
       }),
-    [camera, home],
+    [start, layout, limits],
   );
 
-  // The arrival: a slow swing from the side to straight on.
-  useFrame((_, delta) => {
-    if (intro.current >= 1) return;
-    intro.current = Math.min(1, intro.current + Math.min(delta, 0.1) / INTRO);
-    home(0.55 * (1 - ease(intro.current)));
+  // Drags, swipes, pinches and the wheel, straight from the canvas.
+  useEffect(() => {
+    const pointers = new Map<number, { x: number; y: number }>();
+    let pinch = 0;
+    let last = 0;
+    const metresPerPixel = () =>
+      (2 *
+        view.current.distance *
+        Math.tan(THREE.MathUtils.degToRad(FOV / 2))) /
+      Math.max(1, element.clientHeight);
+    const spread = () => {
+      const [a, b] = [...pointers.values()];
+      return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+    };
+    const locked = () => useShelfFocus.getState().key !== null;
+
+    const down = (event: PointerEvent) => {
+      if (locked()) return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      pinch = spread();
+      view.current.velocity = 0;
+      last = performance.now();
+    };
+    const move = (event: PointerEvent) => {
+      const previous = pointers.get(event.pointerId);
+      if (!previous || locked()) return;
+      const now = { x: event.clientX, y: event.clientY };
+      pointers.set(event.pointerId, now);
+      if (pointers.size >= 2) {
+        const next = spread();
+        if (pinch > 0 && next > 0) wanted.current.distance *= pinch / next;
+        pinch = next;
+      } else {
+        const dx = (now.x - previous.x) * metresPerPixel();
+        if (dx === 0) return;
+        const time = performance.now();
+        wanted.current.x -= dx;
+        // Moves with the finger, and keeps a little speed for the release.
+        view.current.x = wanted.current.x;
+        view.current.velocity = -dx / Math.max(0.008, (time - last) / 1000);
+        last = time;
+        useShelfFocus.getState().markMoved();
+      }
+    };
+    const up = (event: PointerEvent) => {
+      if (!pointers.delete(event.pointerId)) return;
+      pinch = spread();
+      if (pointers.size > 0) return;
+      // Settle on the product the slide was heading for. A finger that
+      // stopped before letting go does not carry on.
+      const coasting = performance.now() - last < 80;
+      const heading =
+        wanted.current.x + (coasting ? view.current.velocity * 0.25 : 0);
+      view.current.velocity = 0;
+      wanted.current.x = restingPlace(
+        layout,
+        heading,
+        limits(wanted.current.distance).slide,
+      );
+    };
+    const wheel = (event: WheelEvent) => {
+      if (locked()) return;
+      event.preventDefault();
+      // A sideways scroll on a trackpad slides; an up and down one zooms.
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+        wanted.current.x += event.deltaX * metresPerPixel();
+      } else {
+        wanted.current.distance *= Math.exp(event.deltaY * 0.0015);
+      }
+      useShelfFocus.getState().markMoved();
+    };
+
+    element.addEventListener("pointerdown", down);
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    element.addEventListener("wheel", wheel, { passive: false });
+    return () => {
+      element.removeEventListener("pointerdown", down);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      element.removeEventListener("wheel", wheel);
+    };
+  }, [element, layout, limits]);
+
+  useFrame((_, frameDelta) => {
+    const delta = Math.min(frameDelta, 0.1);
+    const current = view.current;
+    const target = wanted.current;
+    const { zoom } = limits(target.distance);
+    target.distance = THREE.MathUtils.clamp(
+      target.distance,
+      zoom.min,
+      zoom.max,
+    );
+    // Coasting after a swipe, slowing to a stop.
+    if (Math.abs(current.velocity) > 0.001) {
+      target.x += current.velocity * delta;
+      current.velocity *= Math.exp(-delta * 6);
+    }
+    const slide = limits(target.distance).slide;
+    if (Math.abs(target.x) > slide) {
+      target.x = THREE.MathUtils.clamp(target.x, -slide, slide);
+      current.velocity = 0;
+    }
+    const ease = 1 - Math.exp(-delta * 10);
+    current.x += (target.x - current.x) * ease;
+    current.distance += (target.distance - current.distance) * ease;
+    camera.position.set(current.x, layout.eyeY, -SET_BACK + current.distance);
+    camera.rotation.set(0, 0, 0);
   });
 
-  return (
-    <OrbitControls
-      ref={controls}
-      makeDefault
-      enablePan={false}
-      enableDamping
-      dampingFactor={0.08}
-      rotateSpeed={0.5}
-      zoomSpeed={0.8}
-      minDistance={ORBIT.minDistance}
-      maxDistance={ORBIT.maxDistance}
-      minPolarAngle={ORBIT.minPolarAngle}
-      maxPolarAngle={ORBIT.maxPolarAngle}
-      onStart={() => {
-        intro.current = 1;
-        useShelfFocus.getState().markMoved();
-      }}
-    />
-  );
+  return null;
 }
 
 /**
@@ -499,7 +587,6 @@ type Props = {
   hall: string;
   productKeys: string[];
   products: Map<string, LocalisedProduct>;
-  tall: boolean;
   compact: boolean;
   coarsePointer: boolean;
   reducedMotion: boolean;
@@ -511,16 +598,12 @@ export default function ShelfCanvas({
   hall,
   productKeys,
   products,
-  tall,
   compact,
   coarsePointer,
   reducedMotion,
   onReady,
 }: Props) {
-  const layout = useMemo(
-    () => arrangeShelf(productKeys, tall),
-    [productKeys, tall],
-  );
+  const layout = useMemo(() => arrangeShelf(productKeys), [productKeys]);
   const maxDpr = coarsePointer ? 1.5 : 2;
   const [dpr, setDpr] = useState(() =>
     Math.min(
