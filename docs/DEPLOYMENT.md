@@ -8,13 +8,13 @@
 | Database | Development project | Development project | Production project |
 | Email | Test recipient only | Test recipient only | Live |
 
-Development and production never share a database or keys.
+Development and production never share a database or keys. Until launch there is one Supabase project, `kentabeautyclinic`, used for development (user's decision, 2026-12-09). Before step 3 either wipe it or create a fresh production project.
 
 ## Accounts needed
 
 Open these in the client's name, or transfer them at handover.
 
-- [ ] Supabase: development and production projects
+- [~] Supabase: `kentabeautyclinic` exists (free plan, West EU) and is used for development until launch
 - [ ] Vercel: a plan that allows commercial use
 - [ ] Resend: `kentabeautyclinic.com` verified as a sending domain
 - [ ] Hostinger: access to DNS
@@ -30,7 +30,7 @@ Names and notes are in `.env.example`. Set them separately for Preview and Produ
 
 1. Confirm that `npm run check` and `npm run test:e2e` pass.
 2. Back up the current Hostinger site files, and write down every existing DNS record.
-3. Link the production Supabase project, push migrations, and load the catalogue.
+3. Wipe every test order, proof, customer, staff account and storage file from `kentabeautyclinic` (or create a fresh production project), then push migrations and load the catalogue. Get the user's approval before deleting anything.
 4. Create the owner account and turn off public sign-up.
 5. Set production variables in Vercel and deploy to the temporary address.
 6. Add Resend's DNS records. Do not remove existing MX records.

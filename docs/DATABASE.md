@@ -108,13 +108,15 @@ Status changes only through database functions that check the caller, the curren
 
 `npm run test:db` applies every migration to an empty, temporary Postgres 17 and tests it. It needs no Docker, account or keys. `supabase/tests/supabase-shim.sql` stands in for the parts of Supabase that the migrations use.
 
-Docker is not installed, so there is no local Supabase stack. Use a separate development project in the cloud.
+Docker is not installed, so there is no local Supabase stack. The cloud project `kentabeautyclinic` (`tshatuguepzicqatbbtg`, West EU) is linked and serves as the development database until launch, then becomes production. Everything in it before launch is test data and is wiped in [DEPLOYMENT](DEPLOYMENT.md) step 3. See PROGRESS, 2026-12-09.
 
-**Once the development project exists:** link it, check that the reference is the development one, then run `npm run db:push` and `npm run db:types`. The current `src/types/database.ts` was generated from the test database by the same Supabase generator. Turn off public sign-up in the project's Auth settings.
+The Supabase command line tool (version 3) targets a local stack by default, so `db:push` and `db:types` pass `--remote`. Check the target line it prints before confirming a push. `src/types/database.ts` is generated from the linked project.
+
+Public sign-up must be off in the project's Auth settings: staff accounts are created by the owner.
 
 ```bash
 npx supabase login
-npx supabase link --project-ref <dev-ref>
+npx supabase link --project-ref tshatuguepzicqatbbtg
 npx supabase migration new <name>
 npm run db:push
 npm run db:types

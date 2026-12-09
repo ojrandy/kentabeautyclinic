@@ -5,9 +5,9 @@ The project's memory between sessions. Read it first and update it last.
 ## Now
 
 - **Stage:** Day 3 started. The home page showroom works end to end: the closed building, the roof lift, the showroom with hall cards, nine halls with pins and drift, the live product over its render, the scroll tour, the address and the still tier. See "Levels and tour, as built" in [SHOWROOM_3D.md](SHOWROOM_3D.md).
-- **Next:** Prompt 3.2 (hall content, sets, treatments and the editorial page). The Day 1 and Day 2 gates are still open: show the client the home page at 390 and 1440 px.
+- **Next:** Prompt 1.3 (catalogue seed), now that the database is live, then 3.2. The Day 1 and Day 2 gates are still open: show the client the home page at 390 and 1440 px.
 - **Changed on 5 December:** the home page is now a flagship showroom with nine halls, three levels (showroom, hall, product) and a guided scroll tour, built from renders with only the focused product live. Day 2 and Day 3 prompts are rewritten. See [SHOWROOM_3D.md](SHOWROOM_3D.md).
-- **Postponed by the user:** everything that needs Supabase keys. That is the last step of 1.2 (link, push, regenerate types) and 1.3.
+- **Database:** the Supabase project `kentabeautyclinic` is linked, migrated and checked. It is the live project, used for development until launch and wiped before it (DEPLOYMENT step 3). Public sign-up is still on and must be turned off in its Auth settings.
 
 ## Tasks
 
@@ -18,7 +18,7 @@ The project's memory between sessions. Read it first and update it last.
 
 **Day 1: prove the showroom**
 - [x] 1.1 Design foundation
-- [!] 1.2 Database: written and tested; pushing it waits for a Supabase project
+- [x] 1.2 Database
 - [ ] 1.3 Catalogue seed
 - [x] 1.4 Blender pipeline and three products
 - [x] 1.5 Shelf section and product focus
@@ -113,6 +113,8 @@ The project's memory between sessions. Read it first and update it last.
 | 2026-12-07 | Clips hold still for two frames at each end | The seam correction then lands on still frames and leaves no trace |
 | 2026-12-07 | A development-only review page at `/[locale]/showroom-review` | Checking renders, tap areas, masks, clips and budgets in the browser |
 | 2026-12-07 | Moved the treatments-to-lounge doorway to the east end; opened the glow oil room's lining at its doorway; moved the counter products to the end both shapes see | The doorway stood behind the sofa with certificates in it; the lining blocked a walk; the portrait counter view had no product |
+| 2026-12-09 | Development uses the live Supabase project `kentabeautyclinic` until launch; its test data is wiped before launch | User's direction; replaces "development and production never share a database" until 5.5 |
+| 2026-12-09 | `db:push` and `db:types` pass `--remote` | Supabase CLI 3 targets a local stack by default, and there is none |
 | 2026-12-09 | The tour's ScrollTrigger starts at the top of the page, not the top of the section | The header sits above the section, so the first stop needed extra scroll |
 | 2026-12-09 | Product matrices in `taps.json` are converted as `TO_THREE @ M @ TO_THREE⁻¹` | The old conversion laid the live product on its side; a unit test now checks every product stands upright |
 | 2026-12-09 | Ten priced products are in the showroom sample data; toner, face soap and the large black soap (no price) and mango and acne cream (names unconfirmed, question 17) are left out | Never invent prices or names |
@@ -134,6 +136,8 @@ Questions for the client are listed in [CONTENT.md](CONTENT.md#open-questions).
 ## Log
 
 Newest first. One short entry per task: what changed, how it was checked, what is left.
+
+- **2026-12-09, 1.2 finished:** Linked `kentabeautyclinic` (`tshatuguepzicqatbbtg`, eu-west-1), re-ran the 83 database tests, and pushed the six migrations. Regenerated `src/types/database.ts` from the project: the public schema is identical to the 1.2 file; only Supabase's `graphql_public` and a version hint were added. Checked on the live project: Row Level Security on all 18 tables, `orders` in the Realtime publication and a visitor can subscribe, both buckets with the right limits, empty search path on every security definer function, a visitor refused on every private table, both buckets and every function, a signed proof upload working while the file stays unreadable to visitors and by public address, and a short signed link working. The check file was removed. Fixed the two database scripts for CLI 3. No new packages. Left: public sign-up is on (dashboard switch), and staff sign-in and Realtime delivery to staff are first checked with real accounts in 4.1 and 4.2.
 
 - **2026-12-09, 3.1:** Built the three levels over the renders: the closed building and roof lift, the showroom with gold hall glows and glass cards, halls with drift, Blender outlines and 44 px pins, the hall buttons and floor plan, and the live product lifting from its rendered copy with the render camera, environment map and exposure. Every move plays its clip or cuts; only the next likely clip is loaded, and a clip that is slow, fails or stalls becomes a fade. The GSAP and Lenis tour runs over nine stops; clicking leaves it and scrolling rejoins at the current hall. `?hall=` and `?product=` start the page at that level, and Back, Forward and refresh restore the view and scroll. Added the still tier with the same tap areas, "Skip to shop", "See all" per hall, previous and next arrows in the panel, and focus returning to the pin on close. Removed the 1.5 shelf scene and the old posters. Fixed the product matrices at the source and regenerated `taps.json`. Checked: `npm run check` (43 unit tests), the full Playwright suite (37 passed, 3 skipped by device), tap areas at 360, 390, 768 and 1440 px in both languages, every way back, mid-flight and double clicks, rotation, fast scrolling, reduced motion, aborted clips, the phone budgets (0.11 MB first, 0.24 MB a hall), the close test 100 times under five parallel workers, and screenshots at 390 and 1440 px in both languages. No new packages. Left: the known issues above, and the client's verdict.
 
