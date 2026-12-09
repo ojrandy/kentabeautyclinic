@@ -5,9 +5,9 @@ The project's memory between sessions. Read it first and update it last.
 ## Now
 
 - **Stage:** Day 3 started. The home page showroom works end to end: the closed building, the roof lift, the showroom with hall cards, nine halls with pins and drift, the live product over its render, the scroll tour, the address and the still tier. See "Levels and tour, as built" in [SHOWROOM_3D.md](SHOWROOM_3D.md).
-- **Next:** Prompt 1.3 (catalogue seed), now that the database is live, then 3.2. The Day 1 and Day 2 gates are still open: show the client the home page at 390 and 1440 px.
+- **Next:** Prompt 3.2 (hall content, sets, treatments and the editorial page). It can now read products and sets from the database and delete `src/features/showroom/sample-products.ts`. The Day 1 and Day 2 gates are still open: show the client the home page at 390 and 1440 px.
 - **Changed on 5 December:** the home page is now a flagship showroom with nine halls, three levels (showroom, hall, product) and a guided scroll tour, built from renders with only the focused product live. Day 2 and Day 3 prompts are rewritten. See [SHOWROOM_3D.md](SHOWROOM_3D.md).
-- **Database:** the Supabase project `kentabeautyclinic` is linked, migrated and checked. It is the live project, used for development until launch and wiped before it (DEPLOYMENT step 3). Public sign-up is still on and must be turned off in its Auth settings.
+- **Database:** the Supabase project `kentabeautyclinic` is linked, migrated and checked. It is the live project, used for development until launch and wiped before it (DEPLOYMENT step 3). It holds the seeded catalogue: 28 products (26 for sale), 4 sets, 3 zones and 14 photos. Public sign-up still reads as on through the Auth settings endpoint and must be switched off.
 
 ## Tasks
 
@@ -19,7 +19,7 @@ The project's memory between sessions. Read it first and update it last.
 **Day 1: prove the showroom**
 - [x] 1.1 Design foundation
 - [x] 1.2 Database
-- [ ] 1.3 Catalogue seed
+- [x] 1.3 Catalogue seed
 - [x] 1.4 Blender pipeline and three products
 - [x] 1.5 Shelf section and product focus
 - [ ] Gate: client approves realism (user chose to continue without waiting)
@@ -115,6 +115,12 @@ The project's memory between sessions. Read it first and update it last.
 | 2026-12-07 | Moved the treatments-to-lounge doorway to the east end; opened the glow oil room's lining at its doorway; moved the counter products to the end both shapes see | The doorway stood behind the sofa with certificates in it; the lining blocked a walk; the portrait counter view had no product |
 | 2026-12-09 | Development uses the live Supabase project `kentabeautyclinic` until launch; its test data is wiped before launch | User's direction; replaces "development and production never share a database" until 5.5 |
 | 2026-12-09 | `db:push` and `db:types` pass `--remote` | Supabase CLI 3 targets a local stack by default, and there is none |
+| 2026-12-09 | The seed only adds rows, with fixed IDs and `on conflict do nothing`; sizes, photos and set contents only with a new product or set | Running it again changes nothing and never overwrites a dashboard edit |
+| 2026-12-09 | "Big Size's" under glow oils and scrubs is a big size of every product in the group | The line sits under the group heading and is plural |
+| 2026-12-09 | Mango Body Butter and Acne & Pimples Face Cream seeded under their price-list names, with no packaging photo or showroom key | Open question 17 is not answered |
+| 2026-12-09 | Ingredients copied as printed; Whitening Face Cream ingredients hidden | Two sources disagree, and one is an "Example List" |
+| 2026-12-09 | Product photos are 1200 × 1500 WebP, padded with a heavily blurred copy of the photo | A flat colour showed bands on uneven backdrops; cropping cut the products |
+| 2026-12-09 | Coffee Body Scrub photo is a close-up from `mobile/kt8.jpg` | The studio shot shows the old label with a banned claim |
 | 2026-12-09 | The tour's ScrollTrigger starts at the top of the page, not the top of the section | The header sits above the section, so the first stop needed extra scroll |
 | 2026-12-09 | Product matrices in `taps.json` are converted as `TO_THREE @ M @ TO_THREE⁻¹` | The old conversion laid the live product on its side; a unit test now checks every product stands upright |
 | 2026-12-09 | Ten priced products are in the showroom sample data; toner, face soap and the large black soap (no price) and mango and acne cream (names unconfirmed, question 17) are left out | Never invent prices or names |
@@ -136,6 +142,8 @@ Questions for the client are listed in [CONTENT.md](CONTENT.md#open-questions).
 ## Log
 
 Newest first. One short entry per task: what changed, how it was checked, what is left.
+
+- **2026-12-09, 1.3:** Read the price list and all ten flyers at full size and wrote the catalogue in `supabase/seed/catalogue.ts`: 4 categories matching the hall links, 28 products with 33 sizes, 4 sets, 3 zones, and English and French text that follows the claims rules (UV, skin-condition, prevention and "lightens" claims rewritten; Example List ingredients left out). Chose 14 photos for 12 products from a contact sheet of all 118, made 1200 × 1500 WebP copies (811 KB in all) and uploaded them. `npm run seed` uploads, then runs one transaction that only adds rows. Checked: 10 new database tests (every price against the parsed price list, every list line used, set totals, drafts and unpriced sizes refused by `create_order`, drafts hidden from visitors, a second run identical, dashboard edits kept); `npm run test:db` 93 passed; on the live project a second run kept all 14 photos and left every table's fingerprint identical; a visitor sees 26 products, 4 sets and 3 zones and loads a photo. No new packages. Left: questions 17 to 21, photos for 16 products, a fluent speaker's check of the French, and public sign-up.
 
 - **2026-12-09, 1.2 finished:** Linked `kentabeautyclinic` (`tshatuguepzicqatbbtg`, eu-west-1), re-ran the 83 database tests, and pushed the six migrations. Regenerated `src/types/database.ts` from the project: the public schema is identical to the 1.2 file; only Supabase's `graphql_public` and a version hint were added. Checked on the live project: Row Level Security on all 18 tables, `orders` in the Realtime publication and a visitor can subscribe, both buckets with the right limits, empty search path on every security definer function, a visitor refused on every private table, both buckets and every function, a signed proof upload working while the file stays unreadable to visitors and by public address, and a short signed link working. The check file was removed. Fixed the two database scripts for CLI 3. No new packages. Left: public sign-up is on (dashboard switch), and staff sign-in and Realtime delivery to staff are first checked with real accounts in 4.1 and 4.2.
 

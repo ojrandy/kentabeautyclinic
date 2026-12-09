@@ -34,6 +34,7 @@ npm run test:db      # migrations, access and order functions on a temporary Pos
 npm run format
 npm run db:push      # push migrations to the linked Supabase project
 npm run db:types     # regenerate src/types/database.ts
+npm run seed         # load the catalogue, photos and zones (only adds rows)
 npm run models       # rebuild product labels and 3D models
 /Applications/Blender.app/Contents/MacOS/Blender --background --python blender/scripts/<file>.py
 ```

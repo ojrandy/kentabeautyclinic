@@ -1,6 +1,6 @@
 # Database
 
-Supabase Postgres. The migrations in `supabase/migrations` are the truth, and this file must match them. They are tested locally but not yet pushed to a Supabase project.
+Supabase Postgres. The migrations in `supabase/migrations` are the truth, and this file must match them. They are tested locally and pushed to the linked project.
 
 ## Conventions
 
@@ -24,6 +24,8 @@ Supabase Postgres. The migrations in `supabase/migrations` are the truth, and th
 | `product_images` | `product_id`, `path`, `alt_en`, `alt_fr`, `sort_order` |
 | `sets` | `slug`, names and descriptions, `price_xaf`, `status`, `sort_order` |
 | `set_items` | `set_id`, `variant_id`, `quantity` |
+
+`benefits_en` and `benefits_fr` hold one benefit per line. `ingredients` is one column, because ingredient names are printed in one language.
 
 `showroom_key` is set only on products shown in the showroom renders. It matches the product's name in the hall layout and tap areas. Which hall a product sits in comes from the showroom layout in code, so categories have no showroom column. A product without a key appears only in the shop.
 
@@ -121,3 +123,7 @@ npx supabase migration new <name>
 npm run db:push
 npm run db:types
 ```
+
+## Seed
+
+`npm run seed` loads the launch catalogue, its photos and the delivery zones into the linked project. It only adds rows, so running it again changes nothing and never overwrites a dashboard edit. `supabase/tests/seed.db.test.ts` checks every price against the price list, the set totals, a second run and an edit surviving it. Details in [supabase/seed/README.md](../supabase/seed/README.md).
