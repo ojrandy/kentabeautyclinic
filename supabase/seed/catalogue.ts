@@ -627,8 +627,8 @@ export const products: SeedProduct[] = [
       en: "For external use only. Patch test before use. Do not apply to broken or irritated skin. Stop using it if irritation occurs. Keep out of reach of children. Store in a cool, dry place.",
       fr: "Usage externe uniquement. Faites un test sur une petite zone avant utilisation. N’appliquez pas sur une peau abîmée ou irritée. Arrêtez l’utilisation en cas d’irritation. Tenir hors de portée des enfants. Conservez dans un endroit frais et sec.",
     },
-    ingredients:
-      "Shea Butter, Payton Fat, Castor Oil, Aloe Vera Gel, Herbal Water, Vitamin E, Glycerin, Preservative, Fragrance (optional)",
+    // The flyer lists "Payton Fat", which nobody can explain yet, so the list
+    // stays hidden (open question 19).
     variants: [
       {
         key: "200ml",

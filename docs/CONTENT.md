@@ -58,7 +58,7 @@ The catalogue in the database was loaded from `supabase/seed/catalogue.ts` on 9 
 - The "Big Size's" line under glow oils and under scrubs is read as a big size of every product in that group, at 20,000 and 10,000. The large Whitening Black Soap in the photos is a size with no price, so it cannot be bought.
 - Mango Body Butter and Acne & Pimples Face Cream are seeded under their price-list names, Fluffy Mango Butter and Acne Face Cream, with no packaging photo or showroom link until question 17 is answered.
 - Products with no flyer or label text have a name, size and price only (question 18).
-- Ingredients are copied as printed (question 19). Lists marked "Example List" are left out: Coffee Scrub, Radiant Glow Oil, the Brightening body lotion and the Whitening Face Cream.
+- Ingredients are copied as printed, except the Stretch Mark Repair Cream's, hidden until "Payton Fat" is explained (question 19). Lists marked "Example List" are left out: Coffee Scrub, Radiant Glow Oil, the Brightening body lotion and the Whitening Face Cream.
 - "Use prohibited by minors" on the price list sets `adults_only` on the Half-Cast lotions, the Acne Face Serum and the Whitening Face Cream.
 - 14 photos for 12 products. Products without a photo show none until the client sends one (question 8).
 
@@ -74,6 +74,7 @@ The catalogue in the database was loaded from `supabase/seed/catalogue.ts` on 9 
 - Keep every precaution. Products marked "Use prohibited by minors" set `adults_only`.
 - Keep real product names, including "Whitening" and "Half-Cast", but do not write that lighter skin is better.
 - Several flyers label their ingredients "Example List". Do not publish those until the client confirms the real formula.
+- Product descriptions follow the flyer, rewritten to these rules. From the flyers we dropped "helps prevent new stretch marks", "supports skin repair and regeneration", "stimulates circulation" and "reduces cellulite".
 - The client must check whitening products against the rules in Cameroon and each destination country.
 - Correct "Cofee" to "Coffee" everywhere. The 3D Coffee Scrub uses the newer Kenta label from `mobile/kt8.jpg`, which spells it correctly. The older "kt beauty" label also says "100% pure & organic", which these rules do not allow.
 
@@ -121,7 +122,7 @@ The showroom shows a curated selection of products, chosen in Prompt 2.1 from pr
 | 15 | Which packaging is current? Acne & Pimples Face Cream has pink, black and gold lids; Mango Body Butter has a gold-band and a black lid; the body lotion has white, pink pump, square gold pump and large pink bottles | Modelled from the clearest photo of each, listed in SHOWROOM_3D |
 | 16 | Which three products sell best, for the entrance podium? | Whitening Black Soap, Radiant Glow Oil and Stretch Mark Repair Cream, the three seen most in the client's photos |
 | 17 | Is Mango Body Butter the price list's "Fluffy Mango Butter" (10,000), and Acne & Pimples Face Cream its "Acne Face Cream" (7,000)? | Not priced in the showroom; their tap areas stay off |
-| 18 | Sizes of the toner and the Acne & Pimples Face Soap, and descriptions for the 13 products that have no flyer or readable label: Acne and Turmeric Face Wash, Hydrating & Moisturizing Face Cream, Acne Face Cream, Sunscreen (and its SPF), Caramel and Whitening Body Lotion, Fluffy Mango and Strawberry Body Butter, Turmeric Body Wash, Half-Cast Whitening Soap, Turmeric & Neem Scrub, Turmeric Glow Oil | Size "to be confirmed"; name, size and price only |
-| 19 | Ingredient spellings as printed: "Margo Butter" (Turmeric Body Butter), "Payton Fat" (Stretch Mark Repair Cream), "Sander Wood Powder" (Rejuvenating and Repair Black Soap). What are they? | Shown as printed |
-| 20 | The Whitening Face Cream has two ingredient lists: the price list (sunflower oil, retinol and others) and the flyer's "Example List". Which is real? | Hidden |
+| 18 | Sizes of the toner and the Acne & Pimples Face Soap; fuller descriptions for Gentle Face Cleanser and Rose Glow Serum, which have only their label lines; and descriptions for the 13 products that have no flyer or readable label: Acne and Turmeric Face Wash, Hydrating & Moisturizing Face Cream, Acne Face Cream, Sunscreen (and its SPF), Caramel and Whitening Body Lotion, Fluffy Mango and Strawberry Body Butter, Turmeric Body Wash, Half-Cast Whitening Soap, Turmeric & Neem Scrub, Turmeric Glow Oil | Size "to be confirmed"; label line, or name, size and price only |
+| 19 | Ingredients as printed: "Payton Fat" (Stretch Mark Repair Cream), "Margo Butter" (Turmeric Body Butter), "Sander Wood Powder" (Rejuvenating and Repair Black Soap). What are they? | Stretch Mark Repair Cream's list hidden; the other two shown as printed |
+| 20 | The Whitening Face Cream has two ingredient lists: the price list's (sunflower oil, "organ" oil, benzoate, glycerin, cetearyl alcohol, niacinamide, retinol, vitamin E) and the flyer's "Example List". Which is the real formula? | Hidden |
 | 21 | A studio photo of the Coffee Body Scrub with the current label, and photos of every product that has none | Coffee Scrub uses a close-up from a phone photo |

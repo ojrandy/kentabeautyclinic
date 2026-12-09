@@ -36,8 +36,10 @@ The key is the value of `?hall=` and the name used in Blender (`hall__<key>`).
 The showroom has three levels. "Back" always plays the movement in reverse, so the visitor never loses their place.
 
 1. **Showroom.** The page opens on the closed building with the Kenta logo on a glass skylight. The roof lifts away and shows the whole showroom from above as a warm-lit cut-away model. Hovering a hall lights it and shows a frosted-glass card: hall name, product count and starting price from the database, and an "Enter" button. On touch, the first tap shows the card and the button enters.
-2. **Hall.** The camera flies down to eye level inside the hall. The view drifts slowly so it feels alive. Every showcased product can be tapped. A row of hall buttons along the bottom moves between halls without going back up. A small floor plan in a corner shows where the visitor is and jumps to any hall. Each hall ends with a "See all <category> (<count>)" card that opens the shop filtered to that category.
+2. **Hall.** The camera flies down to eye level inside the hall. The view drifts slowly so it feels alive. Every showcased product can be tapped. A row of hall buttons along the bottom moves between halls without going back up. A small floor plan in a corner shows where the visitor is and jumps to any hall. Each hall ends with a "See all <category> (<count>)" card that opens the shop filtered to that category. Beside it, "Hold the shelf in 3D" opens the hall's 3D display shelf (below).
 3. **Product.** The product lifts off the shelf into the product focus below. Arrows move to the next product in the same hall. Adding to cart sends a small copy of the product into the bag icon.
+
+**The 3D display shelf.** Chosen by the user on 9 December 2026, because the products in a hall render were too small to read and could not be turned. From any hall with showcased products, "Hold the shelf in 3D" opens a full-screen live 3D view of the clinic's marble display unit holding that hall's products at real size. The visitor drags to walk round it, pinches or scrolls to come closer, and has buttons to turn, zoom and return to the front. Under each product a label card on the board edge shows its name, size, price and the first sentence of its description. Tapping a product or its card lifts it towards the visitor, dims the shelf and opens the same panel as the hall, where dragging turns the product and the arrows move along the shelf. Escape closes the panel, then the shelf, and the hall and scroll are where they were. The shelf has no address of its own.
 
 The address follows the level: `?hall=<key>` for a hall and `?product=<slug>` for a product, both without a page load. Opening such a link starts at that level.
 
@@ -97,7 +99,7 @@ Over a rendered hall, the live product appears exactly over its rendered copy, b
 
 ## How it is built
 
-Halls are rendered, not drawn live. Live 3D of a room this size would look worse than a render and run badly on the phones our customers use. The render's quality does not depend on the device, and an ordinary Android phone shows it as well as a desktop.
+Halls are rendered, not drawn live; the one live room is the 3D display shelf, which the visitor opens and which holds only one unit and its few products. Live 3D of a room this size would look worse than a render and run badly on the phones our customers use. The render's quality does not depend on the device, and an ordinary Android phone shows it as well as a desktop.
 
 | Part | Made as |
 |---|---|
@@ -108,6 +110,7 @@ Halls are rendered, not drawn live. Live 3D of a room this size would look worse
 | Tap areas | Exported from Blender: each product's outline on screen, per camera and shape |
 | Product focus | Live Three.js over the render, using the product models |
 | Lighting on the live product | An environment map rendered from the hall, so it matches the room |
+| 3D display shelf | Live Three.js: the Blender shelf unit (`shelf.glb`, wall left out), the hall's product models and its environment map |
 
 - Every image and clip exists in landscape for computers and portrait for phones, from cameras framed for each shape.
 - Clips play forward or in reverse and are not scrubbed frame by frame, so they stay small. Scrolling starts a clip and holds at its end.
@@ -424,6 +427,7 @@ Built in 3.1. The home page shows only renders, clips and HTML; Three.js loads w
 | First showroom download, mobile | 3 MB: showroom stills, masks and the roof clip |
 | Each hall, mobile | 2.5 MB: its fly-in clip and still |
 | Product focus, mobile | 1 MB: the model and environment map, after the first tap |
+| 3D display shelf, mobile | 3 MB on opening: the shelf, the environment map and the hall's models |
 | Total if every hall is visited, mobile | 25 MB, loaded only as the visitor goes |
 | Clip length | 0.8 to 1.5 seconds |
 | Live product focus | 60 fps desktop, 30 or better on mid-range Android, 350,000 triangles |
@@ -438,11 +442,25 @@ Built in 3.1. The home page shows only renders, clips and HTML; Three.js loads w
 
 Reduced motion, data saver or no WebGL 2 start on the still tier. A clip that cannot play falls back to a cut on any tier. The live product lowers its resolution below 26 fps (45 on fast screens), and switches to the still panel only if it is still too slow at the lowest resolution. Both tiers reach every hall, open the same detail panel and can buy every product.
 
+## 3D display shelf, as built
+
+Built on 9 December 2026. Code: `src/features/showroom/shelf.ts` (layout and framing), `shelf-store.ts` (the lifted product), `scene/shelf-canvas.tsx` and `components/shelf-view.tsx`.
+
+- **Products.** The hall's showcased products that have a price, each once, in the hall's order (the tap data's order). A product without a price has no card, as in the hall.
+- **Layout.** A wide screen stands them all on the eye-level board, evenly spaced, and frames the whole unit's width. A tall screen stands two to a board, down to three boards, 0.21 m apart, and frames only the products, so they stay large on a phone. Products stand 0.1 m behind the shelf front, clear of the cards.
+- **Camera.** Orbit controls round the middle of the unit, without panning, between 0.3 and 3.2 m and between 20° and 106° from straight up. On opening it swings in from 30° to the side so the shelf reads as 3D; reduced motion starts straight on. Resizing does not reset the view.
+- **Cards** are HTML buttons placed in 3D, so the keyboard reaches every product. They hide when the shelf is turned more than 43° or a product is out.
+- **Lifting** reuses the panel and the resting place of the hall's product focus. The lifted product draws in a second pass over a dark veil, so the veil does not cover it. It rests at the panel's share of the height but never wider than 55% of the screen, so a wide jar fits a phone.
+- **Tiers.** The shelf needs WebGL 2 only. Reduced motion and data saver still offer it, because the visitor asks for it and drives every movement. Without WebGL 2 the button is not shown.
+- **Downloads**, on opening: the shelf (1.1 MB), the hall's environment map (0.3 MB) and its product models, 1.6 to 2.5 MB a hall. Three.js and the scene load only when the button is hovered, focused or pressed.
+- **Not yet:** the marble's gold veins show stair steps close up, because the baked texture is 2048 px for the whole unit. A sharper bake of the shelf would fix it.
+
 ## Accessibility
 
 - A real HTML list of products mirrors each hall for keyboard and screen reader users.
 - The hall cards, hall buttons and floor plan are real buttons and links, in tour order.
 - The panel is a proper dialog. It traps focus and returns it on close.
+- The 3D shelf is a dialog too. Its cards are buttons, and its camera buttons are a labelled toolbar.
 - Images and clips are decorative and hidden from assistive technology. Each hall has a heading and a short description.
 
 ## Approval gates

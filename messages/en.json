@@ -70,7 +70,8 @@
     "enter": "Enter",
     "enterHall": "Enter {hall}",
     "hallProducts": "{count, plural, =1 {1 product} other {# products}} from {price}",
-    "seeAllCount": "{label} ({count})"
+    "seeAllCount": "{label} ({count})",
+    "openShelf": "Hold the shelf in 3D"
   },
   "halls": {
     "entrance": {
@@ -118,5 +119,18 @@
       "description": "Order for delivery in Buea and beyond, or message us on WhatsApp.",
       "seeAll": "Visit the shop"
     }
+  },
+  "shelf": {
+    "title": "The shelf in 3D",
+    "close": "Close the 3D shelf",
+    "loading": "Setting out the shelf…",
+    "hintPointer": "Drag to turn the shelf, scroll to come closer, click a product to pick it up",
+    "hintTouch": "Drag to turn, pinch to zoom, tap a product to pick it up",
+    "cameraLabel": "Move round the shelf",
+    "turnLeft": "Turn left",
+    "turnRight": "Turn right",
+    "closer": "Come closer",
+    "further": "Step back",
+    "reset": "Back to the front"
   }
 }

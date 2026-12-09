@@ -1,6 +1,12 @@
 "use client";
 
-import { ArrowDown, ArrowLeft, ArrowRight, ShoppingBag } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  Box,
+  ShoppingBag,
+} from "lucide-react";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import {
@@ -49,6 +55,7 @@ import { FloorPlan, HallButtons } from "./hall-nav";
 import { HallOverview, type HallSummary } from "./hall-overview";
 import { ProductDialog } from "./product-dialog";
 import { ProductPins } from "./product-pins";
+import { loadShelfCanvas, ShelfView } from "./shelf-view";
 
 // Three.js loads only when a product is about to be focused.
 const loadCanvas = () => import("../scene/focus-canvas");
@@ -66,6 +73,23 @@ const noSubscription = () => () => {};
 function chooseTier(): Tier {
   detected ??= detectTier();
   return detected;
+}
+
+let webgl2: boolean | undefined;
+
+/**
+ * The 3D shelf needs only WebGL 2. Reduced motion and data saver still allow
+ * it: the visitor asks for it and drives every movement in it.
+ */
+function canShowShelf() {
+  if (webgl2 === undefined) {
+    try {
+      webgl2 = Boolean(document.createElement("canvas").getContext("webgl2"));
+    } catch {
+      webgl2 = false;
+    }
+  }
+  return webgl2;
 }
 
 function detectTier(): Tier {
@@ -175,6 +199,12 @@ export function Showroom({ products, onAddToCart, hallCounts }: Props) {
   const [started, setStarted] = useState(false);
 
   const [selectedHall, setSelectedHall] = useState<HallKey | null>(null);
+  const [shelfHall, setShelfHall] = useState<HallKey | null>(null);
+  const shelfAvailable = useSyncExternalStore(
+    noSubscription,
+    canShowShelf,
+    () => false,
+  );
   const [canvasWanted, setCanvasWanted] = useState(false);
   const [canvasReady, setCanvasReady] = useState(false);
 
@@ -413,11 +443,23 @@ export function Showroom({ products, onAddToCart, hallCounts }: Props) {
     onStep,
   });
 
-  // While a product is open the page must not scroll.
+  // While a product or the shelf is open the page must not scroll.
+  const holdScroll = focusOpen || shelfHall !== null;
   useEffect(() => {
-    if (focusOpen) tour.current?.pause();
+    if (holdScroll) tour.current?.pause();
     else tour.current?.resume();
-  }, [focusOpen, tour]);
+  }, [holdScroll, tour]);
+
+  /** The open shelf's products, each once, in the hall's order. */
+  const shelfProducts = useMemo(() => {
+    if (!shelfHall) return [];
+    const seen = new Set<string>();
+    return tapsFor(shelfHall, "landscape").flatMap(({ product }) => {
+      if (seen.has(product.key)) return [];
+      seen.add(product.key);
+      return [product];
+    });
+  }, [shelfHall, tapsFor]);
 
   // The tour keeps the address in step with the hall, without new entries.
   useEffect(() => {
@@ -996,22 +1038,38 @@ export function Showroom({ products, onAddToCart, hallCounts }: Props) {
                 >
                   {halls(`${textHall}.description`)}
                 </p>
-                {link && (
-                  <p className="mt-1">
-                    <Link
-                      href={
-                        link.kind === "category"
-                          ? {
-                              pathname: "/shop",
-                              query: { category: link.category },
-                            }
-                          : link.href
-                      }
-                      className="pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-paper/85 px-4 text-sm font-semibold text-forest shadow-raised backdrop-blur-md hover:bg-paper"
-                    >
-                      {seeAll}
-                      <ArrowRight aria-hidden className="size-4" />
-                    </Link>
+                {(link ||
+                  (shelfAvailable && summaries[textHall].count > 0)) && (
+                  <p className="mt-1 flex flex-wrap gap-2">
+                    {shelfAvailable && summaries[textHall].count > 0 && (
+                      <button
+                        type="button"
+                        data-shelf-open={textHall}
+                        onClick={() => setShelfHall(textHall)}
+                        onPointerEnter={() => void loadShelfCanvas()}
+                        onFocus={() => void loadShelfCanvas()}
+                        className="pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-lime px-4 text-sm font-semibold text-forest shadow-raised hover:bg-paper"
+                      >
+                        <Box aria-hidden className="size-4" />
+                        {t("openShelf")}
+                      </button>
+                    )}
+                    {link && (
+                      <Link
+                        href={
+                          link.kind === "category"
+                            ? {
+                                pathname: "/shop",
+                                query: { category: link.category },
+                              }
+                            : link.href
+                        }
+                        className="pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-full bg-paper/85 px-4 text-sm font-semibold text-forest shadow-raised backdrop-blur-md hover:bg-paper"
+                      >
+                        {seeAll}
+                        <ArrowRight aria-hidden className="size-4" />
+                      </Link>
+                    )}
                   </p>
                 )}
               </div>
@@ -1036,6 +1094,14 @@ export function Showroom({ products, onAddToCart, hallCounts }: Props) {
           </div>
         </div>
       </div>
+
+      <ShelfView
+        hall={shelfHall}
+        products={shelfProducts}
+        coarsePointer={coarse}
+        onClose={() => setShelfHall(null)}
+        onAddToCart={onAddToCart}
+      />
 
       <ProductDialog
         product={openProduct}
