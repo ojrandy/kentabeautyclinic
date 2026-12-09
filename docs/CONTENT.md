@@ -62,6 +62,7 @@ Each price equals the sum of its items. Do not advertise a saving.
 - Keep every precaution. Products marked "Use prohibited by minors" set `adults_only`.
 - Keep real product names, including "Whitening" and "Half-Cast", but do not write that lighter skin is better.
 - Several flyers label their ingredients "Example List". Do not publish those until the client confirms the real formula.
+- Product descriptions follow the flyer, rewritten to these rules. From the flyers we dropped "helps prevent new stretch marks", "supports skin repair and regeneration", "stimulates circulation" and "reduces cellulite".
 - The client must check whitening products against the rules in Cameroon and each destination country.
 - Correct "Cofee" to "Coffee" everywhere. The 3D Coffee Scrub uses the newer Kenta label from `mobile/kt8.jpg`, which spells it correctly. The older "kt beauty" label also says "100% pure & organic", which these rules do not allow.
 
@@ -109,3 +110,6 @@ The showroom shows a curated selection of products, chosen in Prompt 2.1 from pr
 | 15 | Which packaging is current? Acne & Pimples Face Cream has pink, black and gold lids; Mango Body Butter has a gold-band and a black lid; the body lotion has white, pink pump, square gold pump and large pink bottles | Modelled from the clearest photo of each, listed in SHOWROOM_3D |
 | 16 | Which three products sell best, for the entrance podium? | Whitening Black Soap, Radiant Glow Oil and Stretch Mark Repair Cream, the three seen most in the client's photos |
 | 17 | Is Mango Body Butter the price list's "Fluffy Mango Butter" (10,000), and Acne & Pimples Face Cream its "Acne Face Cream" (7,000)? | Not priced in the showroom; their tap areas stay off |
+| 18 | Descriptions, benefits, usage and precautions for Gentle Face Cleanser and Rose Glow Serum. They have no flyer. | The 3D shelf card shows name, size and price only |
+| 19 | Stretch Mark Repair Cream lists "Payton Fat". What is it? | Ingredients hidden |
+| 20 | Whitening Face Cream has two ingredient lists: the price list's (sunflower oil, "organ" oil, benzoate, glycerin, cetearyl alcohol, niacinamide, retinol, vitamin E) and the flyer's "Example List". Which is the real formula? | Ingredients hidden |

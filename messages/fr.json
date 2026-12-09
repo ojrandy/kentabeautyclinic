@@ -70,7 +70,8 @@
     "enter": "Entrer",
     "enterHall": "Entrer : {hall}",
     "hallProducts": "{count, plural, =1 {1 produit} other {# produits}} à partir de {price}",
-    "seeAllCount": "{label} ({count})"
+    "seeAllCount": "{label} ({count})",
+    "openShelf": "Voir l’étagère en 3D"
   },
   "halls": {
     "entrance": {
@@ -118,5 +119,18 @@
       "description": "Commandez pour une livraison à Buea et ailleurs, ou écrivez-nous sur WhatsApp.",
       "seeAll": "Voir la boutique"
     }
+  },
+  "shelf": {
+    "title": "L’étagère en 3D",
+    "close": "Fermer l’étagère 3D",
+    "loading": "Mise en place de l’étagère…",
+    "hintPointer": "Faites glisser pour tourner l’étagère, faites défiler pour vous approcher, cliquez sur un produit pour le prendre",
+    "hintTouch": "Glissez pour tourner, pincez pour zoomer, touchez un produit pour le prendre",
+    "cameraLabel": "Se déplacer autour de l’étagère",
+    "turnLeft": "Tourner à gauche",
+    "turnRight": "Tourner à droite",
+    "closer": "S’approcher",
+    "further": "Reculer",
+    "reset": "Revenir de face"
   }
 }

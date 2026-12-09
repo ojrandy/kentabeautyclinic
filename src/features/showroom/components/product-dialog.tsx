@@ -29,7 +29,12 @@ type Props = {
   /** Whether the dialog is really shown, which lags `product` while it closes. */
   onShownChange: (shown: boolean) => void;
   onAddToCart: AddToCart;
+  /** Turns the 3D product. The hall's live product unless another is given. */
+  onTurn?: (spin: number, tilt?: number) => void;
 };
+
+const turnFocused = (spin: number, tilt?: number) =>
+  useFocus.getState().turn(spin, tilt);
 
 const DRAG = 0.012;
 
@@ -54,6 +59,7 @@ export function ProductDialog({
   onClose,
   onShownChange,
   onAddToCart,
+  onTurn = turnFocused,
 }: Props) {
   const t = useTranslations("showroom");
   const locale = useLocale();
@@ -123,7 +129,7 @@ export function ProductDialog({
           const dx = event.clientX - start.x;
           const dy = event.clientY - start.y;
           if (Math.abs(dx) + Math.abs(dy) > 4) start.moved = true;
-          useFocus.getState().turn(dx * DRAG, dy * DRAG * 0.4);
+          onTurn(dx * DRAG, dy * DRAG * 0.4);
           drag.current = { ...start, x: event.clientX, y: event.clientY };
         }}
         onPointerUp={() => {
@@ -217,13 +223,13 @@ export function ProductDialog({
                     variant="secondary"
                     label={t("turnLeft")}
                     icon={<RotateCcw aria-hidden className="size-5" />}
-                    onClick={() => useFocus.getState().turn(-Math.PI / 4)}
+                    onClick={() => onTurn(-Math.PI / 4)}
                   />
                   <IconButton
                     variant="secondary"
                     label={t("turnRight")}
                     icon={<RotateCw aria-hidden className="size-5" />}
-                    onClick={() => useFocus.getState().turn(Math.PI / 4)}
+                    onClick={() => onTurn(Math.PI / 4)}
                   />
                 </div>
               )}

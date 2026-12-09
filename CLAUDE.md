@@ -57,7 +57,7 @@ npm run models       # rebuild product labels and 3D models
 
 **3D**
 - Load Three.js only on the home page. Shop, cart, checkout and admin must work without it.
-- Halls are Blender renders and clips. Only the focused product is live 3D.
+- Halls are Blender renders and clips. Live 3D is only the focused product and the hall's 3D display shelf, which the visitor opens.
 - Stay inside the budgets in `docs/SHOWROOM_3D.md`.
 - Build models with scripts in `blender/scripts`, so they can be rebuilt.
 

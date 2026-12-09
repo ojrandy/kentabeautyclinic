@@ -161,6 +161,47 @@ test.describe("levels", () => {
   });
 });
 
+test.describe("3D shelf", () => {
+  test("opens from a hall, lifts a product from its card, and closes back to the hall", async ({
+    page,
+  }) => {
+    await openShowroom(page, "/en?hall=soap-bar");
+    await settledOn(page, "soap-bar");
+    await page.getByRole("button", { name: "Hold the shelf in 3D" }).click();
+    const shelf = page.getByRole("dialog", { name: "The shelf in 3D" });
+    await expect(shelf).toBeVisible();
+    // Taken once open: Playwright scrolls the button into view to click it.
+    const before = await page.evaluate(() => window.scrollY);
+    // The first open compiles and downloads the shelf, which can take a while.
+    await expect(shelf).toHaveAttribute("data-ready", "true", {
+      timeout: 30_000,
+    });
+
+    const card = shelf.locator('[data-shelf-card="coffee-scrub"]');
+    await expect(card).toContainText("Coffee Scrub");
+    await expect(card).toContainText("5,000 FCFA");
+    await expect(card).toContainText("coffee grounds");
+
+    await shelf.getByRole("button", { name: "Turn left" }).click();
+    await shelf.getByRole("button", { name: "Back to the front" }).click();
+
+    await card.click();
+    const panel = dialog(page, "Coffee Scrub");
+    await expect(
+      panel.getByRole("button", { name: "Add to cart" }),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(shelf).toBeVisible();
+
+    await page.keyboard.press("Escape");
+    await expect(shelf).toBeHidden();
+    await expect(page).toHaveURL(/\?hall=soap-bar$/);
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    await expect(pin(page, "coffee-scrub")).toBeVisible();
+  });
+});
+
 test.describe("links and refresh", () => {
   test.slow();
 
