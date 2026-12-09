@@ -1,6 +1,15 @@
 "use client";
 
-import { Minus, Plus, RotateCcw, RotateCw, ShoppingBag, X } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Minus,
+  Plus,
+  RotateCcw,
+  RotateCw,
+  ShoppingBag,
+  X,
+} from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
@@ -13,7 +22,12 @@ type Props = {
   product: LocalisedProduct | null;
   /** In the static view there is no 3D product, so show its photo instead. */
   still: boolean;
+  /** Where it sits among the products of its hall, for the arrows. */
+  position: { index: number; count: number } | null;
+  onStep: (direction: 1 | -1) => void;
   onClose: () => void;
+  /** Whether the dialog is really shown, which lags `product` while it closes. */
+  onShownChange: (shown: boolean) => void;
   onAddToCart: AddToCart;
 };
 
@@ -32,7 +46,15 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
  * The product panel. A native modal dialog, so focus stays inside it and returns
  * on close. Its empty part lets drags through to turn the 3D product.
  */
-export function ProductDialog({ product, still, onClose, onAddToCart }: Props) {
+export function ProductDialog({
+  product,
+  still,
+  position,
+  onStep,
+  onClose,
+  onShownChange,
+  onAddToCart,
+}: Props) {
   const t = useTranslations("showroom");
   const locale = useLocale();
   const id = useId();
@@ -47,23 +69,42 @@ export function ProductDialog({ product, still, onClose, onAddToCart }: Props) {
     const dialog = ref.current;
     if (!dialog) return;
     if (open && !dialog.open) {
-      setQuantity(1);
       openedAt.current = performance.now();
       dialog.showModal();
+      onShownChange(true);
     }
     if (!open && dialog.open) dialog.close();
-  }, [open]);
+  }, [open, onShownChange]);
+
+  // A new product starts at one, including after the arrows.
+  const [quantityFor, setQuantityFor] = useState(product?.key);
+  if (product?.key !== quantityFor) {
+    setQuantityFor(product?.key);
+    setQuantity(1);
+  }
 
   return (
     <dialog
       ref={ref}
       aria-labelledby={`${id}-name`}
       data-surface="light"
+      data-lenis-prevent
+      onKeyDown={(event) => {
+        // Arrow keys move along the hall, unless a field wants them.
+        if (!position || position.count < 2) return;
+        if (event.target instanceof HTMLInputElement) return;
+        if (event.key === "ArrowRight") onStep(1);
+        if (event.key === "ArrowLeft") onStep(-1);
+      }}
       onCancel={(event) => {
+        // Chrome sometimes refuses to cancel (repeated Escapes without a click
+        // between). The dialog then closes itself and its close event reports it.
+        if (!event.cancelable) return;
         event.preventDefault();
         onClose();
       }}
       onClose={() => {
+        onShownChange(false);
         if (open) onClose();
       }}
       className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-transparent p-0 text-ink backdrop:bg-transparent open:flex max-md:flex-col"
@@ -97,7 +138,7 @@ export function ProductDialog({ product, still, onClose, onAddToCart }: Props) {
         {still && product && (
           <div className="pointer-events-none absolute inset-0 grid place-items-center bg-ink/60 p-8">
             <Image
-              src={`/images/products/${product.slug}.webp`}
+              src={`/images/products/${product.key}.webp`}
               alt=""
               width={600}
               height={900}
@@ -109,6 +150,27 @@ export function ProductDialog({ product, still, onClose, onAddToCart }: Props) {
           <p className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-ink/55 px-4 py-2 text-sm whitespace-nowrap text-paper max-md:hidden">
             {t("dragHint")}
           </p>
+        )}
+        {position && position.count > 1 && (
+          <div
+            data-surface="dark"
+            className="absolute inset-x-3 top-1/2 flex -translate-y-1/2 justify-between"
+            onPointerDown={(event) => event.stopPropagation()}
+            onPointerUp={(event) => event.stopPropagation()}
+          >
+            <IconButton
+              label={t("previous")}
+              icon={<ChevronLeft aria-hidden className="size-6" />}
+              onClick={() => onStep(-1)}
+              className="bg-ink/45 text-paper hover:bg-ink/65"
+            />
+            <IconButton
+              label={t("next")}
+              icon={<ChevronRight aria-hidden className="size-6" />}
+              onClick={() => onStep(1)}
+              className="bg-ink/45 text-paper hover:bg-ink/65"
+            />
+          </div>
         )}
       </div>
 
@@ -122,7 +184,18 @@ export function ProductDialog({ product, still, onClose, onAddToCart }: Props) {
               >
                 {product.name}
               </h2>
-              <p className="text-muted">{product.size}</p>
+              <p className="text-muted">
+                {product.size}
+                {position && position.count > 1 && (
+                  <span className="sr-only">
+                    ,{" "}
+                    {t("position", {
+                      index: position.index + 1,
+                      count: position.count,
+                    })}
+                  </span>
+                )}
+              </p>
             </div>
             <IconButton
               label={t("close")}

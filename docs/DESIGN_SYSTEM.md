@@ -109,8 +109,10 @@ Text and controls over renders need their own care, because the image behind the
 
 - **Glass card:** paper at about 80% opacity with a background blur, `rounded-panel`, `shadow-raised` and ink text. Without blur support, use solid paper. Text must pass contrast against the card alone, whatever is behind it.
 - **Hall buttons:** a row of glass pills along the bottom. The current hall is solid forest with paper text. It scrolls sideways on phones.
-- **Floor plan:** a small line drawing of the halls in a glass card, with the current hall in leaf. It is a list of links for screen readers.
-- **Tour text:** the hall name in the display font over a soft dark gradient at the bottom of the view, with `data-surface="dark"`.
+- **Floor plan:** a small line drawing of the halls in a glass card at the top right, with the current hall in leaf. It is a list of links in a `nav` for screen readers. On phones it folds into a 44 px map button.
+- **Tour text:** the hall name in the display font with its story and "See all" card, over a soft dark gradient above the hall buttons, with `data-surface="dark"`. Where that would cover a product, it moves to the top of the view.
+- **Product pins:** a 44 px button at the middle of each product's outline, drawn as a small leaf dot with a paper ring. Hover or focus lights the outline in lime and shows the name on a paper pill.
+- **"Skip to shop":** a forest pill at the top left, always there.
 - **"Back soon":** the `warning` badge on the product's card and panel.
 - Controls never cover a showcased product's tap area. Check this at every hall and shape.
 

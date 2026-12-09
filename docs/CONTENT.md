@@ -108,3 +108,4 @@ The showroom shows a curated selection of products, chosen in Prompt 2.1 from pr
 | 14 | Figures for the editorial page, such as years open and clients served | The row of figures is left out |
 | 15 | Which packaging is current? Acne & Pimples Face Cream has pink, black and gold lids; Mango Body Butter has a gold-band and a black lid; the body lotion has white, pink pump, square gold pump and large pink bottles | Modelled from the clearest photo of each, listed in SHOWROOM_3D |
 | 16 | Which three products sell best, for the entrance podium? | Whitening Black Soap, Radiant Glow Oil and Stretch Mark Repair Cream, the three seen most in the client's photos |
+| 17 | Is Mango Body Butter the price list's "Fluffy Mango Butter" (10,000), and Acne & Pimples Face Cream its "Acne Face Cream" (7,000)? | Not priced in the showroom; their tap areas stay off |

@@ -6,6 +6,7 @@ export function localiseProduct(
   locale: Locale,
 ): LocalisedProduct {
   return {
+    key: product.key,
     slug: product.slug,
     variantId: product.variantId,
     name: product.name[locale],

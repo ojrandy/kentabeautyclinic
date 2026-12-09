@@ -1,10 +1,17 @@
 // TEMPORARY. Typed sample data from docs/CONTENT.md and the flyers, until the
 // catalogue is seeded (Prompt 1.3). Delete this file then, and pass products
-// from the database instead.
+// from the database instead (Prompt 3.2).
+//
+// Only showcased products with a recorded price are listed. The toner, the
+// face soap and the large black soap have no price yet (open questions 1, 2
+// and 4), and the mango body butter and the acne face cream wait for their
+// price-list names to be confirmed (open question 17), so they have no tap
+// area.
 import type { ShowroomProduct } from "./types";
 
 export const sampleProducts: ShowroomProduct[] = [
   {
+    key: "whitening-black-soap",
     slug: "whitening-black-soap",
     variantId: "sample-whitening-black-soap-250ml",
     name: { en: "Whitening Black Soap", fr: "Savon noir Whitening" },
@@ -46,6 +53,7 @@ export const sampleProducts: ShowroomProduct[] = [
     },
   },
   {
+    key: "rejuvenating-and-repair-black-soap",
     slug: "rejuvenating-and-repair-black-soap",
     variantId: "sample-rejuvenating-and-repair-black-soap-250ml",
     name: {
@@ -60,6 +68,7 @@ export const sampleProducts: ShowroomProduct[] = [
     },
   },
   {
+    key: "radiant-glow-oil",
     slug: "radiant-glow-oil",
     variantId: "sample-radiant-glow-oil-100ml",
     name: {
@@ -96,5 +105,70 @@ export const sampleProducts: ShowroomProduct[] = [
       en: "For external use only. Avoid contact with eyes and broken skin. Stop using it if irritation occurs. Store in a cool, dry place away from direct sunlight.",
       fr: "Usage externe uniquement. Évitez le contact avec les yeux et la peau abîmée. Arrêtez l’utilisation en cas d’irritation. Conservez dans un endroit frais et sec, à l’abri du soleil.",
     },
+  },
+  {
+    key: "radiant-glow-oil--large",
+    slug: "radiant-glow-oil",
+    variantId: "sample-radiant-glow-oil-big",
+    name: {
+      en: "Radiant Moisturizing Glow Oil",
+      fr: "Huile éclat hydratante Radiant",
+    },
+    size: { en: "Big size", fr: "Grand format" },
+    priceXaf: 20000,
+  },
+  {
+    key: "stretch-mark-repair-cream",
+    slug: "stretch-mark-repair-cream",
+    variantId: "sample-stretch-mark-repair-cream-200ml",
+    name: {
+      en: "Stretch Mark Repair Cream",
+      fr: "Crème réparatrice vergetures",
+    },
+    size: { en: "200 ml", fr: "200 ml" },
+    priceXaf: 10000,
+  },
+  {
+    key: "coffee-scrub",
+    slug: "coffee-scrub",
+    variantId: "sample-coffee-scrub-250ml",
+    name: { en: "Coffee Scrub", fr: "Gommage au café" },
+    size: { en: "250 ml", fr: "250 ml" },
+    priceXaf: 5000,
+  },
+  {
+    key: "gentle-face-cleanser",
+    slug: "gentle-face-cleanser",
+    variantId: "sample-gentle-face-cleanser-100ml",
+    name: { en: "Gentle Face Cleanser", fr: "Nettoyant visage doux" },
+    size: { en: "100 ml", fr: "100 ml" },
+    priceXaf: 5000,
+  },
+  {
+    key: "brightening-moisturizing-body-lotion",
+    slug: "brightening-moisturizing-body-lotion",
+    variantId: "sample-brightening-moisturizing-body-lotion-300ml",
+    name: {
+      en: "Brightening and Moisturizing Body Lotion",
+      fr: "Lait corporel éclat et hydratation",
+    },
+    size: { en: "300 ml", fr: "300 ml" },
+    priceXaf: 12000,
+  },
+  {
+    key: "whitening-face-cream",
+    slug: "whitening-face-cream",
+    variantId: "sample-whitening-face-cream-50ml",
+    name: { en: "Whitening Face Cream", fr: "Crème visage Whitening" },
+    size: { en: "50 ml", fr: "50 ml" },
+    priceXaf: 7000,
+  },
+  {
+    key: "rose-glow-serum",
+    slug: "rose-glow-serum",
+    variantId: "sample-rose-glow-serum-30ml",
+    name: { en: "Rose Glow Serum", fr: "Sérum éclat à la rose" },
+    size: { en: "30 ml", fr: "30 ml" },
+    priceXaf: 5000,
   },
 ];

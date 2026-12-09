@@ -1,15 +1,16 @@
 import type { Locale } from "@/i18n/routing";
 
-export type ProductSlug =
-  | "whitening-black-soap"
-  | "rejuvenating-and-repair-black-soap"
-  | "radiant-glow-oil";
-
 type Localised = Record<Locale, string>;
 
-/** What the showroom needs about a product. The catalogue fills it from 1.3 on. */
+/**
+ * What the showroom needs about a product it can sell. `key` is the
+ * product's `showroom_key`, the name of its model and tap areas; a second size
+ * adds `--large` (docs/SHOWROOM_3D.md). `slug` is the product's shop page. A
+ * showcased product missing from the list has no tap area.
+ */
 export type ShowroomProduct = {
-  slug: ProductSlug;
+  key: string;
+  slug: string;
   /** The size the panel sells. */
   variantId: string;
   name: Localised;
@@ -25,7 +26,8 @@ export type ShowroomProduct = {
 
 /** The same product in the visitor's language. */
 export type LocalisedProduct = {
-  slug: ProductSlug;
+  key: string;
+  slug: string;
   variantId: string;
   name: string;
   size: string;

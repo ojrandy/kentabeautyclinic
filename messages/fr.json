@@ -37,18 +37,18 @@
   },
   "showroom": {
     "title": "Entrez chez Kenta Beauty Clinic",
-    "intro": "Faites défiler pour vous approcher de notre étagère à Buea. Chaque produit est réel, jusqu’à l’étiquette.",
-    "scrollHint": "Faites défiler pour découvrir",
-    "shelfTitle": "Notre étagère",
-    "shelfText": "Choisissez un produit pour le voir de près.",
-    "staticText": "Touchez un produit pour le voir de près.",
-    "productsLabel": "Produits de cette étagère",
-    "view": "Voir {name}",
-    "loading": "Préparation du showroom",
+    "intro": "Notre showroom à Buea, construit avec le marbre de la clinique. Faites défiler pour la visite guidée, ou choisissez un espace.",
+    "scrollHint": "Faites défiler pour la visite",
+    "loading": "Le produit arrive",
+    "productsLabel": "Produits de cet espace",
+    "view": "Voir {name}, {size}",
     "close": "Fermer",
     "turnLeft": "Tourner à gauche",
     "turnRight": "Tourner à droite",
     "dragHint": "Faites-le glisser pour le tourner",
+    "previous": "Produit précédent",
+    "next": "Produit suivant",
+    "position": "{index} sur {count} dans cet espace",
     "benefits": "Bienfaits",
     "usage": "Utilisation",
     "precautions": "Précautions",
@@ -58,6 +58,65 @@
     "increase": "Un de plus",
     "addToCart": "Ajouter au panier",
     "cartSoon": "La commande en ligne arrive bientôt. Écrivez-nous sur WhatsApp pour commander dès aujourd’hui.",
-    "price": "Prix"
+    "price": "Prix",
+    "skipToShop": "Aller à la boutique",
+    "overview": "Showroom",
+    "backToShowroom": "Revenir à tout le showroom",
+    "hallsLabel": "Espaces",
+    "planLabel": "Plan",
+    "showPlan": "Afficher le plan",
+    "hidePlan": "Masquer le plan",
+    "youAreHere": "vous êtes ici",
+    "enter": "Entrer",
+    "enterHall": "Entrer : {hall}",
+    "hallProducts": "{count, plural, =1 {1 produit} other {# produits}} à partir de {price}",
+    "seeAllCount": "{label} ({count})"
+  },
+  "halls": {
+    "entrance": {
+      "name": "Entrée",
+      "description": "Trois de nos produits phares, sur un podium en marbre sous les projecteurs.",
+      "seeAll": "Voir la boutique"
+    },
+    "face-care": {
+      "name": "Galerie soins du visage",
+      "description": "Nettoyants, sérums et crèmes visage, chacun dans sa niche de marbre éclairée.",
+      "seeAll": "Voir tous les soins du visage"
+    },
+    "body-care": {
+      "name": "Espace soins du corps",
+      "description": "Laits, beurres corporels et crèmes, du sol au plafond.",
+      "seeAll": "Voir tous les soins du corps"
+    },
+    "soap-bar": {
+      "name": "Bar à savons et gommages",
+      "description": "Nos savons noirs et nos gommages, avec la pâte et le gommage présentés dans des bols.",
+      "seeAll": "Voir tous les savons et gommages"
+    },
+    "glow-oil": {
+      "name": "Salon des huiles éclat",
+      "description": "Nos huiles éclat sur verre éclairé, dans les deux formats.",
+      "seeAll": "Voir toutes les huiles éclat"
+    },
+    "routine-table": {
+      "name": "Table des routines",
+      "description": "Nos quatre coffrets, chacun présenté comme une routine.",
+      "seeAll": "Voir tous les coffrets"
+    },
+    "treatments": {
+      "name": "Salle de soins",
+      "description": "Une pièce calme pour les soins, à réserver avec nous sur WhatsApp.",
+      "seeAll": "Voir nos soins"
+    },
+    "lounge": {
+      "name": "Salon de consultation",
+      "description": "Asseyez-vous avec nous, découvrez notre histoire et parlez-nous de votre peau.",
+      "seeAll": "À propos de Kenta"
+    },
+    "counter": {
+      "name": "Comptoir",
+      "description": "Commandez pour une livraison à Buea et ailleurs, ou écrivez-nous sur WhatsApp.",
+      "seeAll": "Voir la boutique"
+    }
   }
 }

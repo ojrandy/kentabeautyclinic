@@ -4,8 +4,8 @@ The project's memory between sessions. Read it first and update it last.
 
 ## Now
 
-- **Stage:** Day 2 done. Every still, clip, mask, environment map, camera and tap area is rendered with close-up hall views, and is in `public/showroom` and `src/features/showroom/generated`, inside every budget. Review it all at `/en/showroom-review` in development.
-- **Next:** Prompt 3.1, with a pin of at least 44 px on each product. The Day 2 gate is still open, and the hall views changed after the 2.2 previews: show the client `blender/renders/showroom-stills.*.jpg` or the review page. The 2.2 files are kept in `blender/renders/gate-2.2/`. The Day 1 gate is still open too.
+- **Stage:** Day 3 started. The home page showroom works end to end: the closed building, the roof lift, the showroom with hall cards, nine halls with pins and drift, the live product over its render, the scroll tour, the address and the still tier. See "Levels and tour, as built" in [SHOWROOM_3D.md](SHOWROOM_3D.md).
+- **Next:** Prompt 3.2 (hall content, sets, treatments and the editorial page). The Day 1 and Day 2 gates are still open: show the client the home page at 390 and 1440 px.
 - **Changed on 5 December:** the home page is now a flagship showroom with nine halls, three levels (showroom, hall, product) and a guided scroll tour, built from renders with only the focused product live. Day 2 and Day 3 prompts are rewritten. See [SHOWROOM_3D.md](SHOWROOM_3D.md).
 - **Postponed by the user:** everything that needs Supabase keys. That is the last step of 1.2 (link, push, regenerate types) and 1.3.
 
@@ -31,7 +31,7 @@ The project's memory between sessions. Read it first and update it last.
 - [x] 2.3 Final renders, clips and tap areas
 
 **Day 3: showroom and shop**
-- [ ] 3.1 Showroom levels and tour
+- [x] 3.1 Showroom levels and tour
 - [ ] 3.2 Hall content, sets, treatments and editorial page
 - [ ] 3.3 Shop and product pages
 - [ ] 3.4 Cart
@@ -113,17 +113,29 @@ The project's memory between sessions. Read it first and update it last.
 | 2026-12-07 | Clips hold still for two frames at each end | The seam correction then lands on still frames and leaves no trace |
 | 2026-12-07 | A development-only review page at `/[locale]/showroom-review` | Checking renders, tap areas, masks, clips and budgets in the browser |
 | 2026-12-07 | Moved the treatments-to-lounge doorway to the east end; opened the glow oil room's lining at its doorway; moved the counter products to the end both shapes see | The doorway stood behind the sofa with certificates in it; the lining blocked a walk; the portrait counter view had no product |
+| 2026-12-09 | The tour's ScrollTrigger starts at the top of the page, not the top of the section | The header sits above the section, so the first stop needed extra scroll |
+| 2026-12-09 | Product matrices in `taps.json` are converted as `TO_THREE @ M @ TO_THREE⁻¹` | The old conversion laid the live product on its side; a unit test now checks every product stands upright |
+| 2026-12-09 | Ten priced products are in the showroom sample data; toner, face soap and the large black soap (no price) and mango and acne cream (names unconfirmed, question 17) are left out | Never invent prices or names |
+| 2026-12-09 | The floor plan folds into a map button on phones | It covered the hall on a 360 px screen |
+| 2026-12-09 | Hall text moves to the top, or shortens to its name and "See all", wherever it would cover a pin | Pins on the routine table sat under the text on phones |
+| 2026-12-09 | Closing a product goes Back, and closes in place if no `popstate` arrives within 500 ms | A Back can be dropped when another history change lands at the same moment |
+| 2026-12-09 | The pins and drift wait for the product panel's `close` event, which also touches the hall layer's style | Chrome kept the modal's inertness on the animated layer, so the pins could not take focus |
 
 Questions for the client are listed in [CONTENT.md](CONTENT.md#open-questions).
 
 ## Known issues
 
 - Header and footer links to Shop, Services, About and Contact return 404 until 3.3 and 5.1 build those pages.
+- The live product looks a little paler than its render in the dark glow oil room. Elsewhere it matches.
+- Opening a link with `?hall=` shows the closed building for a moment before the hall.
+- Not built yet: depth blur on capable desktops, and the copy flying into the bag (with the cart, 3.4).
 - `npm audit` reports 4 moderate issues under `@gltf-transform/cli`. It is a development tool and is not shipped. The suggested fix is a downgrade to an old major version.
 
 ## Log
 
 Newest first. One short entry per task: what changed, how it was checked, what is left.
+
+- **2026-12-09, 3.1:** Built the three levels over the renders: the closed building and roof lift, the showroom with gold hall glows and glass cards, halls with drift, Blender outlines and 44 px pins, the hall buttons and floor plan, and the live product lifting from its rendered copy with the render camera, environment map and exposure. Every move plays its clip or cuts; only the next likely clip is loaded, and a clip that is slow, fails or stalls becomes a fade. The GSAP and Lenis tour runs over nine stops; clicking leaves it and scrolling rejoins at the current hall. `?hall=` and `?product=` start the page at that level, and Back, Forward and refresh restore the view and scroll. Added the still tier with the same tap areas, "Skip to shop", "See all" per hall, previous and next arrows in the panel, and focus returning to the pin on close. Removed the 1.5 shelf scene and the old posters. Fixed the product matrices at the source and regenerated `taps.json`. Checked: `npm run check` (43 unit tests), the full Playwright suite (37 passed, 3 skipped by device), tap areas at 360, 390, 768 and 1440 px in both languages, every way back, mid-flight and double clicks, rotation, fast scrolling, reduced motion, aborted clips, the phone budgets (0.11 MB first, 0.24 MB a hall), the close test 100 times under five parallel workers, and screenshots at 390 and 1440 px in both languages. No new packages. Left: the known issues above, and the client's verdict.
 
 - **2026-12-07, 2.3 fixes:** Enlarged the products in every hall view: each hall now gathers its showcased products into one featured display (two niche columns in face care, a featured bay in body care, a stepped display on the soap bar, both oil sizes on the glow oil plinth), and a new `npm run showroom -- fit` frames both camera shapes on it. Products went from 3 to 26 px to 11 to 47 px on a phone and from 5 to 60 px to 26 to 127 px at 1440, and every showcased product is now in frame in both shapes. Clips hold still for two frames at each end, so the seams leave no trace. Added the review page, `halls.ts`, one shared budget calculation for the page and the tests, and clip lengths read from the encoded files. Re-rendered everything (6 h 15 min). Checked clip paths on the frame sheet, seams frame by frame, the review page at 1440 and 390 px in both languages with a clip played through, and `npm run check` (23 tests). Every budget is met. No new packages. Left: the entrance stays smallest on a phone (11 to 18 px); walks are fast and brush past door frames; the body care walks are the largest clips at about 2 MB; the client has not seen the new hall views.
 

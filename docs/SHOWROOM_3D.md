@@ -126,7 +126,7 @@ Halls are rendered, not drawn live. Live 3D of a room this size would look worse
 | Clips | `public/showroom/clips/<from>--<to>.<landscape or portrait>.mp4` |
 | Environment maps | `public/showroom/env/<hall>.hdr`, run-length compressed Radiance HDR |
 | Cameras, tap areas, file sizes | `src/features/showroom/generated/cameras.json`, `taps.json` and `media.json`, written by the render script and never edited by hand. Read them through `src/features/showroom/renders.ts` |
-| Halls: order, keys, categories, copy keys | `src/features/showroom/halls.ts` (order, keys and moves so far; categories and copy keys join in 3.1) |
+| Halls: order, keys, moves, floor plan, "See all" links | `src/features/showroom/halls.ts`. Hall names, stories and "See all" labels are under `halls` in the messages files |
 
 ## Container families
 
@@ -212,15 +212,12 @@ All 15 come to 2.8 MB. Only the focused product's full model is needed at once.
 
 ### Shelf section
 
-Built in 1.5 as a live 3D scene, before the move to rendered halls. Its marble, shelf geometry, stock layout and product focus carry into the showroom. The live shelf scene itself is replaced by rendered halls in 3.1.
+Built in 1.5 as a live 3D scene, before the move to rendered halls. Its marble, shelf geometry and product focus carry into the showroom. 3.1 removed the live shelf scene from the website, with its stock layout, camera rig, captured stills and `scripts/capture-showroom.mts`. The Blender side below still builds the shelf, which the showroom halls reuse; `public/models/showroom/shelf.glb` is no longer loaded by the site.
 
 `npm run models -- shelf` rebuilds it. It takes about eight minutes, mostly baking.
 
 - The marble is the clinic's own vinyl. `scripts/build-marble.mts` lifts it from the drawer front in `larry-shoot/_00A6320`, paints out the handle, removes the room's light, and finds the gold foil. Each compartment shows its own flip of the print, so repeats are hard to see and the joins fall at the shelf boards.
 - `blender/scripts/build_shelf.py` builds the unit, wall and floor at the sizes in `src/features/showroom/layout.json`, which the website also reads. It bakes their light into one emissive texture per surface. Reflections, the gold trim and everything that moves stay live.
-- The stock layout is `src/features/showroom/stock.ts`. Each product's light version is drawn once per part with instancing.
-- Contact shadows under the stock are drawn once, when the scene loads.
-- `npx tsx scripts/capture-showroom.mts` saves the stills in `public/images/showroom` from the 3D view itself, so the first paint matches the scene. Run it against the running site after any change to the shelf, stock or cameras.
 
 ### Showroom build
 
@@ -295,7 +292,7 @@ For review, `/en/showroom-review` in development shows every still with its tap 
 - A walk follows straight lines to and from the middle of the shared doorway, with the corner rounded. It turns steadily from one hall's heading to the next by the shorter way instead of facing its path, because several hall cameras face back towards the door they are entered from. From the glow oil room to the routine table it simply backs out. Walks cover 8 to 18 m in 1.5 s, so they read as a quick sweep, and some pass close to a door frame.
 - `DOORS` in `kenta/showroom.py` lists the doorway of each walk.
 
-**Tap areas** (`taps.json`). For each hall and shape: every showcased product's outline (the convex hull of its projected full-detail mesh, clipped to the image), its box and area as fractions of the image from the top left, the share not hidden by something in front (rays from the camera, passing through glass), and the matrix that places its GLB node over the render in Three.js axes. `halls` holds each hall's area over the showroom view: its rectangle at wall-top height, so the halls tile the view without overlapping.
+**Tap areas** (`taps.json`). For each hall and shape: every showcased product's outline (the convex hull of its projected full-detail mesh, clipped to the image), its box and area as fractions of the image from the top left, the share not hidden by something in front (rays from the camera, passing through glass), and the matrix that places its GLB node over the render in Three.js axes. The matrix converts the model's own axes as well as the world's (`TO_THREE @ M @ TO_THREE⁻¹`), because the GLB files are Y up too; 3.1 fixed this and re-ran `npm run showroom -- data`, which changed only the matrices. `renders.test.ts` checks every product stands upright. `halls` holds each hall's area over the showroom view: its rectangle at wall-top height, so the halls tile the view without overlapping.
 
 - Every showcased product is in frame in both shapes, and `renders.test.ts` checks it. Products stand 26 to 127 px tall at 1440 px and 11 to 47 px on a 390 px phone; the entrance is smallest on a phone, because its three podiums cannot stand closer. Even so, 3.1 should mark each product with an HTML pin of at least 44 px at the centre of its outline, which names it and makes it easy to tap.
 
@@ -377,11 +374,47 @@ The glass on the focused product makes the GPU draw the scene a second time, so 
 - `src/features/showroom/store.ts` holds the focus state. Closing midway only flips the target, so the product turns round from wherever it is.
 - Reopening the same product on its way back turns it round. Another product waits until the first is back.
 - The panel is a native modal dialog. Its empty part catches drags to turn the product, and a plain click there closes it. A click within 300 ms of opening is ignored, because it is the end of a double click.
-- `?product=<slug>` is pushed on open. Close, Escape and a click outside go back in history, so Back never reopens it.
-- The still view shows a rendered photo of the product in the panel. Stills come from `npm run models`.
-- Not built yet: depth blur on the high tier, Lenis smooth scrolling, the hall buttons and "Skip to shop" (Prompt 3.1).
+- `?product=<key>` is pushed on open. Close, Escape and a click outside go back in history, so Back never reopens it. If no `popstate` follows within 500 ms (a Back can be dropped when another history change lands at the same moment), the panel closes in place.
+- The pins are taken away while a product is out, so closing hands focus back to the pin that opened it, once the product is on the shelf.
+- The pins and the drift come back only after the dialog's own `close` event, and the hall layer's style is touched then. Chrome can otherwise keep the modal's inertness on the animated hall layer, which leaves the pins unable to take focus.
+- The still tier shows a rendered photo of the product in the panel. Stills come from `npm run models`.
+- Not built yet: depth blur on capable desktops, and the small copy flying into the bag on add to cart (with the cart, 3.4).
 
 The focused product is live, with physically based materials and an environment map. Use transmission only on the focused product.
+
+## Levels and tour, as built
+
+Built in 3.1. The home page shows only renders, clips and HTML; Three.js loads when a product is first hovered, focused or opened by a link.
+
+| File | Holds |
+|---|---|
+| `tour.ts` | Pure rules: the route from one view to another (clip or cut), the tour stops and where each sits in the scroll, and the next likely move |
+| `director.ts` | The view, the target, the move in progress, and whether the visitor is touring or exploring freely |
+| `geometry.ts` | The render's frame over the stage (cover, centred), pin positions, rectangles |
+| `address.ts` | Reading and writing `?hall=` and `?product=`, and history entries |
+| `clip-player.ts` | Videos made outside React, kept loaded ahead, with the 300 ms start limit |
+| `use-tour-scroll.ts` | GSAP ScrollTrigger over the section, with Lenis on the full tier |
+| `components/showroom.tsx` | The stage: stills, clips, drift, overlays and the product focus |
+| `components/hall-overview.tsx`, `product-pins.tsx`, `hall-nav.tsx` | The showroom level, the hall level's pins, the hall buttons and the floor plan |
+| `scene/focus-canvas.tsx`, `scene/focused-product.tsx` | The live product over the render |
+
+**Moves.** The director runs one move at a time. The roof lift, every fly-in and the walk between neighbouring halls play their clip; any other jump between halls is a 300 ms cross-fade. A new target mid-clip waits for the clip to land and then routes on, so the picture never jumps; a visitor who scrolls far ahead gets one cut after the current clip. On the still tier every move is a fade.
+
+**Clips.** The player keeps at most the next likely clip loaded: the roof lift on the closed building, the fly-in to the entrance on the open showroom, the walk to the next hall in a hall, and whatever hall or button the pointer rests on. A clip shows from its first painted frame. When it ends, the destination still is swapped in under its last frame, which is the same picture, and the video is hidden once the still has loaded. A clip that has not started within 300 ms, errors, or stalls past its length plus 1.5 s is abandoned for the fade. A move interrupted by turning the phone is retried as a fade in the new shape.
+
+**Frame.** Each still and clip covers the stage like `object-fit: cover`, centred, using the landscape files when the stage is wider than tall. Tap areas, pins, masks and the hall card are drawn in that frame, so they line up at any size. The live product's camera is the render camera with a view offset for the crop.
+
+**Showroom level.** The page opens on the closed building and the roof lifts 0.7 s after it has loaded. Hovering a hall's area lights its mask in gold and shows the glass card (name, the hall's buyable products and the lowest price, Enter). A click enters. On touch the first tap shows the card and the second tap or the button enters.
+
+**Hall level.** The still drifts slowly (1.8% over 18 s, back and forth) on the full tier; the drift eases back before a clip or a product focus, so both start on the exact still. Every buyable showcased product has its Blender outline, which lights on hover, and a 44 px pin at its middle. Pins are pulled back onto the stage when the crop cuts a product off. A product missing from the props, because it is unpriced, hidden or archived, has neither. The hall's name, story and "See all" card sit above the hall buttons, and move to the top of the stage wherever they would cover a pin (the routine table on phones).
+
+**Product level.** As 1.5, with the product lifting from its matrix in `taps.json`, the hall's environment map turned to face the way it was rendered, AgX tone mapping and the renders' exposure. The hall blurs and dims under it. Arrows and the arrow keys move to the next product in the hall and replace `?product=`, so one Back still leaves.
+
+**Tour.** One ScrollTrigger over the section, starting at the top of the page. The section is one screen plus 80% of a screen per stop: the showroom, then the nine halls. Crossing into a stop sends the director there; the address follows with `replaceState`. Clicking a hall button, the floor plan, a hall card or "Back to the whole showroom" pushes a history entry (recording the scroll of the entry it leaves) and quietly moves the scroll to the middle of the new hall's stop, so the next scroll continues the tour from there. Back and Forward restore that scroll exactly.
+
+**Address.** On load the address wins: `?hall=` starts in the hall, `?product=` starts focused over the first hall in tour order that shows it and adds that hall to the address. Without either, a page refreshed part-way through the tour starts at the stop it is scrolled to. The tour writes `?hall=` as it goes, so a refresh always restores the view.
+
+**Overlays.** "Skip to shop" and, in a hall, "Back to the whole showroom" at the top left; the floor plan at the top right, folded into a button on phones; the hall buttons along the bottom. All are real buttons and links in tour order.
 
 ## Budgets
 

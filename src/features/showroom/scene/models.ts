@@ -1,18 +1,10 @@
 import { useGLTF } from "@react-three/drei";
-import type { ProductSlug } from "../types";
 
-export const SHELF_URL = "/models/showroom/shelf.glb";
-export const productUrl = (slug: ProductSlug) => `/models/products/${slug}.glb`;
+/** A showcased product's model, named after its showroom key. */
+export const productUrl = (key: string) => `/models/products/${key}.glb`;
 
-export const SLUGS: ProductSlug[] = [
-  "whitening-black-soap",
-  "rejuvenating-and-repair-black-soap",
-  "radiant-glow-oil",
-];
-
-export function preloadModels() {
-  useGLTF.preload(SHELF_URL, false, true);
-  for (const slug of SLUGS) useGLTF.preload(productUrl(slug), false, true);
+export function preloadProduct(key: string) {
+  useGLTF.preload(productUrl(key), false, true);
 }
 
 export const useModel = (url: string) => useGLTF(url, false, true);

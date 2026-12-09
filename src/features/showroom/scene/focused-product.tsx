@@ -2,15 +2,16 @@
 /* eslint-disable react-hooks/immutability -- Three.js objects are changed in place every frame by design. */
 
 import { useFrame, useThree } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { Suspense, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { PRODUCT_HEIGHT, STOCK } from "../stock";
+import type { Frame, Size } from "../geometry";
+import { productTapsFor, type Shape } from "../renders";
 import { useFocus } from "../store";
-import type { ProductSlug } from "../types";
-import { productUrl, SLUGS, useModel } from "./models";
+import { productUrl, useModel } from "./models";
 
 const DURATION = 0.9;
 const UP = new THREE.Vector3(0, 1, 0);
+const SIDE = new THREE.Vector3(1, 0, 0);
 
 const ease = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
@@ -33,41 +34,59 @@ export function focusFrame(
   return { x: 0.5, y: free / 2, fill: free * 0.78 };
 }
 
-function HeroModel({ slug, visible }: { slug: ProductSlug; visible: boolean }) {
-  const { scene } = useModel(productUrl(slug));
-  const hero = useMemo(() => {
-    const node = scene.getObjectByName(`product__${slug}`);
-    if (!node) throw new Error(`Missing model for ${slug}`);
+function Model({ productKey }: { productKey: string }) {
+  const { scene } = useModel(productUrl(productKey));
+  const model = useMemo(() => {
+    const node = scene.getObjectByName(`product__${productKey}`);
+    if (!node) throw new Error(`Missing model for ${productKey}`);
     const copy = node.clone(true);
     copy.position.set(0, 0, 0);
-    copy.traverse((child) => {
-      if (child instanceof THREE.Mesh) child.renderOrder = 3;
-    });
+    copy.quaternion.identity();
+    copy.scale.set(1, 1, 1);
+    copy.updateMatrixWorld(true);
+    // Its height, measured once upright, sizes it on screen.
+    copy.userData.height = new THREE.Box3()
+      .setFromObject(copy, true)
+      .getSize(new THREE.Vector3()).y;
     return copy;
-  }, [scene, slug]);
-  return <primitive object={hero} visible={visible} />;
+  }, [scene, productKey]);
+  return <primitive object={model} />;
 }
 
-/** The product that travels from the shelf to the front, and back. */
-export function FocusedProduct() {
+type Props = { shape: Shape; frame: Frame; stage: Size };
+
+/**
+ * The product that lifts off its rendered copy to the front, and back. It
+ * starts exactly where the render shows it: the tap data holds the matrix
+ * that places the model over the render, and the camera is the render's own.
+ */
+export function FocusedProduct({ shape, frame, stage }: Props) {
   const group = useRef<THREE.Group>(null);
-  const dim = useRef<THREE.Mesh>(null);
   const camera = useThree((state) => state.camera as THREE.PerspectiveCamera);
-  const size = useThree((state) => state.size);
-  const slug = useFocus((state) => state.slug);
+  const key = useFocus((state) => state.key);
+  const hall = useFocus((state) => state.hall);
   const shown = useRef({ spin: 0, tilt: 0 });
+
+  const start = useMemo(() => {
+    const tap = hall
+      ? productTapsFor(hall, shape).find((each) => each.slug === key)
+      : undefined;
+    if (!tap) return null;
+    const matrix = new THREE.Matrix4().fromArray(tap.matrix);
+    const position = new THREE.Vector3();
+    const quaternion = new THREE.Quaternion();
+    const scale = new THREE.Vector3();
+    matrix.decompose(position, quaternion, scale);
+    return { position, quaternion, scale };
+  }, [hall, key, shape]);
 
   const scratch = useMemo(
     () => ({
-      start: new THREE.Vector3(),
       end: new THREE.Vector3(),
-      startTurn: new THREE.Quaternion(),
       endTurn: new THREE.Quaternion(),
       forward: new THREE.Vector3(),
       ndc: new THREE.Vector3(),
-      spin: new THREE.Quaternion(),
       tilt: new THREE.Quaternion(),
-      box: new THREE.Box3(),
     }),
     [],
   );
@@ -75,12 +94,11 @@ export function FocusedProduct() {
   useFrame((_, delta) => {
     const state = useFocus.getState();
     const node = group.current;
-    const veil = dim.current;
-    if (!node || !veil) return;
+    if (!node) return;
 
     // Move progress towards the target at a steady pace, so reversing is smooth.
     let progress = state.progress;
-    if (state.slug && progress !== state.target) {
+    if (state.key && progress !== state.target) {
       // Capped, so a stalled tab does not jump, but slow devices keep real time.
       const step = Math.min(delta, 0.15) / DURATION;
       progress =
@@ -90,29 +108,26 @@ export function FocusedProduct() {
       state.setProgress(progress);
     }
 
-    const item = state.itemId === null ? undefined : STOCK[state.itemId];
-    const visible = Boolean(item && state.slug && progress > 0);
-    node.visible = visible;
-    const material = veil.material as THREE.MeshBasicMaterial;
-    const eased = ease(progress);
-    material.opacity = 0.62 * eased;
-    veil.visible = eased > 0.001;
-    if (!item || !state.slug) return;
+    node.visible = Boolean(start && state.key && progress > 0);
+    if (!start || !state.key || !node.children.length) return;
 
-    // Resting place: a fixed share of the screen, at a depth that sizes it.
-    const height = PRODUCT_HEIGHT[state.slug];
-    const frame = focusFrame(size.width, size.height, window.innerHeight);
-    const halfFov = THREE.MathUtils.degToRad(camera.fov / 2);
-    const depth = height / frame.fill / (2 * Math.tan(halfFov));
-    scratch.ndc.set(frame.x * 2 - 1, 1 - frame.y * 2, 0.5).unproject(camera);
+    // Its height on screen sets how far in front of the camera it rests.
+    const model: unknown = node.children[0]?.userData.height;
+    const height = typeof model === "number" && model > 0 ? model : 0.1;
+    const resting = focusFrame(stage.width, stage.height, window.innerHeight);
+    // The canvas shows only part of the render's frame, so its view is narrower.
+    const halfTan =
+      Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) *
+      (stage.height / frame.height);
+    const depth = (height * start.scale.y) / resting.fill / (2 * halfTan);
+    scratch.ndc
+      .set(resting.x * 2 - 1, 1 - resting.y * 2, 0.5)
+      .unproject(camera);
     camera.getWorldDirection(scratch.forward);
     const ray = scratch.ndc.sub(camera.position).normalize();
     const along = depth / ray.dot(scratch.forward);
     scratch.end.copy(camera.position).addScaledVector(ray, along);
-    scratch.end.y -= height / 2;
-
-    scratch.start.set(...item.position);
-    scratch.startTurn.setFromAxisAngle(UP, item.turn);
+    scratch.end.y -= (height * start.scale.y) / 2;
 
     // Face the camera, upright, plus whatever the visitor turned.
     shown.current.spin +=
@@ -124,44 +139,25 @@ export function FocusedProduct() {
       camera.position.z - scratch.end.z,
     );
     scratch.endTurn.setFromAxisAngle(UP, yaw + shown.current.spin);
-    scratch.tilt.setFromAxisAngle(
-      new THREE.Vector3(1, 0, 0),
-      shown.current.tilt,
-    );
+    scratch.tilt.setFromAxisAngle(SIDE, shown.current.tilt);
     scratch.endTurn.multiply(scratch.tilt);
 
-    node.position.lerpVectors(scratch.start, scratch.end, eased);
-    // A gentle arc up and out, so it clears the shelf edge.
+    const eased = ease(progress);
+    node.position.lerpVectors(start.position, scratch.end, eased);
+    // A gentle arc up and towards the camera, so it clears the shelf edge.
     const arc = Math.sin(Math.PI * eased);
     node.position.y += arc * 0.05;
     node.position.addScaledVector(scratch.forward, -arc * 0.04);
-    node.quaternion.slerpQuaternions(scratch.startTurn, scratch.endTurn, eased);
-
-    // The veil sits just behind the resting place and dims the room.
-    veil.position
-      .copy(camera.position)
-      .addScaledVector(scratch.forward, along + 0.12);
-    veil.quaternion.copy(camera.quaternion);
-    const cover = 2 * Math.tan(halfFov) * (along + 0.12) * 1.2;
-    veil.scale.set(cover * (size.width / size.height), cover, 1);
+    node.quaternion.slerpQuaternions(start.quaternion, scratch.endTurn, eased);
+    node.scale.copy(start.scale);
   });
 
   return (
-    <>
-      <group ref={group} visible={false}>
-        {SLUGS.map((each) => (
-          <HeroModel key={each} slug={each} visible={each === slug} />
-        ))}
-      </group>
-      <mesh ref={dim} renderOrder={2} visible={false}>
-        <planeGeometry />
-        <meshBasicMaterial
-          color="#0d1a0b"
-          transparent
-          opacity={0}
-          depthWrite={false}
-        />
-      </mesh>
-    </>
+    <group ref={group} visible={false}>
+      {/* Its own boundary, so loading the next product leaves the lighting be. */}
+      <Suspense fallback={null}>
+        {key && <Model key={key} productKey={key} />}
+      </Suspense>
+    </group>
   );
 }

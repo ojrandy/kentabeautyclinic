@@ -77,6 +77,17 @@ describe("showroom renders", () => {
         }
   });
 
+  test("the live product's matrix stands it upright over its copy", () => {
+    for (const hall of HALL_KEYS)
+      for (const shape of SHAPES)
+        for (const tap of productTapsFor(hall, shape)) {
+          // The second column is where the model's up axis points: world up.
+          const [x, y, z] = tap.matrix.slice(4, 7);
+          expect(y, `${hall} ${shape} ${tap.slug}`).toBeGreaterThan(0.99);
+          expect(Math.hypot(x, z)).toBeLessThan(0.05);
+        }
+  });
+
   test("every showcased product can be tapped in both shapes", () => {
     expect(Object.keys(taps.products).sort()).toEqual([...HALL_KEYS].sort());
     for (const hall of HALL_KEYS) {

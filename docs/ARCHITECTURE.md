@@ -55,7 +55,6 @@ messages/           en.json and fr.json
 public/             Optimised, served files only
   models/ textures/ images/ videos/
   showroom/         Rendered stills, masks, clips and environment maps of the halls
-  images/showroom/  Stills of the 1.5 shelf section, captured from the 3D view; replaced in 3.1
   images/products/  Product stills rendered in Blender
 scripts/            Node asset and maintenance scripts
 supabase/           Config, migrations and seed data

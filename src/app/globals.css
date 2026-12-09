@@ -84,3 +84,24 @@
     cursor: pointer;
   }
 }
+
+/* Showroom: the outgoing still after a cut, and each hall's words arriving. */
+@keyframes showroom-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes showroom-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

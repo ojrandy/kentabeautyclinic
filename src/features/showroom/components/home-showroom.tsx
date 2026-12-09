@@ -12,11 +12,5 @@ export function HomeShowroom({ products }: { products: LocalisedProduct[] }) {
   const onAddToCart = useCallback(() => {
     showToast({ tone: "info", title: t("cartSoon") });
   }, [t]);
-  return (
-    <>
-      <Showroom products={products} onAddToCart={onAddToCart} />
-      {/* Room for the footer's curve, so it never covers the shelf's words. */}
-      <div aria-hidden className="h-12 md:h-20" />
-    </>
-  );
+  return <Showroom products={products} onAddToCart={onAddToCart} />;
 }

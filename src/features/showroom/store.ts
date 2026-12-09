@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { ProductSlug } from "./types";
+import type { HallKey } from "./halls";
 
 /**
  * Product focus: exploring → focusing → focused → returning → exploring.
@@ -10,9 +10,13 @@ import type { ProductSlug } from "./types";
  */
 export type FocusPhase = "exploring" | "focusing" | "focused" | "returning";
 
+type Origin = { key: string; hall: HallKey };
+
 type FocusState = {
-  slug: ProductSlug | null;
-  itemId: number | null;
+  /** The product's showroom key. */
+  key: string | null;
+  /** The hall it lifts from, which places it over its rendered copy. */
+  hall: HallKey | null;
   /** Where the motion is heading: 1 in front of the camera, 0 on the shelf. */
   target: 0 | 1;
   progress: number;
@@ -20,50 +24,57 @@ type FocusState = {
   spin: number;
   tilt: number;
   /** A product asked for while another was still returning. */
-  queued: { slug: ProductSlug; itemId: number } | null;
-  /** Hovered or keyboard-focused item, for the highlight. */
-  hoverId: number | null;
-  open: (slug: ProductSlug, itemId: number, instant?: boolean) => void;
+  queued: Origin | null;
+  /** Hovered or keyboard-focused product key, for the highlight. */
+  hovered: string | null;
+  /**
+   * The product last sent back to the shelf. Its pin was gone while the
+   * product was out, so focus fell to the page; the pin takes it back.
+   */
+  returned: string | null;
+  open: (key: string, hall: HallKey, instant?: boolean) => void;
   close: () => void;
   setProgress: (progress: number) => void;
   turn: (spin: number, tilt?: number) => void;
-  hover: (itemId: number | null) => void;
+  hover: (key: string | null) => void;
 };
 
 export const useFocus = create<FocusState>((set, get) => ({
-  slug: null,
-  itemId: null,
+  key: null,
+  hall: null,
   target: 0,
   progress: 0,
   spin: 0,
   tilt: 0,
   queued: null,
-  hoverId: null,
-  open(slug, itemId, instant = false) {
+  hovered: null,
+  returned: null,
+  open(key, hall, instant = false) {
     const state = get();
-    if (state.slug === slug && state.target === 1) return;
-    if (state.slug === slug && state.itemId === itemId && state.progress > 0) {
+    if (state.key === key && state.target === 1) return;
+    if (state.key === key && state.hall === hall && state.progress > 0) {
       // Still on its way back: turn it round.
       set({ target: 1, queued: null });
       return;
     }
-    if (state.slug && state.progress > 0) {
+    if (state.key && state.progress > 0) {
       // Another product is out. Send it back first, then bring this one.
-      set({ target: 0, queued: { slug, itemId } });
+      set({ target: 0, queued: { key, hall } });
       return;
     }
     set({
-      slug,
-      itemId,
+      key,
+      hall,
       target: 1,
       progress: instant ? 1 : 0,
       spin: 0,
       tilt: 0,
       queued: null,
+      returned: null,
     });
   },
   close() {
-    set({ target: 0, queued: null });
+    set((state) => ({ target: 0, queued: null, returned: state.key }));
   },
   setProgress(progress) {
     const state = get();
@@ -74,8 +85,8 @@ export const useFocus = create<FocusState>((set, get) => ({
     // Back on the shelf.
     if (state.queued) {
       set({
-        slug: state.queued.slug,
-        itemId: state.queued.itemId,
+        key: state.queued.key,
+        hall: state.queued.hall,
         target: 1,
         progress: 0,
         spin: 0,
@@ -83,7 +94,13 @@ export const useFocus = create<FocusState>((set, get) => ({
         queued: null,
       });
     } else {
-      set({ slug: null, itemId: null, progress: 0, spin: 0, tilt: 0 });
+      set({
+        key: null,
+        hall: null,
+        progress: 0,
+        spin: 0,
+        tilt: 0,
+      });
     }
   },
   turn(spin, tilt = 0) {
@@ -92,15 +109,15 @@ export const useFocus = create<FocusState>((set, get) => ({
       tilt: Math.max(-0.5, Math.min(0.5, state.tilt + tilt)),
     }));
   },
-  hover(itemId) {
-    set({ hoverId: itemId });
+  hover(key) {
+    set({ hovered: key });
   },
 }));
 
 export function phaseOf(
-  state: Pick<FocusState, "slug" | "target" | "progress">,
+  state: Pick<FocusState, "key" | "target" | "progress">,
 ): FocusPhase {
-  if (!state.slug) return "exploring";
+  if (!state.key) return "exploring";
   if (state.target === 1) return state.progress >= 1 ? "focused" : "focusing";
   return state.progress <= 0 ? "exploring" : "returning";
 }

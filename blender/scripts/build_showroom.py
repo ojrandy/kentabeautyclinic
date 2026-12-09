@@ -448,7 +448,9 @@ def _round(values, places=4):
 
 
 def _three_matrix(matrix):
-    converted = TO_THREE @ matrix
+    # The GLB models are Y up too, so their own axes convert as well as the
+    # world's. Without the right-hand factor a model would lie on its side.
+    converted = TO_THREE @ matrix @ TO_THREE.inverted()
     # Column-major, as Matrix4.fromArray reads it.
     return _round([converted[row][col] for col in range(4) for row in range(4)], 5)
 

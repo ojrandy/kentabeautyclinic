@@ -33,7 +33,7 @@ On a new machine, run `npx playwright install chromium` once.
 3. Cash on delivery in Buea works, and is not offered elsewhere
 4. Quoted zone: staff set the fee, then the customer pays
 5. Staff cannot open owner settings
-6. Enter a hall and open a product, then go back each way, and the view and scroll position are unchanged
+6. Enter a hall and open a product, then go back each way: the view and scroll position are unchanged, and focus is back on the product
 7. A `?hall=` or `?product=` link opens at that level, and Back leaves it
 8. The still tier, and a clip that refuses to play, can still reach every hall and buy a product
 9. A showcased product that is out of stock shows "Back soon", and a hidden one cannot be opened
