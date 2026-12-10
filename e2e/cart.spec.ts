@@ -355,3 +355,92 @@ test("a set card adds the set in French", async ({ page }) => {
   );
   await expect(cart.locator("[data-cart-line]")).toContainText("Coffret");
 });
+
+test("emptying the cart settles in the empty state, and an empty cart stays still", async ({
+  page,
+}) => {
+  await page.goto("/en/cart");
+  await expect(main(page).getByText("Your cart is empty")).toBeVisible();
+  await expect(main(page).locator("[data-cart-emptied]")).toHaveCount(0);
+
+  await page.goto("/en/shop");
+  await page
+    .getByRole("button", { name: "Add Gentle Face Cleanser to cart" })
+    .click();
+  const cart = drawer(page);
+  await expect(cart).toHaveAccessibleDescription(/^Added\./);
+  await cart
+    .getByRole("button", { name: "Remove Gentle Face Cleanser" })
+    .click();
+  await expect(cart.getByText("Your cart is empty")).toBeVisible();
+  await expect(cart.locator("[data-cart-emptied]")).toHaveCount(1);
+  // What was added is no longer true, so the drawer stops saying it.
+  await expect(cart).not.toHaveAccessibleDescription(/Added/);
+
+  await cart.getByRole("button", { name: "Undo" }).click();
+  await expect(cart.locator("[data-cart-line]")).toHaveCount(1);
+  await expect(cart.locator("[data-cart-emptied]")).toHaveCount(0);
+});
+
+test("a removed product goes back to its card, or drifts away with none in view", async ({
+  page,
+}, testInfo) => {
+  const pageErrors = errors(page);
+  // Records where each removal's photo went, read while it travels.
+  await page.addInitScript(() => {
+    const start = document.startViewTransition?.bind(document);
+    if (!start) return;
+    const seen: string[] = [];
+    (window as unknown as { leaving: string[] }).leaving = seen;
+    document.startViewTransition = (update) => {
+      const transition = start(update);
+      transition.ready
+        .then(() => {
+          const mode = document.documentElement.dataset.cartLeaving;
+          if (mode) seen.push(mode);
+        })
+        .catch(() => undefined);
+      return transition;
+    };
+  });
+  const leaving = () =>
+    page.evaluate(() => (window as unknown as { leaving: string[] }).leaving);
+
+  await page.goto("/en/shop");
+  await page
+    .getByRole("button", { name: "Add Gentle Face Cleanser to cart" })
+    .click();
+  const cart = drawer(page);
+  await expect(cart).toHaveAccessibleDescription(/^Added\./);
+  await page.waitForFunction(
+    () => document.documentElement.dataset.cartArrival === undefined,
+  );
+  await cart
+    .getByRole("button", { name: "Remove Gentle Face Cleanser" })
+    .click();
+  await expect(cart.getByText("Your cart is empty")).toBeVisible();
+  // On a phone the drawer covers the card, so there is nowhere to land.
+  const expected = testInfo.project.name === "mobile" ? "away" : "home";
+  await expect.poll(leaving).toEqual([expected]);
+  await page.waitForFunction(
+    () => document.documentElement.dataset.cartLeaving === undefined,
+  );
+  await expect(page.locator(".cart-leaving-ghost")).toHaveCount(0);
+
+  // On the cart page nothing of the shop is in view.
+  await cart.getByRole("button", { name: "Undo" }).click();
+  await page.goto("/en/cart");
+  // Only a loaded photo travels; one still loading is removed at once.
+  await page.waitForFunction(() => {
+    const image = document.querySelector<HTMLImageElement>(
+      "#main [data-line-photo] img",
+    );
+    return Boolean(image?.complete && image.naturalWidth > 0);
+  });
+  await main(page)
+    .getByRole("button", { name: "Remove Gentle Face Cleanser" })
+    .click();
+  await expect(main(page).getByText("Your cart is empty")).toBeVisible();
+  await expect.poll(leaving).toEqual(["away"]);
+  expect(pageErrors).toEqual([]);
+});

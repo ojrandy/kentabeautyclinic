@@ -3,7 +3,7 @@
 import { CircleAlert, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, IconButton } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import { leaveCart } from "@/lib/cart/arrival";
 import { lineKey, MAX_QUANTITY } from "@/lib/cart/lines";
 import { useCart } from "@/lib/cart/store";
 import { cn } from "@/lib/utils/cn";
@@ -42,6 +43,7 @@ export function CartLines({
   const undo = useCart((state) => state.undo);
   const notePrices = useCart((state) => state.notePrices);
   const { lines, loaded, info, status, summary, retry } = view;
+  const emptied = useJustEmptied(lines.length);
 
   if (!loaded) {
     return (
@@ -70,7 +72,10 @@ export function CartLines({
 
   if (lines.length === 0) {
     return (
-      <div className="grid gap-4">
+      <div
+        data-cart-emptied={emptied || undefined}
+        className={cn("grid gap-4", emptied && "cart-emptied")}
+      >
         {undoRow && <ul>{undoRow}</ul>}
         <EmptyState
           icon={<ShoppingBag />}
@@ -156,6 +161,20 @@ export function CartLines({
   );
 }
 
+/**
+ * True once the cart goes from items to none while it is on screen, until
+ * something is added again. A cart that opens empty stays still.
+ */
+function useJustEmptied(count: number) {
+  const [previous, setPrevious] = useState(count);
+  const [emptied, setEmptied] = useState(false);
+  if (count !== previous) {
+    setPrevious(count);
+    setEmptied(previous > 0 && count === 0);
+  }
+  return emptied;
+}
+
 function LineSkeleton() {
   return (
     <div className="flex gap-3">
@@ -190,6 +209,7 @@ function ArrivalPhoto({
   return (
     <div
       data-arrival-thumb
+      data-line-photo
       className={cn(
         "relative h-20 w-16 shrink-0 overflow-hidden rounded-control bg-mint",
         dimmed && "opacity-60",
@@ -277,7 +297,13 @@ function CartLineRow({
     <IconButton
       label={t("remove", { name })}
       icon={<Trash2 aria-hidden className="size-5" />}
-      onClick={() => remove(key)}
+      onClick={(event) =>
+        leaveCart(
+          known ? { kind: info.kind, slug: info.slug } : null,
+          event.currentTarget,
+          () => remove(key),
+        )
+      }
       className="-mr-2"
     />
   );
@@ -293,6 +319,8 @@ function CartLineRow({
         <ArrivalPhoto arrival={arriving} dimmed={!buyable} />
       ) : (
         <div
+          // A real photo only: the placeholder never travels.
+          data-line-photo={known && info.image ? "" : undefined}
           className={cn(
             "relative h-20 w-16 shrink-0 overflow-hidden rounded-control bg-mint",
             !buyable && "opacity-60",

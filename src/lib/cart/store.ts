@@ -21,7 +21,9 @@ type CartState = {
   drawerOpen: boolean;
   /**
    * What the last shop add opened the drawer for. Kept while the drawer
-   * closes, so its contents do not change on the way out.
+   * closes, so its contents do not change on the way out, and dropped once
+   * the visitor changes the cart, so "Added. 1 is in your cart." never
+   * outlives what it says.
    */
   arrival: CartArrival | null;
   add: AddToCart;
@@ -67,19 +69,23 @@ export const useCart = create<CartState>()((set, get) => {
       return result.outcome;
     },
     setQuantity: (key, quantity) =>
-      commit(setLineQuantity(current(), key, quantity)),
+      commit(setLineQuantity(current(), key, quantity), { arrival: null }),
     remove: (key) => {
       const lines = current();
       const index = lines.findIndex((line) => lineKey(line) === key);
       if (index === -1) return;
       commit(lines.toSpliced(index, 1), {
+        arrival: null,
         lastRemoved: { line: lines[index]!, index },
       });
     },
     undo: () => {
       const removed = get().lastRemoved;
       if (!removed) return;
-      commit(restoreLine(current(), removed), { lastRemoved: null });
+      commit(restoreLine(current(), removed), {
+        lastRemoved: null,
+        arrival: null,
+      });
     },
     notePrices: (prices, onlyMissing = false) => {
       let changed = false;
@@ -92,7 +98,7 @@ export const useCart = create<CartState>()((set, get) => {
       });
       if (changed) commit(lines);
     },
-    clear: () => commit([], { lastRemoved: null }),
+    clear: () => commit([], { lastRemoved: null, arrival: null }),
     openDrawer: () => set({ drawerOpen: true, arrival: null }),
     arrive: (arrival) =>
       set({

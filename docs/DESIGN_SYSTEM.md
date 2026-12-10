@@ -102,6 +102,10 @@ Product and set pages open the cart drawer on every add, and the page's photo tr
 - With reduced motion, or in a browser without view transitions, the drawer opens as usual and the tint fades. Nothing travels.
 - The showroom keeps "Added" and "View cart" beside its buttons, so the scene never moves.
 
+**Removing an item.** The line's photo leaves the cart and goes back to the product on the page, the reverse of adding: over 560ms (`ease-move`, with the same 32px arc) it grows into the product's card or its own page's photo and fades into it, if one is at least half on screen and not under the drawer. Otherwise, as on the cart page or on a phone where the drawer covers the grid, it drifts 120px left and 16px up while fading. The rest of the cart cross-fades over 220ms. Reduced motion, a browser without view transitions, a photo still loading, or an item with no photo removes the line at once.
+
+**Emptying the cart.** When the last item is removed, in the drawer or on the cart page, the empty panel rises 8px into place over 300ms (`ease-enter`), and its bag drops in with a small swing over 560ms, as if it had gone light. A cart that opens already empty stays still. With reduced motion the panel only fades. The drawer's "Added" line is dropped as soon as the visitor changes the cart, so it never contradicts it.
+
 **Quick add on shop cards.** A product with exactly one size that is priced and in stock, and a set that can be bought, has a round 44px add button over the bottom corner of its photo. It adds one and plays the same flight from the card's photo. A product with several sizes has none: the size is chosen on its page. The button follows the card's link in the tab order, lifts with the card on hover, and is named "Add {name} to cart". At the limit of one item or of the cart, it shows a toast instead of opening the drawer. A card without a photo opens the drawer with no flight.
 
 ## Components

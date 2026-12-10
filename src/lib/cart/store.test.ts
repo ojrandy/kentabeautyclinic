@@ -29,7 +29,12 @@ beforeEach(() => {
       listeners.push(listener),
     removeEventListener: () => {},
   });
-  useCart.setState({ lines: [], loaded: false, lastRemoved: null });
+  useCart.setState({
+    lines: [],
+    loaded: false,
+    lastRemoved: null,
+    arrival: null,
+  });
 });
 
 afterEach(() => vi.unstubAllGlobals());
@@ -94,5 +99,35 @@ describe("useCart", () => {
       quantity: 2,
     });
     expect(useCart.getState().lines).toHaveLength(1);
+  });
+
+  it("forgets the add it announced once the cart changes", () => {
+    const { add, arrive } = useCart.getState();
+    const announce = () => {
+      add(item(1), 1);
+      arrive({ key: `variant:${id(1)}`, quantity: 1, photo: null });
+    };
+    announce();
+    expect(useCart.getState().arrival?.id).toBe(1);
+    // Loading prices after opening keeps it.
+    useCart.getState().notePrices(new Map([[`variant:${id(1)}`, 900]]));
+    expect(useCart.getState().arrival).not.toBeNull();
+
+    useCart.getState().setQuantity(`variant:${id(1)}`, 3);
+    expect(useCart.getState().arrival).toBeNull();
+    announce();
+    useCart.getState().remove(`variant:${id(1)}`);
+    expect(useCart.getState().arrival).toBeNull();
+    announce();
+    useCart.getState().clear();
+    expect(useCart.getState().arrival).toBeNull();
+  });
+
+  it("keeps the announcement while the drawer closes", () => {
+    useCart.getState().arrive({ key: "set:x", quantity: 1, photo: null });
+    useCart.getState().closeDrawer();
+    expect(useCart.getState().arrival).not.toBeNull();
+    useCart.getState().openDrawer();
+    expect(useCart.getState().arrival).toBeNull();
   });
 });

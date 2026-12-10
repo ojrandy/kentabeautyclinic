@@ -187,3 +187,136 @@
     opacity: 0;
   }
 }
+
+/*
+ * Cart emptied: the last item was removed. The empty panel rises where the
+ * lines were, and the bag drops in with a small swing, as if it had gone light.
+ */
+.cart-emptied {
+  animation: cart-emptied-in var(--transition-duration-slow) var(--ease-enter)
+    both;
+}
+
+.cart-emptied [aria-hidden] > svg {
+  transform-origin: 50% 0;
+  animation: cart-bag-settle 560ms var(--ease-enter) 120ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-emptied {
+    animation-name: cart-emptied-fade;
+  }
+
+  .cart-emptied [aria-hidden] > svg {
+    animation: none;
+  }
+}
+
+@keyframes cart-emptied-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes cart-emptied-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes cart-bag-settle {
+  from {
+    opacity: 0;
+    transform: translateY(-12px) rotate(-10deg);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(0) rotate(5deg);
+  }
+  80% {
+    transform: rotate(-2deg);
+  }
+}
+
+/*
+ * Cart removal (`leaveCart` in `lib/cart/arrival.ts`): the line's photo goes
+ * back to the product on the page, growing into its card or its page photo
+ * and fading into it, or drifting out towards the page when none is in view.
+ */
+.cart-leaving-ghost {
+  position: fixed;
+  z-index: 2147483647;
+  object-fit: cover;
+  border-radius: var(--radius-panel);
+  pointer-events: none;
+  view-transition-name: cart-leaving;
+}
+
+:root[data-cart-leaving] [data-leaving] {
+  view-transition-name: cart-leaving;
+}
+
+:root[data-cart-leaving]::view-transition-old(root),
+:root[data-cart-leaving]::view-transition-new(root) {
+  animation-duration: var(--transition-duration-base);
+}
+
+:root[data-cart-leaving]::view-transition-group(cart-leaving) {
+  z-index: 1;
+  animation-duration: 560ms;
+  animation-timing-function: var(--ease-move);
+}
+
+:root[data-cart-leaving]::view-transition-image-pair(cart-leaving) {
+  animation: cart-arrival-lift 560ms var(--ease-move);
+}
+
+:root[data-cart-leaving]::view-transition-old(cart-leaving) {
+  animation: cart-leaving-old 560ms var(--ease-move) both;
+}
+
+/* Landing on its photo: it fades into the page's own copy at the end. */
+:root[data-cart-leaving]::view-transition-new(cart-leaving) {
+  animation: cart-leaving-home 560ms var(--ease-move) both;
+}
+
+/* Nowhere to land: it fades on the way out instead. */
+:root[data-cart-leaving="away"]::view-transition-old(cart-leaving) {
+  animation: cart-leaving-away 560ms var(--ease-exit) both;
+}
+
+:root[data-cart-leaving="away"]::view-transition-new(cart-leaving) {
+  animation: cart-leaving-away 560ms var(--ease-exit) both;
+}
+
+@keyframes cart-leaving-old {
+  45%,
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes cart-leaving-home {
+  from {
+    opacity: 0;
+  }
+  45% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes cart-leaving-away {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}

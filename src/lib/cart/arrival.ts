@@ -30,6 +30,21 @@ const MIN_SHOWN = 0.5;
 /** How long the drawer photo may hold the transition while it decodes. */
 const DECODE_WAIT_MS = 200;
 
+/** How far a photo with nowhere to land drifts, back towards the page. */
+const DRIFT = { x: -120, y: -16 };
+
+/** The share of a rectangle inside the viewport, from 0 to 1. */
+export function shownShare(rect: Rect, viewport: Size): number {
+  if (rect.width <= 0 || rect.height <= 0) return 0;
+  const width =
+    Math.min(rect.x + rect.width, viewport.width) - Math.max(rect.x, 0);
+  const height =
+    Math.min(rect.y + rect.height, viewport.height) - Math.max(rect.y, 0);
+  return (
+    (Math.max(0, width) * Math.max(0, height)) / (rect.width * rect.height)
+  );
+}
+
 /**
  * Where the travelling photo starts: over the page photo when at least half
  * of it is on screen, otherwise as a thumbnail over the add button. On a
@@ -40,15 +55,7 @@ export function flightStart(
   button: Rect,
   viewport: Size,
 ): Rect {
-  if (photo && photo.width > 0 && photo.height > 0) {
-    const width =
-      Math.min(photo.x + photo.width, viewport.width) - Math.max(photo.x, 0);
-    const height =
-      Math.min(photo.y + photo.height, viewport.height) - Math.max(photo.y, 0);
-    const shown =
-      (Math.max(0, width) * Math.max(0, height)) / (photo.width * photo.height);
-    if (shown >= MIN_SHOWN) return photo;
-  }
+  if (photo && shownShare(photo, viewport) >= MIN_SHOWN) return photo;
   return {
     x: button.x + button.width / 2 - THUMB.width / 2,
     y: button.y + button.height / 2 - THUMB.height / 2,
@@ -126,6 +133,121 @@ export function arriveInCart(
     }
   });
   // A skipped transition rejects `ready`; the drawer has opened regardless.
+  transition.ready.catch(() => undefined);
+  transition.finished.then(done, done);
+}
+
+/**
+ * Where a removed item's photo lands: the index of the first of the item's
+ * photos on the page that is at least half on screen and not under the
+ * drawer (whose left edge is `coveredFrom`). -1 when none is, so the photo
+ * drifts away instead.
+ */
+export function landingFor(
+  frames: Rect[],
+  viewport: Size,
+  coveredFrom: number,
+): number {
+  return frames.findIndex(
+    (frame) =>
+      shownShare(frame, viewport) >= MIN_SHOWN &&
+      frame.x + frame.width / 2 < coveredFrom,
+  );
+}
+
+/** Where a photo with nowhere to land ends: a little left and up, faded. */
+export const driftFrom = (from: Rect): Rect => ({
+  ...from,
+  x: from.x + DRIFT.x,
+  y: from.y + DRIFT.y,
+});
+
+/** A removed line, as far as finding its photos on the page needs. */
+export type LeavingLine = { kind: "variant" | "set"; slug: string };
+
+/** The item's photos on this page: its own page's photo, then its cards. */
+function photosOnPage(line: LeavingLine): HTMLElement[] {
+  const ownPage =
+    line.kind === "set" ? `/shop/sets/${line.slug}` : `/shop/${line.slug}`;
+  const page = window.location.pathname.endsWith(ownPage) ? pagePhoto() : null;
+  const card = line.kind === "set" ? "data-set" : "data-product";
+  const cards = document.querySelectorAll<HTMLElement>(
+    `[${card}="${CSS.escape(line.slug)}"] [data-cart-photo="card"]`,
+  );
+  return [...(page ? [page] : []), ...cards];
+}
+
+/**
+ * Removes a line, with its photo leaving the cart and going back to the
+ * product on the page behind: its card or its own page's photo, where one
+ * is in view, otherwise drifting out towards the page. The reverse of
+ * `arriveInCart`, with the same view transition and the same fallbacks.
+ */
+export function leaveCart(
+  line: LeavingLine | null,
+  button: HTMLElement,
+  remove: () => void,
+) {
+  const root = document.documentElement;
+  const thumb = button
+    .closest("[data-cart-line]")
+    ?.querySelector<HTMLElement>("[data-line-photo]");
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const busy =
+    root.dataset.cartArrival !== undefined ||
+    root.dataset.cartLeaving !== undefined;
+  if (!line || !thumb || still || busy || !document.startViewTransition) {
+    remove();
+    return;
+  }
+
+  const viewport = { width: window.innerWidth, height: window.innerHeight };
+  const drawer = button.closest("dialog");
+  const coveredFrom = drawer
+    ? drawer.getBoundingClientRect().left
+    : Number.POSITIVE_INFINITY;
+  const frames = photosOnPage(line);
+  const rects = frames.map((frame) => frame.getBoundingClientRect());
+  const index = landingFor(rects, viewport, coveredFrom);
+  const landing = rects[index];
+  const to = landing ?? driftFrom(thumb.getBoundingClientRect());
+
+  // The landing photo's own image is sharper than the thumbnail's.
+  const landingImage = frames[index]?.querySelector("img");
+  const thumbImage = thumb.querySelector("img");
+  const loaded = (image: HTMLImageElement | null | undefined) =>
+    image?.complete && image.naturalWidth > 0 ? image.currentSrc : null;
+  // A thumbnail still loading has nothing to show in flight.
+  const source =
+    loaded(thumbImage) && (loaded(landingImage) ?? loaded(thumbImage));
+  if (!source) {
+    remove();
+    return;
+  }
+
+  const ghost = document.createElement("img");
+  ghost.src = source;
+  ghost.alt = "";
+  ghost.className = "cart-leaving-ghost";
+  Object.assign(ghost.style, {
+    left: `${to.x}px`,
+    top: `${to.y}px`,
+    width: `${to.width}px`,
+    height: `${to.height}px`,
+  });
+  thumb.dataset.leaving = "";
+  root.dataset.cartLeaving = landing ? "home" : "away";
+
+  const done = () => {
+    ghost.remove();
+    delete thumb.dataset.leaving;
+    delete root.dataset.cartLeaving;
+  };
+  const transition = document.startViewTransition(() => {
+    // The line goes, so only the ghost carries the name afterwards.
+    flushSync(remove);
+    document.body.append(ghost);
+  });
   transition.ready.catch(() => undefined);
   transition.finished.then(done, done);
 }
