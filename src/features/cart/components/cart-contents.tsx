@@ -15,7 +15,7 @@ import { lineKey, MAX_QUANTITY } from "@/lib/cart/lines";
 import { useCart } from "@/lib/cart/store";
 import { cn } from "@/lib/utils/cn";
 import { formatXaf } from "@/lib/utils/money";
-import type { CartLine, CartLineInfo } from "@/types/cart";
+import type { CartArrival, CartLine, CartLineInfo } from "@/types/cart";
 import { currentPrices, type CartView } from "../use-cart-view";
 
 type Props = {
@@ -28,7 +28,14 @@ const lineName = (info: CartLineInfo | undefined, locale: Locale) =>
   info && info.status !== "gone" ? info.name[locale] : undefined;
 
 /** Notices, the lines and undo. Shared by the drawer and the cart page. */
-export function CartLines({ view, onNavigate }: Props) {
+export function CartLines({
+  view,
+  onNavigate,
+  arrival,
+}: Props & {
+  /** The item just added, which the drawer shows arriving. */
+  arrival?: CartArrival | null;
+}) {
   const t = useTranslations("cart");
   const locale = useLocale() as Locale;
   const lastRemoved = useCart((state) => state.lastRemoved);
@@ -90,6 +97,7 @@ export function CartLines({ view, onNavigate }: Props) {
       info={info.get(lineKey(line))}
       locale={locale}
       onNavigate={onNavigate}
+      arrival={arrival?.key === lineKey(line) ? arrival : undefined}
     />
   ));
   if (lastRemoved) {
@@ -152,30 +160,100 @@ function LineSkeleton() {
   return (
     <div className="flex gap-3">
       <Skeleton className="h-20 w-16 shrink-0 rounded-control" />
-      <div className="grid flex-1 content-start gap-2 py-1">
-        <Skeleton className="h-5 w-3/4" />
-        <Skeleton className="h-4 w-1/3" />
-        <Skeleton className="h-9 w-28" />
-      </div>
+      <LineSkeletonText />
     </div>
   );
 }
+
+function LineSkeletonText() {
+  return (
+    <div className="grid flex-1 content-start gap-2 py-1">
+      <Skeleton className="h-5 w-3/4" />
+      <Skeleton className="h-4 w-1/3" />
+      <Skeleton className="h-9 w-28" />
+    </div>
+  );
+}
+
+/**
+ * The photo that a shop add travels into. `arriveInCart` names it for the
+ * view transition. It keeps the page's copy of the photo while the drawer is
+ * open, so nothing swaps in once the line's details arrive.
+ */
+function ArrivalPhoto({
+  arrival,
+  dimmed = false,
+}: {
+  arrival: CartArrival & { photo: string };
+  dimmed?: boolean;
+}) {
+  return (
+    <div
+      data-arrival-thumb
+      className={cn(
+        "relative h-20 w-16 shrink-0 overflow-hidden rounded-control bg-mint",
+        dimmed && "opacity-60",
+      )}
+    >
+      <Image
+        src={arrival.photo}
+        alt=""
+        fill
+        unoptimized
+        loading="eager"
+        className="object-cover"
+      />
+    </div>
+  );
+}
+
+/** A soft wash over the line just added, fading once the photo lands. */
+function ArrivalWash({ arrival }: { arrival: CartArrival }) {
+  return (
+    <span
+      key={arrival.id}
+      aria-hidden
+      className="pointer-events-none absolute -inset-x-2 -top-2 bottom-1 animate-[cart-arrival-wash_1200ms_var(--ease-exit)_500ms_both] rounded-control bg-leaf/10"
+    />
+  );
+}
+
+const withPhoto = (
+  arrival: CartArrival | undefined,
+): (CartArrival & { photo: string }) | undefined =>
+  arrival?.photo ? { ...arrival, photo: arrival.photo } : undefined;
 
 function CartLineRow({
   line,
   info,
   locale,
   onNavigate,
+  arrival,
 }: {
   line: CartLine;
   info: CartLineInfo | undefined;
   locale: Locale;
   onNavigate?: () => void;
+  arrival?: CartArrival;
 }) {
   const t = useTranslations("cart");
   const setQuantity = useCart((state) => state.setQuantity);
   const remove = useCart((state) => state.remove);
   const key = lineKey(line);
+  const arriving = withPhoto(arrival);
+
+  if (!info && arriving) {
+    // The same shape as a loaded line below, so React keeps the photo's
+    // element when the details arrive mid-flight. A view transition whose
+    // landing element is replaced stops at once.
+    return (
+      <li className="relative flex gap-3 border-b border-line pb-3 last:border-b-0">
+        <ArrivalWash arrival={arriving} />
+        <ArrivalPhoto arrival={arriving} />
+        <LineSkeletonText />
+      </li>
+    );
+  }
 
   if (!info) {
     return (
@@ -208,34 +286,39 @@ function CartLineRow({
     <li
       data-cart-line={key}
       data-status={info.status}
-      className="flex gap-3 border-b border-line pb-3 last:border-b-0"
+      className="relative flex gap-3 border-b border-line pb-3 last:border-b-0"
     >
-      <div
-        className={cn(
-          "relative h-20 w-16 shrink-0 overflow-hidden rounded-control bg-mint",
-          !buyable && "opacity-60",
-        )}
-      >
-        {known && info.image ? (
-          <Image
-            src={info.image.url}
-            alt=""
-            fill
-            sizes="64px"
-            className="object-cover"
-          />
-        ) : (
-          <Image
-            src="/images/logo/symbol.svg"
-            alt=""
-            width={28}
-            height={29}
-            className="absolute inset-0 m-auto opacity-60"
-          />
-        )}
-      </div>
+      {arrival && <ArrivalWash arrival={arrival} />}
+      {arriving ? (
+        <ArrivalPhoto arrival={arriving} dimmed={!buyable} />
+      ) : (
+        <div
+          className={cn(
+            "relative h-20 w-16 shrink-0 overflow-hidden rounded-control bg-mint",
+            !buyable && "opacity-60",
+          )}
+        >
+          {known && info.image ? (
+            <Image
+              src={info.image.url}
+              alt=""
+              fill
+              sizes="64px"
+              className="object-cover"
+            />
+          ) : (
+            <Image
+              src="/images/logo/symbol.svg"
+              alt=""
+              width={28}
+              height={29}
+              className="absolute inset-0 m-auto opacity-60"
+            />
+          )}
+        </div>
+      )}
 
-      <div className="grid min-w-0 flex-1 gap-1">
+      <div className="relative grid min-w-0 flex-1 gap-1">
         <div className="flex items-start gap-2">
           <div className="grid min-w-0 flex-1 gap-0.5">
             {known ? (

@@ -9,7 +9,8 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { AddedNote } from "@/components/catalogue/added-note";
 import { RadioCard, RadioCardGroup } from "@/components/ui/radio-card";
 import type { Locale } from "@/i18n/routing";
-import { MAX_QUANTITY } from "@/lib/cart/lines";
+import { arriveInCart, pagePhoto } from "@/lib/cart/arrival";
+import { itemLine, lineKey, MAX_QUANTITY } from "@/lib/cart/lines";
 import { useCart } from "@/lib/cart/store";
 import { formatXaf } from "@/lib/utils/money";
 import { whatsappUrl } from "@/lib/utils/whatsapp";
@@ -103,7 +104,17 @@ export function BuyRow({
         <Quantity value={quantity} onChange={setQuantity} />
         <Button
           className="min-w-48 flex-1"
-          onClick={() => setOutcome(addToCart(item, quantity))}
+          onClick={(event) => {
+            const result = addToCart(item, quantity);
+            setOutcome(result);
+            if (result.status === "added") {
+              arriveInCart(
+                { key: lineKey(itemLine(item)), quantity: result.quantity },
+                event.currentTarget,
+                pagePhoto(),
+              );
+            }
+          }}
         >
           <ShoppingBag aria-hidden className="size-5" />
           {addLabel ?? t("addToCart")}

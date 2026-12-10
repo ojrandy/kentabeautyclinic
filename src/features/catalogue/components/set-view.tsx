@@ -49,6 +49,7 @@ export function SetView({
         <SetMosaic
           photos={setPhotos(catalogue, set)}
           sizes="(min-width: 1024px) 280px, 50vw"
+          cartSource="page"
         />
         <div className="grid gap-6">
           <header className="grid gap-2">

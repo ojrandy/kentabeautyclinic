@@ -204,6 +204,7 @@
     "decrease": "Un de moins",
     "increase": "Un de plus",
     "addToCart": "Ajouter au panier",
+    "quickAdd": "Ajouter {name} au panier",
     "backSoon": "Bientôt de retour",
     "backSoonText": "Cette taille est épuisée pour le moment. Écrivez-nous sur WhatsApp et nous vous dirons quand elle revient.",
     "unpriced": "Prix à confirmer",

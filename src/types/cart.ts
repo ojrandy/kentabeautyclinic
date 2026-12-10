@@ -30,6 +30,18 @@ export type AddOutcome = {
 
 export type AddToCart = (item: CartItem, quantity: number) => AddOutcome;
 
+/** An item just added from a shop page, which the drawer shows arriving. */
+export type CartArrival = {
+  /** The line's key, as `lineKey` gives it. */
+  key: string;
+  /** How many are now in the cart. */
+  quantity: number;
+  /** The page photo it travels from, already loaded. Null without one. */
+  photo: string | null;
+  /** New for every add, so the line's highlight plays again. */
+  id: number;
+};
+
 /**
  * One line as the browser stores it: an ID and a quantity. `seenPriceXaf` is
  * the price the visitor last saw, kept only to say when it changed. It is never

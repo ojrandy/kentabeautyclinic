@@ -87,6 +87,23 @@ Files are in `public/images/logo`. Use the `Logo` component for the full logo.
 - Animate `transform` and `opacity` only. Colour changes are instant.
 - With `prefers-reduced-motion`, use cuts or short fades, and no smooth scrolling, clips, drift or camera travel.
 
+### Adding to the cart on a shop page
+
+Product and set pages open the cart drawer on every add, and the page's photo travels into the new line. It is the one interface motion longer than 300ms, because it shows where the product went.
+
+| Time | What moves | Token |
+|---|---|---|
+| 0 to 300ms | The drawer slides in from the right; the backdrop fades in | `duration-slow`, `ease-enter` |
+| 0 to 600ms | The photo travels from the page into the line's 64 × 80 photo, rising 32px at 40% so its path is an arc | `ease-move` |
+| 500 to 1700ms | A leaf tint over the new line fades out | `ease-exit` |
+
+- The photo leaves from the page photo when at least half of it is on screen, otherwise from the add button at the line photo's size.
+- The drawer's title says "Added. 1 is in your cart." beside a check, so screen readers hear it with the title. The note beside the button stays for when the drawer closes.
+- With reduced motion, or in a browser without view transitions, the drawer opens as usual and the tint fades. Nothing travels.
+- The showroom keeps "Added" and "View cart" beside its buttons, so the scene never moves.
+
+**Quick add on shop cards.** A product with exactly one size that is priced and in stock, and a set that can be bought, has a round 44px add button over the bottom corner of its photo. It adds one and plays the same flight from the card's photo. A product with several sizes has none: the size is chosen on its page. The button follows the card's link in the tab order, lifts with the card on hover, and is named "Add {name} to cart". At the limit of one item or of the cart, it shows a toast instead of opening the drawer. A card without a photo opens the drawer with no flight.
+
 ## Components
 
 Primitives are in `src/components/ui`: button, icon button, input, select, textarea, checkbox, radio card, badge, dialog, sheet, tabs, table, skeleton, toast, empty state and copy button (copies a value and says "Copied" for two seconds, with a fallback where the clipboard API is blocked). See them all with `npm run dev` at `/en/design-system`. The page returns 404 in production.

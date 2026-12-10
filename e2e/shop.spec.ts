@@ -127,9 +127,12 @@ test("a product page switches sizes and prices", async ({ page }) => {
   await page.getByText("Big size").click();
   await expect(price).toContainText("20,000 FCFA");
   await page.getByRole("button", { name: "Add to cart" }).click();
-  await expect(
-    page.getByRole("status").filter({ hasText: "Added" }),
-  ).toBeVisible();
+  const cart = page.getByRole("dialog", { name: "Your cart" });
+  await expect(cart).toContainText("Big size");
+  await expect(cart.locator("[data-cart-subtotal]")).toHaveAttribute(
+    "data-cart-subtotal",
+    "20000",
+  );
 });
 
 test("adults-only products and sets show their precautions first", async ({

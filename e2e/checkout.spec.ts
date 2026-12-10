@@ -33,10 +33,17 @@ test.beforeEach(async ({ page }) => {
 
 async function addGlowOil(page: Page, times = 1) {
   await page.goto("/en/shop/radiant-glow-oil");
+  const cart = page.getByRole("dialog", { name: "Your cart" });
   for (let n = 0; n < times; n += 1) {
+    // Each add opens the drawer over the page.
     await page.getByRole("button", { name: "Add to cart" }).click();
+    await expect(cart).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(cart).toBeHidden();
   }
-  await expect(page.getByText(`Added. ${times} `)).toBeVisible();
+  await expect(
+    page.locator("#main").getByText(`Added. ${times} `),
+  ).toBeVisible();
 }
 
 async function fillCheckout(page: Page, name: string, zone = "Buea") {

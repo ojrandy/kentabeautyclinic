@@ -3,8 +3,10 @@ import { useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
+import type { CartSource } from "@/lib/cart/arrival";
 import { formatXaf } from "@/lib/utils/money";
 import type { CatalogueImage, CatalogueSet } from "@/types/catalogue";
+import { QuickAdd } from "./quick-add";
 
 /**
  * Photos of a set's products, up to four. A set has no packaging of its own,
@@ -13,9 +15,12 @@ import type { CatalogueImage, CatalogueSet } from "@/types/catalogue";
 export function SetMosaic({
   photos,
   sizes,
+  cartSource,
 }: {
   photos: CatalogueImage[];
   sizes: string;
+  /** On the set's page: the first photo is the one an add sends into the cart, as the cart line shows it. */
+  cartSource?: CartSource;
 }) {
   const shown = photos.slice(0, 4);
   return (
@@ -26,6 +31,7 @@ export function SetMosaic({
       {shown.map((photo) => (
         <div
           key={photo.url}
+          data-cart-photo={photo === shown[0] ? cartSource : undefined}
           className={
             shown.length === 1
               ? "relative col-span-2 row-span-2"
@@ -71,14 +77,18 @@ export function SetCard({
   const product = useTranslations("product");
   const count = set.items.reduce((sum, item) => sum + item.quantity, 0);
   return (
-    <li data-set={set.slug} className="group relative flex flex-col">
-      <div className="shadow-soft transition-transform duration-base ease-enter group-hover:-translate-y-0.5 motion-reduce:transition-none">
+    <li
+      data-set={set.slug}
+      className="group relative grid grid-rows-[auto_1fr]"
+    >
+      <div className="col-start-1 row-start-1 shadow-soft transition-transform duration-base ease-enter group-hover:-translate-y-0.5 motion-reduce:transition-none">
         <SetMosaic
           photos={photos}
           sizes="(min-width: 1280px) 140px, (min-width: 768px) 15vw, 25vw"
+          cartSource="card"
         />
       </div>
-      <div className="mt-3 grid flex-1 content-start gap-1">
+      <div className="row-start-2 mt-3 grid content-start gap-1">
         <p className="text-sm font-semibold text-leaf-deep">{t("set")}</p>
         <h2 className="font-semibold text-ink">
           <Link
@@ -98,6 +108,19 @@ export function SetCard({
           </Badge>
         )}
       </div>
+      {set.inStock && (
+        <QuickAdd
+          item={{
+            kind: "set",
+            setId: set.id,
+            slug: set.slug,
+            name: set.name[locale],
+            priceXaf: set.priceXaf,
+          }}
+          label={set.name[locale]}
+          className="col-start-1 row-start-1 m-2 self-end justify-self-end transition-transform duration-base ease-enter group-hover:-translate-y-0.5 motion-reduce:transition-none sm:m-3"
+        />
+      )}
     </li>
   );
 }

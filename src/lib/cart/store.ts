@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import type { AddToCart, CartLine } from "@/types/cart";
+import type { AddToCart, CartArrival, CartLine } from "@/types/cart";
 import {
   addLine,
   CART_STORAGE_KEY,
@@ -19,6 +19,11 @@ type CartState = {
   /** The last line removed in this tab, for undo. Not stored. */
   lastRemoved: Removed | null;
   drawerOpen: boolean;
+  /**
+   * What the last shop add opened the drawer for. Kept while the drawer
+   * closes, so its contents do not change on the way out.
+   */
+  arrival: CartArrival | null;
   add: AddToCart;
   setQuantity: (key: string, quantity: number) => void;
   remove: (key: string) => void;
@@ -30,6 +35,8 @@ type CartState = {
   ) => void;
   clear: () => void;
   openDrawer: () => void;
+  /** Opens the drawer on an item just added. See `arriveInCart`. */
+  arrive: (arrival: Omit<CartArrival, "id">) => void;
   closeDrawer: () => void;
 };
 
@@ -53,6 +60,7 @@ export const useCart = create<CartState>()((set, get) => {
     loaded: false,
     lastRemoved: null,
     drawerOpen: false,
+    arrival: null,
     add: (item, quantity) => {
       const result = addLine(current(), item, quantity);
       commit(result.lines);
@@ -85,7 +93,12 @@ export const useCart = create<CartState>()((set, get) => {
       if (changed) commit(lines);
     },
     clear: () => commit([], { lastRemoved: null }),
-    openDrawer: () => set({ drawerOpen: true }),
+    openDrawer: () => set({ drawerOpen: true, arrival: null }),
+    arrive: (arrival) =>
+      set({
+        drawerOpen: true,
+        arrival: { ...arrival, id: (get().arrival?.id ?? 0) + 1 },
+      }),
     closeDrawer: () => set({ drawerOpen: false }),
   };
 });

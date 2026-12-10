@@ -115,3 +115,75 @@
     transform: none;
   }
 }
+
+/*
+ * Shop add to cart (`lib/cart/arrival.ts`): the page photo travels into its
+ * line in the drawer while the drawer slides in and the backdrop fades.
+ * Everything below applies only during that view transition.
+ */
+.cart-arrival-ghost {
+  position: fixed;
+  z-index: 2147483647;
+  object-fit: cover;
+  border-radius: var(--radius-panel);
+  pointer-events: none;
+  view-transition-name: cart-arrival;
+}
+
+:root[data-cart-arrival] [data-arrival-thumb] {
+  view-transition-name: cart-arrival;
+}
+
+/* The transition slides the drawer in, so its own CSS entry is switched off. */
+:root[data-cart-arrival] .cart-drawer {
+  view-transition-name: cart-drawer;
+  transition: none;
+}
+
+:root[data-cart-arrival] .cart-drawer::backdrop {
+  transition: none;
+}
+
+/* The page cross-fades to itself under the backdrop. */
+:root[data-cart-arrival]::view-transition-old(root),
+:root[data-cart-arrival]::view-transition-new(root) {
+  animation-duration: var(--transition-duration-slow);
+}
+
+:root[data-cart-arrival]::view-transition-new(cart-drawer) {
+  animation: cart-drawer-in var(--transition-duration-slow) var(--ease-enter)
+    both;
+}
+
+/* The photo travels above the drawer and lands after it has settled. */
+:root[data-cart-arrival]::view-transition-group(cart-arrival) {
+  z-index: 1;
+  animation-duration: 600ms;
+  animation-timing-function: var(--ease-move);
+}
+
+:root[data-cart-arrival]::view-transition-image-pair(cart-arrival) {
+  animation: cart-arrival-lift 600ms var(--ease-move);
+}
+
+@keyframes cart-drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+/* Lifts the photo off the page so its straight path becomes an arc. */
+@keyframes cart-arrival-lift {
+  40% {
+    transform: translateY(-32px) scale(1.04);
+  }
+}
+
+@keyframes cart-arrival-wash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}

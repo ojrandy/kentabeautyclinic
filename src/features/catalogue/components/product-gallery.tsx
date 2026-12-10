@@ -19,7 +19,13 @@ export function ProductGallery({
   const t = useTranslations("product");
   if (images.length <= 1) {
     return (
-      <ProductPhoto image={images[0]} locale={locale} sizes={SIZES} priority />
+      <ProductPhoto
+        image={images[0]}
+        locale={locale}
+        sizes={SIZES}
+        priority
+        cartSource="page"
+      />
     );
   }
   return (
@@ -35,6 +41,7 @@ export function ProductGallery({
             locale={locale}
             sizes={SIZES}
             priority={index === 0}
+            cartSource={index === 0 ? "page" : undefined}
           />
         </li>
       ))}
