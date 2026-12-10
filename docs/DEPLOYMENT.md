@@ -26,11 +26,13 @@ Check current plan limits and prices before choosing, and tell the client the mo
 
 Names and notes are in `.env.example`. Set them separately for Preview and Production in Vercel.
 
+`ORDER_LINK_SECRET` signs every private order link. Generate a new one for production (`openssl rand -hex 32`), never reuse the development value, and never change it after launch: every link already sent would stop working.
+
 ## First production release
 
 1. Confirm that `npm run check` and `npm run test:e2e` pass.
 2. Back up the current Hostinger site files, and write down every existing DNS record.
-3. Wipe every test order, proof, customer, staff account and storage file from `kentabeautyclinic` (or create a fresh production project), then push migrations and load the catalogue. Get the user's approval before deleting anything.
+3. Wipe every test order, proof, customer, staff account and storage file from `kentabeautyclinic` (or create a fresh production project), then push migrations and load the catalogue. Restart the order numbers with `alter sequence public.order_number_seq restart with 1`, because test orders have used numbers (KBC-000041 by 10 December). Get the user's approval before deleting anything.
 4. Create the owner account and turn off public sign-up.
 5. Set production variables in Vercel and deploy to the temporary address.
 6. Add Resend's DNS records. Do not remove existing MX records.

@@ -87,6 +87,8 @@ src/
 - The cart is in `lib/cart`: `lines.ts` holds the limits (20 of one item, 30 lines) and pure functions for adding, totals and reading stored data; `store.ts` is the Zustand store. The shop, the showroom and checkout all need it, so it is not in a feature. The browser stores only `{ kind, id, quantity, seenPriceXaf }` under `kenta-cart` in `localStorage`; `seenPriceXaf` only says when a price changed and is never sent or totalled. Every change reads the stored cart first if it has not been loaded and saves at once, so an add made before the layout's sync runs is kept. `startCartSync` (called by the drawer) follows other tabs through the `storage` event.
 - `features/cart` holds the drawer (mounted once in the site layout), the `/cart` page, `useCartView` and `loadCartLines`, which resolves names, prices and availability from the cached catalogue (`resolve.ts`). Items no longer in the public catalogue come back as `gone`.
 - Cart types are in `src/types/cart.ts`. The shop and the showroom add through the `AddToCart` callback, which returns what happened (`added`, `capped`, `full`). `AddedNote` in `components/catalogue` says so beside the button and opens the drawer over the page, so the showroom never moves.
+- Two one-way exceptions: any feature's server code may read the public catalogue through `features/catalogue/server/queries.ts`, and `features/checkout` builds on `features/cart` (`useCartView`).
+- `features/checkout` holds the form, its schemas (shared by the browser and `createOrder`), phone reading, the draft and `getActiveMobileMoney`, which reads only which mobile money methods have an active account, cached under the `payment-accounts` tag. `lib/orders/token.ts` makes and hashes order-link tokens. `features/orders/server/queries.ts` reads one order by its token with the secret key.
 - A feature that shows another feature's component receives it as a prop from the route: the home page passes the treatment list into the showroom.
 - Files that use secrets start with `import "server-only"`.
 - Three.js code loads only on the home page, through a client-only dynamic import, and only when a product is first focused or about to be. The showroom views themselves are images and video.
@@ -95,7 +97,8 @@ src/
 
 - Pages are Server Components unless they need interaction.
 - Cache Components is switched off, so follow `node_modules/next/dist/docs/app/guides/caching-without-cache-components.md`.
-- Catalogue pages are cached and revalidated when an admin saves a change. Order and admin pages are always dynamic.
+- Catalogue pages are cached and revalidated when an admin saves a change. Order and admin pages are always dynamic (`/order/[token]` sets `force-dynamic`).
+- `/checkout` is prerendered and refreshes every five minutes for zones and payment methods; the cart and the form live in the browser.
 - `/shop` keeps its filters in the address (`category`, `q`, `sort`), so it renders per request from the cached catalogue. Its search is a plain GET form that JavaScript enhances.
 - `/shop/[slug]` and `/shop/sets/[slug]` are prerendered with `generateStaticParams` and refresh every five minutes. A product added later renders on its first visit. Draft and archived products are not in the catalogue, so they return a real 404.
 - Only the shop list has a `loading.tsx`, inside the `(list)` route group. A loading boundary above the product pages would start streaming first, and `notFound()` and `redirect()` would then answer 200.

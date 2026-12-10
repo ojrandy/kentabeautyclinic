@@ -17,6 +17,12 @@ const publicSchema = z.object({
 
 const secretSchema = z.object({ SUPABASE_SECRET_KEY: key("sb_secret_") });
 
+const orderLinkSchema = z.object({
+  ORDER_LINK_SECRET: z
+    .string("is missing")
+    .min(32, "should be at least 32 characters (openssl rand -hex 32)"),
+});
+
 function parse<T>(schema: z.ZodType<T>, values: unknown): T {
   const result = schema.safeParse(values);
   if (result.success) return result.data;
@@ -37,6 +43,13 @@ export function getPublicEnv() {
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:
       process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   });
+}
+
+/** Signs order links and hashes rate-limit keys. Server only. */
+export function getOrderLinkSecret() {
+  return parse(orderLinkSchema, {
+    ORDER_LINK_SECRET: process.env.ORDER_LINK_SECRET,
+  }).ORDER_LINK_SECRET;
 }
 
 export function getSecretEnv() {

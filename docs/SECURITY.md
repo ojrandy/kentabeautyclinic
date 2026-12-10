@@ -24,7 +24,7 @@ The assets that matter most are the payment account numbers, customers' personal
 
 ## Order links
 
-- The link holds a random token of at least 128 bits. Only its hash is stored.
+- The link holds a 256-bit token, `HMAC-SHA256(ORDER_LINK_SECRET, idempotency key)` in base64url. Only its SHA-256 hash is stored, and a malformed token is refused before any lookup.
 - Order pages are not indexed or cached, and send `Referrer-Policy: no-referrer`.
 - An order number alone never opens an order.
 
@@ -42,7 +42,7 @@ The assets that matter most are the payment account numbers, customers' personal
 | Request an upload or submit proof | 10 per hour per order |
 | Admin sign-in | 5 per 15 minutes per account and IP |
 
-Store a hash of the IP address, not the address. Add a hidden honeypot field to checkout.
+Store a hash of the IP address, not the address: rate-limit keys are `create_order:` plus an HMAC of the address with `ORDER_LINK_SECRET`. Checkout has a hidden `website` honeypot field.
 
 ## Secrets
 
