@@ -8,6 +8,7 @@ import type { Frame, Size } from "../geometry";
 import { productTapsFor, type Shape } from "../renders";
 import { useFocus } from "../store";
 import { productUrl, useModel } from "./models";
+import { Ready } from "./ready";
 
 const DURATION = 0.9;
 const UP = new THREE.Vector3(0, 1, 0);
@@ -53,14 +54,20 @@ function Model({ productKey }: { productKey: string }) {
   return <primitive object={model} />;
 }
 
-type Props = { shape: Shape; frame: Frame; stage: Size };
+type Props = {
+  shape: Shape;
+  frame: Frame;
+  stage: Size;
+  /** Called each time a product's model and the lighting are both drawn. */
+  onReady: () => void;
+};
 
 /**
  * The product that lifts off its rendered copy to the front, and back. It
  * starts exactly where the render shows it: the tap data holds the matrix
  * that places the model over the render, and the camera is the render's own.
  */
-export function FocusedProduct({ shape, frame, stage }: Props) {
+export function FocusedProduct({ shape, frame, stage, onReady }: Props) {
   const group = useRef<THREE.Group>(null);
   const camera = useThree((state) => state.camera as THREE.PerspectiveCamera);
   const key = useFocus((state) => state.key);
@@ -156,7 +163,12 @@ export function FocusedProduct({ shape, frame, stage }: Props) {
     <group ref={group} visible={false}>
       {/* Its own boundary, so loading the next product leaves the lighting be. */}
       <Suspense fallback={null}>
-        {key && <Model key={key} productKey={key} />}
+        {key && (
+          <>
+            <Model key={key} productKey={key} />
+            <Ready key={`ready-${key}`} onReady={onReady} />
+          </>
+        )}
       </Suspense>
     </group>
   );

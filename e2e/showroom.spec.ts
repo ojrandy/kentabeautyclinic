@@ -173,6 +173,34 @@ test.describe("levels", () => {
   });
 });
 
+test("the live product waits for its model before it reports ready", async ({
+  page,
+}) => {
+  // Hold every product model until released.
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  let modelRequested = false;
+  await page.route("**/models/products/*.glb", async (route) => {
+    modelRequested = true;
+    await held;
+    await route.continue();
+  });
+
+  await openShowroom(page, "/en?hall=glow-oil&product=radiant-glow-oil");
+  await expect(dialog(page, "Radiant Moisturizing Glow Oil")).toBeVisible();
+  await expect.poll(() => modelRequested, { timeout: 15_000 }).toBe(true);
+  // The canvas and its environment map arrive, but the model does not. The
+  // notice sits outside the open panel, which makes it inert, so it is found
+  // by its text rather than its role.
+  const loading = page.locator("p", { hasText: "Bringing it closer" });
+  await expect(loading).toBeVisible();
+  await page.waitForTimeout(3_000);
+  await expect(loading).toBeVisible();
+
+  release();
+  await expect(loading).toBeHidden({ timeout: 15_000 });
+});
+
 test.describe("3D shelf", () => {
   test("opens from a hall, lifts a product from its card, and closes back to the hall", async ({
     page,

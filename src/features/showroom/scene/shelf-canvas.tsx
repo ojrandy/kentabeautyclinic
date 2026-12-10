@@ -13,7 +13,6 @@ import {
   Suspense,
   useCallback,
   useEffect,
-  useEffectEvent,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -23,6 +22,7 @@ import * as THREE from "three";
 import { cn } from "@/lib/utils/cn";
 import { formatXaf } from "@/lib/utils/money";
 import { RENDER_EXPOSURE, renderUrls } from "../renders";
+import { Ready } from "./ready";
 import {
   arrangeShelf,
   homeDistance,
@@ -562,25 +562,6 @@ function Passes() {
       />
     </mesh>
   );
-}
-
-/**
- * Says the shelf is on screen. An effect, not render: React can render this
- * while a sibling model is still loading, but commits it only once all are in.
- */
-function Ready({ onReady }: { onReady: () => void }) {
-  const ready = useEffectEvent(onReady);
-  useEffect(() => {
-    let inner = 0;
-    const outer = requestAnimationFrame(() => {
-      inner = requestAnimationFrame(() => ready());
-    });
-    return () => {
-      cancelAnimationFrame(outer);
-      cancelAnimationFrame(inner);
-    };
-  }, []);
-  return null;
 }
 
 type Props = {

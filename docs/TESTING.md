@@ -14,6 +14,8 @@ Test what would cost the clinic an order, money or trust.
 
 On a new machine, run `npx playwright install chromium` once.
 
+The checkout and order tests (`e2e/checkout.spec.ts`, `e2e/order.spec.ts`) write orders and screenshots to the linked development project, under customer names starting `E2E Test`. Each file deletes its own afterwards, and `e2e/global-teardown.ts` sweeps any such order and its files after every run, in case a cleanup hook was interrupted. They need `.env.local` with the secret key.
+
 ## Must be covered
 
 **Unit**

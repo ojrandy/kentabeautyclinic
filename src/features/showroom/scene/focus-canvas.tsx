@@ -74,12 +74,6 @@ function envRotation(hall: HallKey): [number, number, number] {
   return [0, Math.atan2(-centre[2], centre[0]), 0];
 }
 
-function Ready({ onReady }: { onReady: () => void }) {
-  // Mounted inside Suspense, so it runs once the model and map are in.
-  useState(() => requestAnimationFrame(() => requestAnimationFrame(onReady)));
-  return null;
-}
-
 /** The live product over the rendered hall. Loaded only when a product is focused. */
 export default function FocusCanvas({
   hall,
@@ -135,8 +129,14 @@ export default function FocusCanvas({
           files={renderUrls.env(hall)}
           environmentRotation={envRotation(hall)}
         />
-        <FocusedProduct shape={shape} frame={frame} stage={stage} />
-        <Ready onReady={onReady} />
+        {/* Ready is reported from inside the product's own boundary, so it
+            waits for the model as well as the lighting. */}
+        <FocusedProduct
+          shape={shape}
+          frame={frame}
+          stage={stage}
+          onReady={onReady}
+        />
       </Suspense>
     </Canvas>
   );

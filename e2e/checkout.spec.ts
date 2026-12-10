@@ -19,7 +19,10 @@ const ordersNamed = async (name: string) => {
   return data;
 };
 
-test.afterAll(() => deleteTestOrders(created));
+test.afterAll(async () => {
+  test.setTimeout(120_000);
+  await deleteTestOrders(created);
+});
 
 test.beforeEach(async ({ page }) => {
   // Each test is its own visitor, so the order limit per address holds apart.

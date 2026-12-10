@@ -19,7 +19,11 @@ const PNG = Buffer.from(
 );
 const created: string[] = [];
 
-test.afterAll(() => deleteTestOrders(created));
+test.afterAll(async () => {
+  // Several orders and files, each a round trip to the database.
+  test.setTimeout(120_000);
+  await deleteTestOrders(created);
+});
 
 // Sending a proof makes several round trips to the database and returns the
 // re-rendered page, which takes a few seconds from a machine far from it.
@@ -214,6 +218,8 @@ test("a renamed file that is not an image is refused", async ({ page }) => {
 });
 
 test("a stopped upload can be retried", async ({ page }) => {
+  // Two uploads and several round trips to the database.
+  test.slow();
   const order = await mobileMoneyOrder();
   await page.goto(`/fr/order/${order.token}`);
   let attempts = 0;

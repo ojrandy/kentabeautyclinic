@@ -2,6 +2,8 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./e2e",
+  // Removes test orders left in the development database by an interrupted run.
+  globalTeardown: "./e2e/global-teardown.ts",
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 2 : 0,
   // Each browser renders the 3D showroom in software, which is heavy.
