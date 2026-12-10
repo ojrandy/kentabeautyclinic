@@ -40,4 +40,4 @@ export type LocalisedSet = {
   }[];
 };
 
-export type { AddToCart, CartItem } from "@/types/cart";
+export type { AddOutcome, AddToCart, CartItem } from "@/types/cart";

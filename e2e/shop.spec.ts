@@ -127,7 +127,9 @@ test("a product page switches sizes and prices", async ({ page }) => {
   await page.getByText("Big size").click();
   await expect(price).toContainText("20,000 FCFA");
   await page.getByRole("button", { name: "Add to cart" }).click();
-  await expect(page.getByText("Online ordering opens soon")).toBeVisible();
+  await expect(
+    page.getByRole("status").filter({ hasText: "Added" }),
+  ).toBeVisible();
 });
 
 test("adults-only products and sets show their precautions first", async ({

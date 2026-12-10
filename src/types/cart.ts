@@ -1,4 +1,6 @@
-/** What goes into the cart, from the showroom or the shop. The cart itself arrives in 3.4. */
+import type { Pair } from "./catalogue";
+
+/** What an add button hands to the cart, from the showroom or the shop. */
 export type CartItem =
   | {
       kind: "variant";
@@ -16,4 +18,42 @@ export type CartItem =
       priceXaf: number;
     };
 
-export type AddToCart = (item: CartItem, quantity: number) => void;
+/**
+ * What adding did. `capped` means the line reached the most one order takes,
+ * `full` that the cart holds as many different items as it can.
+ */
+export type AddOutcome = {
+  status: "added" | "capped" | "full";
+  /** How many of this item are now in the cart. */
+  quantity: number;
+};
+
+export type AddToCart = (item: CartItem, quantity: number) => AddOutcome;
+
+/**
+ * One line as the browser stores it: an ID and a quantity. `seenPriceXaf` is
+ * the price the visitor last saw, kept only to say when it changed. It is never
+ * sent to the server or used in a total.
+ */
+export type CartLine = {
+  kind: "variant" | "set";
+  id: string;
+  quantity: number;
+  seenPriceXaf?: number;
+};
+
+/** A line's name, price and availability, loaded from the server. */
+export type CartLineInfo =
+  | {
+      kind: "variant" | "set";
+      id: string;
+      status: "available" | "sold_out" | "unpriced";
+      slug: string;
+      name: Pair;
+      /** Null for a set. */
+      size: Pair | null;
+      priceXaf: number | null;
+      image: { url: string; alt: Pair } | null;
+    }
+  /** No longer sold: the product, size or set was taken off sale. */
+  | { kind: "variant" | "set"; id: string; status: "gone" };

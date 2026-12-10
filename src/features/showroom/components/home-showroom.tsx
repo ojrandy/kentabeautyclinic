@@ -1,10 +1,9 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-import { useCallback, type ReactNode } from "react";
-import { showToast } from "@/components/ui/toast";
+import type { ReactNode } from "react";
+import { useCart } from "@/lib/cart/store";
 import type { HallKey } from "../halls";
-import type { AddToCart, LocalisedProduct, LocalisedSet } from "../types";
+import type { LocalisedProduct, LocalisedSet } from "../types";
 import { Editorial } from "./editorial";
 import type { LocalisedZone } from "./hall-content";
 import { Showroom } from "./showroom";
@@ -26,11 +25,9 @@ export function HomeShowroom({
   hallCounts,
   treatments,
 }: Props) {
-  const t = useTranslations("showroom");
-  // The cart arrives in 3.4; until then adding says how to order.
-  const onAddToCart = useCallback<AddToCart>(() => {
-    showToast({ tone: "info", title: t("cartSoon") });
-  }, [t]);
+  // Adding only changes the cart. The panel says so beside the button, and the
+  // cart opens over the scene on request, so the showroom never moves.
+  const onAddToCart = useCart((state) => state.add);
   return (
     <>
       <Showroom

@@ -2,7 +2,8 @@
 
 import { MessageCircle, Phone, ShoppingBag } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { AddedNote } from "@/components/catalogue/added-note";
 import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Sheet } from "@/components/ui/sheet";
@@ -11,7 +12,7 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 import { formatXaf } from "@/lib/utils/money";
 import { whatsappUrl } from "@/lib/utils/whatsapp";
-import type { AddToCart, LocalisedSet } from "../types";
+import type { AddOutcome, AddToCart, LocalisedSet } from "../types";
 
 /** A delivery zone in the visitor's language. */
 export type LocalisedZone = {
@@ -66,6 +67,7 @@ export function SetCards({
   const t = useTranslations("hallContent");
   const showroom = useTranslations("showroom");
   const locale = useLocale() === "fr" ? "fr" : "en";
+  const [added, setAdded] = useState<{ id: string; outcome: AddOutcome }>();
   return (
     <ul className={cn("grid gap-4", large && "sm:grid-cols-2 xl:grid-cols-4")}>
       {sets.map((set) => (
@@ -121,24 +123,33 @@ export function SetCards({
             </ul>
           </div>
           {set.inStock ? (
-            <Button
-              size="sm"
-              onClick={() =>
-                onAddToCart(
-                  {
-                    kind: "set",
-                    setId: set.id,
-                    slug: set.slug,
-                    name: set.name,
-                    priceXaf: set.priceXaf,
-                  },
-                  1,
-                )
-              }
-            >
-              <ShoppingBag aria-hidden className="size-4" />
-              {t("sets.add")}
-            </Button>
+            <>
+              <Button
+                size="sm"
+                onClick={() =>
+                  setAdded({
+                    id: set.id,
+                    outcome: onAddToCart(
+                      {
+                        kind: "set",
+                        setId: set.id,
+                        slug: set.slug,
+                        name: set.name,
+                        priceXaf: set.priceXaf,
+                      },
+                      1,
+                    ),
+                  })
+                }
+              >
+                <ShoppingBag aria-hidden className="size-4" />
+                {t("sets.add")}
+              </Button>
+              <AddedNote
+                outcome={added?.id === set.id ? added.outcome : null}
+                className="-mt-1"
+              />
+            </>
           ) : (
             <p className="rounded-control bg-mint px-3 py-2 text-sm font-semibold text-forest">
               {showroom("backSoon")}

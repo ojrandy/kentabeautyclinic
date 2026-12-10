@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { CartButton } from "./cart-button";
 import { LanguageSwitch } from "./language-switch";
 import { Logo } from "./logo";
 import { MainNav } from "./main-nav";
@@ -27,6 +28,7 @@ export function SiteHeader() {
           </Link>
           <MainNav layout="row" className="max-lg:hidden" />
           <LanguageSwitch className="max-lg:hidden" />
+          <CartButton />
           <MobileMenu className="-mr-2 lg:hidden" />
         </div>
       </header>

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Toaster } from "@/components/ui/toast";
+import { CartDrawer } from "@/features/cart/components/cart-drawer";
 import { routing } from "@/i18n/routing";
 
 type Props = {
@@ -22,6 +23,7 @@ export default async function SiteLayout({ children, params }: Props) {
       <SiteHeader />
       {children}
       <SiteFooter />
+      <CartDrawer />
       <Toaster />
     </div>
   );

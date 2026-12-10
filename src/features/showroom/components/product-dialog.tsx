@@ -13,12 +13,14 @@ import {
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
+import { AddedNote } from "@/components/catalogue/added-note";
 import { ProductDetails } from "@/components/catalogue/product-details";
 import { Button, IconButton } from "@/components/ui/button";
+import { MAX_QUANTITY } from "@/lib/cart/lines";
 import { cn } from "@/lib/utils/cn";
 import { formatXaf } from "@/lib/utils/money";
 import { useFocus } from "../store";
-import type { AddToCart, LocalisedProduct } from "../types";
+import type { AddOutcome, AddToCart, LocalisedProduct } from "../types";
 
 type Props = {
   product: LocalisedProduct | null;
@@ -67,6 +69,7 @@ export function ProductDialog({
   // The second click of a double click lands here. It must not close the panel.
   const openedAt = useRef(0);
   const [quantity, setQuantity] = useState(1);
+  const [outcome, setOutcome] = useState<AddOutcome | null>(null);
   const open = product !== null;
 
   useEffect(() => {
@@ -85,6 +88,7 @@ export function ProductDialog({
   if (product?.key !== quantityFor) {
     setQuantityFor(product?.key);
     setQuantity(1);
+    setOutcome(null);
   }
 
   return (
@@ -292,9 +296,9 @@ export function ProductDialog({
                   <IconButton
                     label={t("increase")}
                     icon={<Plus aria-hidden className="size-5" />}
-                    disabled={quantity >= 20}
+                    disabled={quantity >= MAX_QUANTITY}
                     onClick={() =>
-                      setQuantity((value) => Math.min(20, value + 1))
+                      setQuantity((value) => Math.min(MAX_QUANTITY, value + 1))
                     }
                   />
                 </div>
@@ -302,16 +306,18 @@ export function ProductDialog({
               <Button
                 className="flex-1"
                 onClick={() =>
-                  onAddToCart(
-                    {
-                      kind: "variant",
-                      variantId: product.variantId,
-                      slug: product.slug,
-                      name: product.name,
-                      size: product.size,
-                      priceXaf: product.priceXaf,
-                    },
-                    quantity,
+                  setOutcome(
+                    onAddToCart(
+                      {
+                        kind: "variant",
+                        variantId: product.variantId,
+                        slug: product.slug,
+                        name: product.name,
+                        size: product.size,
+                        priceXaf: product.priceXaf,
+                      },
+                      quantity,
+                    ),
                   )
                 }
               >
@@ -319,6 +325,7 @@ export function ProductDialog({
                 {t("addToCart")}
               </Button>
             </div>
+            <AddedNote outcome={outcome} className="mt-3" />
 
             <ProductDetails content={product} className="mt-6" />
           </div>

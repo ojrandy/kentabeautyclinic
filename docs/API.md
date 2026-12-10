@@ -13,6 +13,7 @@ Server actions are for our own UI. Route handlers are for other callers. This is
 
 | Action | Input | Result |
 |---|---|---|
+| `loadCartLines` | Cart lines as kind (`variant` or `set`) and ID, at most 30 | Each line's status (`available`, `sold_out`, `unpriced`, `gone`), name, size, price and photo, from the cached public catalogue |
 | `createOrder` | Items as variant or set ID and quantity, customer, zone ID, address, method, idempotency key, locale | Order number and private order link |
 | `createProofUpload` | Order token, file type, file size | Signed upload URL and path |
 | `submitPaymentProof` | Order token, transaction ID, path | New order status |
@@ -21,7 +22,7 @@ Server actions are for our own UI. Route handlers are for other callers. This is
 - The order token is `HMAC-SHA256(ORDER_LINK_SECRET, idempotency key)`, and the database stores only its SHA-256 hash. A retry and a later email can then rebuild the same link without storing it. Add `ORDER_LINK_SECRET` in 3.5.
 - Cash on delivery is refused where the zone does not allow it. Mobile money is refused if the method has no active account.
 - Screenshots go directly to private storage, so they do not pass through the server function's body limit. The server then checks the real file type and size before accepting the proof.
-- All three are rate limited. Limits are in [SECURITY.md](SECURITY.md).
+- The three order actions are rate limited. Limits are in [SECURITY.md](SECURITY.md). `loadCartLines` needs no limit: it changes nothing and reads only the cached catalogue.
 
 ## Admin actions
 

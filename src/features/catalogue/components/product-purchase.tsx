@@ -6,21 +6,15 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button, IconButton } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
+import { AddedNote } from "@/components/catalogue/added-note";
 import { RadioCard, RadioCardGroup } from "@/components/ui/radio-card";
-import { showToast } from "@/components/ui/toast";
 import type { Locale } from "@/i18n/routing";
+import { MAX_QUANTITY } from "@/lib/cart/lines";
+import { useCart } from "@/lib/cart/store";
 import { formatXaf } from "@/lib/utils/money";
 import { whatsappUrl } from "@/lib/utils/whatsapp";
-import type { AddToCart, CartItem } from "@/types/cart";
+import type { AddOutcome, CartItem } from "@/types/cart";
 import type { CatalogueVariant } from "@/types/catalogue";
-
-const MAX_QUANTITY = 20;
-
-/** The cart arrives in 3.4; until then adding says how to order. */
-export function useAddToCart(): AddToCart {
-  const t = useTranslations("product");
-  return () => showToast({ tone: "info", title: t("cartSoon") });
-}
 
 function Quantity({
   value,
@@ -70,8 +64,9 @@ export function BuyRow({
   addLabel?: string;
 }) {
   const t = useTranslations("product");
-  const addToCart = useAddToCart();
+  const addToCart = useCart((state) => state.add);
   const [quantity, setQuantity] = useState(1);
+  const [outcome, setOutcome] = useState<AddOutcome | null>(null);
 
   if (!item || unavailable) {
     return (
@@ -103,15 +98,18 @@ export function BuyRow({
   }
 
   return (
-    <div className="flex flex-wrap items-end gap-3">
-      <Quantity value={quantity} onChange={setQuantity} />
-      <Button
-        className="min-w-48 flex-1"
-        onClick={() => addToCart(item, quantity)}
-      >
-        <ShoppingBag aria-hidden className="size-5" />
-        {addLabel ?? t("addToCart")}
-      </Button>
+    <div className="grid gap-3">
+      <div className="flex flex-wrap items-end gap-3">
+        <Quantity value={quantity} onChange={setQuantity} />
+        <Button
+          className="min-w-48 flex-1"
+          onClick={() => setOutcome(addToCart(item, quantity))}
+        >
+          <ShoppingBag aria-hidden className="size-5" />
+          {addLabel ?? t("addToCart")}
+        </Button>
+      </div>
+      <AddedNote outcome={outcome} />
     </div>
   );
 }

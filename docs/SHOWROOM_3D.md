@@ -381,7 +381,7 @@ The glass on the focused product makes the GPU draw the scene a second time, so 
 - The pins are taken away while a product is out, so closing hands focus back to the pin that opened it, once the product is on the shelf.
 - The pins and the drift come back only after the dialog's own `close` event, and the hall layer's style is touched then. Chrome can otherwise keep the modal's inertness on the animated hall layer, which leaves the pins unable to take focus.
 - The still tier shows a rendered photo of the product in the panel. Stills come from `npm run models`.
-- Not built yet: depth blur on capable desktops, and the small copy flying into the bag on add to cart (with the cart, 3.4).
+- Not built yet: depth blur on capable desktops, and the small copy flying into the bag on add to cart. On wide screens the product panel covers the header's bag, so the flight needs somewhere visible to land first.
 
 The focused product is live, with physically based materials and an environment map. Use transmission only on the focused product.
 
@@ -431,7 +431,7 @@ Built in 3.2 on 9 December 2026.
 - **Product list.** Each hall's words carry a list of its products for keyboards and screen readers. It is hidden until it takes focus, then shows over the hall.
 - **Space.** Where the words must go compact, their buttons keep to one row that scrolls sideways. Each form's height is remembered per hall, so the choice of place settles and does not flicker.
 - **Editorial page** after the tour (`components/editorial.tsx`): the story, the four sets as large cards, treatments, Buea delivery and WhatsApp. The row of figures waits for open question 14. Not built: the showroom shrinking into the top of the page as the editorial page arrives.
-- **Cart.** Adding a product or set calls `onAddToCart` with a `CartItem`; until 3.4 it shows how to order on WhatsApp.
+- **Cart.** Adding a product or set calls `onAddToCart` with a `CartItem`, which only changes the stored cart. The panel or set card says "Added" beside the button with a "View cart" button that opens the cart drawer over the panel; Escape returns to the panel. The address, view and scroll do not change (`e2e/cart.spec.ts`).
 
 ## Budgets
 

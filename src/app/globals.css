@@ -105,3 +105,13 @@
     transform: none;
   }
 }
+
+/* Cart badge: the count grows briefly when something is added. */
+@keyframes cart-pop {
+  from {
+    transform: scale(1.5);
+  }
+  to {
+    transform: none;
+  }
+}

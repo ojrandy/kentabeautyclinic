@@ -5,7 +5,7 @@ The project's memory between sessions. Read it first and update it last.
 ## Now
 
 - **Stage:** Day 3 started. The home page showroom works end to end: the closed building, the roof lift, the showroom with hall cards, nine halls with pins and drift, the live product over its render, the scroll tour, the address and the still tier. See "Levels and tour, as built" in [SHOWROOM_3D.md](SHOWROOM_3D.md).
-- **Next:** Prompt 3.4 (cart). The shop's add buttons call the same `AddToCart` callback as the showroom and say "coming soon" until then. The Day 1 and Day 2 gates are still open: show the client the home page at 390 and 1440 px.
+- **Next:** Prompt 3.5 (checkout). The cart is built: the drawer, `/cart`, and add buttons in the showroom, shop, product and set pages. "Go to checkout" links to `/checkout`, which 3.5 builds; it reads the lines from `useCart` in `lib/cart/store.ts` and should call `clear()` after an order is saved. The Day 1 and Day 2 gates are still open: show the client the home page at 390 and 1440 px.
 - **Changed on 5 December:** the home page is now a flagship showroom with nine halls, three levels (showroom, hall, product) and a guided scroll tour, built from renders with only the focused product live. Day 2 and Day 3 prompts are rewritten. See [SHOWROOM_3D.md](SHOWROOM_3D.md).
 - **Changed on 9 December:** each hall now opens a live 3D display shelf ("Hold the shelf in 3D"), because the products in the hall renders were too small to read and could not be turned. Seven of the ten priced showcase products now have descriptions. See "3D display shelf, as built" in [SHOWROOM_3D.md](SHOWROOM_3D.md).
 - **Database:** the Supabase project `kentabeautyclinic` is linked, migrated and checked. It is the live project, used for development until launch and wiped before it (DEPLOYMENT step 3). It holds the seeded catalogue: 28 products (26 for sale), 4 sets, 3 zones and 14 photos. Public sign-up is off.
@@ -35,7 +35,7 @@ The project's memory between sessions. Read it first and update it last.
 - [x] 3.1 Showroom levels and tour
 - [x] 3.2 Hall content, sets, treatments and editorial page
 - [x] 3.3 Shop and product pages
-- [ ] 3.4 Cart
+- [x] 3.4 Cart
 - [ ] 3.5 Checkout
 - [ ] 3.6 Order page and payment proof
 
@@ -146,23 +146,33 @@ The project's memory between sessions. Read it first and update it last.
 | 2026-12-10 | Unpriced or sold-out sizes stay listed and selectable, with a WhatsApp link in place of the add button | Visitors see the full range and can still ask |
 | 2026-12-10 | Browser tests press the buttons in a hall's words from the keyboard (`pressHallButton`), not with a click | The buttons drift with the render; Playwright's click waits for them to hold still, and on a busy machine it timed out or scrolled the page to another tour stop. Visitors are not affected: clicking or tabbing to them never scrolls |
 | 2026-12-10 | `/shop/sets` redirects to `/shop?category=sets`; each set has `/shop/sets/<slug>` | Sets are a shop filter, as the routine table's "See all" link already assumed |
+| 2026-12-10 | The stored cart line keeps `seenPriceXaf` beside the ID and quantity | Prompt 3.4 asks both to store only IDs and quantities and to say when a price changed; the second needs the price the visitor saw. It is never sent to the server or used in a total |
+| 2026-12-10 | The cart store is in `lib/cart`, not `features/cart` | The shop, the showroom and checkout all add to or read it, and features may not import each other |
+| 2026-12-10 | Adding says "Added" beside the button with "View cart", everywhere, instead of opening the drawer | Opening the drawer over the showroom would disturb the scene, and toasts are hidden under open dialogs; one behaviour everywhere |
+| 2026-12-10 | At most 20 of one item and 30 different items in a cart | 20 matches the add buttons; 30 stays under `create_order`'s 50 lines |
+| 2026-12-10 | Sold-out, unpriced and withdrawn items stay in the cart, marked, out of the subtotal, and block checkout until removed | The visitor sees what happened instead of an item vanishing |
 
 Questions for the client are listed in [CONTENT.md](CONTENT.md#open-questions).
 
 ## Known issues
 
+- "Go to checkout" leads to a 404 until 3.5 builds `/checkout`.
 - Header and footer links to Services, About and Contact return 404 until 5.1 builds those pages. Their prefetches also keep a page from reaching "network idle" in tests.
 - In development, opening a draft product logs React's "cannot have a negative time stamp" performance error from `notFound()`. The production build is clean, and a test checks it.
 - The live product looks a little paler than its render in the dark glow oil room. Elsewhere it matches.
 - Opening a link with `?hall=` shows the closed building for a moment before the hall.
 - The 3D shelf's marble shows stair-stepped gold veins up close: the baked shelf texture is 2048 px for the whole unit. A sharper bake would fix it.
 - The live product over a hall render reports itself ready before its model has loaded (`Ready` in `scene/focus-canvas.tsx` runs during render). The 3D shelf had the same fault and now waits in an effect; the hall's focus should do the same.
-- Not built yet: depth blur on capable desktops, and the copy flying into the bag (with the cart, 3.4).
+- Not built yet: depth blur on capable desktops, and the copy flying into the bag. On wide screens the product panel covers the header's bag, so the flight needs a visible landing place first.
+- Without JavaScript the cart page shows its loading state, because the cart lives in the browser. Nothing can be added without JavaScript either.
+- Local browser tests: Playwright reuses any server already on port 3000, including `next dev`, where the draft-product test fails on the known development-only error. Stop it, or run against `next start` on another port.
 - `npm audit` reports 4 moderate issues under `@gltf-transform/cli`. It is a development tool and is not shipped. The suggested fix is a downgrade to an old major version.
 
 ## Log
 
 Newest first. One short entry per task: what changed, how it was checked, what is left.
+
+- **2026-12-10, 3.4:** Built the cart. The browser stores only kinds, IDs, quantities and the price last seen (`lib/cart`); `loadCartLines` loads names, sizes, prices, photos and availability from the cached catalogue in the visitor's language. Added the cart drawer (mounted in the site layout), the `/cart` page (not indexed), a header cart link with a count, quantity steppers within 20, remove with undo in place, a subtotal from server prices only, a notice and "Was" price when a price changed, and marked lines for sold-out, unpriced and withdrawn items that stay out of the subtotal and hold back checkout. Connected add in the showroom panel, the 3D shelf, the set cards in the routine table and editorial page, product pages and set pages, each with "Added" and "View cart" beside the button. Removed the "coming soon" messages. Found and fixed a race in repeated test runs: an add pressed before the layout's sync ran was overwritten by the stored cart; every change now reads storage first and saves at once. Checked: `npm run check` (112 unit tests, 39 new: totals, limits, damaged and old stored data, blocked storage, the race, other tabs, the resolver and the input schema), 18 new browser tests on the production build (adding, quantities, undo, reload, language switch, a second tab, sets, a changed price, a withdrawn item, four kinds of damaged storage on three pages, and adding in the showroom without moving the address, view or scroll), the cart tests 8 times in parallel (144 passed), the full suite (88 passed, 4 skipped by device), and screenshots of the drawer, cart page, empty cart, undo, product page and showroom panel at 390 and 1440 px in both languages. No new packages. Left: the copy flying into the bag, and checkout (3.5).
 
 - **2026-12-10, 3.3 shelf test:** Found why the 3D shelf test failed in full runs. Playwright's click on "Hold the shelf in 3D" waits for the button to hold still, but the hall text drifts with the render. On a busy machine Playwright then retried with the page scrolled to other positions, once from 2628 to 2188 px, which is the body-care stop, so the tour walked one hall back before the shelf opened. Reproduced it with a logging copy of the test. Checked that a visitor cannot hit it: tabbing to the button left the scroll unchanged in 5 of 5 runs, and the button is always on screen. The earlier timeouts in "the routine table shows the four sets" and the French panels test are the same flaw, since they click buttons in the same drifting text. Added `pressHallButton` (focus and Enter) for all six such presses. The shelf test now also checks that opening does not scroll. No app code changed. Checked: the shelf, hall content and shop tests 10 times each in parallel (330 passed, load average 15), and the full suite twice (70 passed, 4 skipped by device).
 
