@@ -150,13 +150,15 @@ async function loadCatalogue(): Promise<Catalogue> {
         inStock = false;
         return [];
       }
-      if (!toVariant(variant).inStock) inStock = false;
+      const itemInStock = toVariant(variant).inStock;
+      if (!itemInStock) inStock = false;
       return [
         {
           productSlug: product.slug,
           name: { en: product.name_en, fr: product.name_fr ?? product.name_en },
           size: { en: variant.size_label_en, fr: variant.size_label_fr },
           quantity: item.quantity,
+          inStock: itemInStock,
         },
       ];
     });

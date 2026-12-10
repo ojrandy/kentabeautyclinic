@@ -65,6 +65,7 @@ src/
   app/api/          Route handlers, only for callers that are not our own UI
   components/ui/    Generic primitives with no business logic
   components/layout/ Header, footer, language switch
+  components/catalogue/ Product pieces shared by the shop and the showroom (product details)
   features/         showroom, catalogue, cart, checkout, orders, treatments, admin
   emails/           Email templates
   i18n/             Routing and navigation helpers
@@ -80,7 +81,10 @@ src/
 - A feature may hold `components/`, `server/`, `schemas.ts`, `store.ts` and `types.ts`. Create them when needed.
 - Features import from `components`, `lib`, `config` and `types`. If two features need the same thing, move it to one of those.
 - `features/showroom` receives product data as props and calls the cart. It never queries the database. Its hall list and the generated tap areas are its only other data.
-- `features/catalogue/queries.ts` reads the public catalogue with the cookie-free client in `lib/supabase/public.ts`, cached with `unstable_cache` under the `catalogue` tag. Its types are in `src/types/catalogue.ts`, so other features can use them.
+- `features/catalogue/server/queries.ts` reads the public catalogue with the cookie-free client in `lib/supabase/public.ts`, cached with `unstable_cache` under the `catalogue` tag. Its types are in `src/types/catalogue.ts`, so other features can use them.
+- `features/catalogue/shop.ts` holds the shop's filtering, search, sorting and counts as plain functions. `filterCounts` gives the numbers on the shop's category links and on the showroom's "See all" cards, so they always agree.
+- `ProductDetails` in `components/catalogue` is the one details block (adults-only notice, benefits, use, precautions, ingredients) for the shop's product page and the showroom panel.
+- Cart item types are in `src/types/cart.ts`. The shop and the showroom both add to the cart through the `AddToCart` callback; until 3.4 it shows a "coming soon" message.
 - A feature that shows another feature's component receives it as a prop from the route: the home page passes the treatment list into the showroom.
 - Files that use secrets start with `import "server-only"`.
 - Three.js code loads only on the home page, through a client-only dynamic import, and only when a product is first focused or about to be. The showroom views themselves are images and video.
@@ -90,3 +94,7 @@ src/
 - Pages are Server Components unless they need interaction.
 - Cache Components is switched off, so follow `node_modules/next/dist/docs/app/guides/caching-without-cache-components.md`.
 - Catalogue pages are cached and revalidated when an admin saves a change. Order and admin pages are always dynamic.
+- `/shop` keeps its filters in the address (`category`, `q`, `sort`), so it renders per request from the cached catalogue. Its search is a plain GET form that JavaScript enhances.
+- `/shop/[slug]` and `/shop/sets/[slug]` are prerendered with `generateStaticParams` and refresh every five minutes. A product added later renders on its first visit. Draft and archived products are not in the catalogue, so they return a real 404.
+- Only the shop list has a `loading.tsx`, inside the `(list)` route group. A loading boundary above the product pages would start streaming first, and `notFound()` and `redirect()` would then answer 200.
+- Server Components that get no `params` (such as `not-found.tsx`) must not call next-intl's server functions. Without `setRequestLocale` they read the headers, which makes the whole route dynamic. The shop's not-found page is a client component for this reason.

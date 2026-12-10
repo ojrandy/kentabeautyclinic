@@ -22,6 +22,7 @@ export type LocalisedProduct = {
   precautions?: string;
   /** Only when the client has confirmed the real formula. */
   ingredients?: string;
+  adultsOnly: boolean;
 };
 
 /** A set from the routine table, in the visitor's language. */
@@ -39,22 +40,4 @@ export type LocalisedSet = {
   }[];
 };
 
-/** What goes into the cart. The cart itself arrives in 3.4. */
-export type CartItem =
-  | {
-      kind: "variant";
-      variantId: string;
-      slug: string;
-      name: string;
-      size: string;
-      priceXaf: number;
-    }
-  | {
-      kind: "set";
-      setId: string;
-      slug: string;
-      name: string;
-      priceXaf: number;
-    };
-
-export type AddToCart = (item: CartItem, quantity: number) => void;
+export type { AddToCart, CartItem } from "@/types/cart";

@@ -12,7 +12,8 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { ProductDetails } from "@/components/catalogue/product-details";
 import { Button, IconButton } from "@/components/ui/button";
 import { cn } from "@/lib/utils/cn";
 import { formatXaf } from "@/lib/utils/money";
@@ -41,15 +42,6 @@ const turnFocused = (spin: number, tilt?: number) =>
   useFocus.getState().turn(spin, tilt);
 
 const DRAG = 0.012;
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="border-t border-line pt-4">
-      <h3 className="mb-2 font-semibold text-forest">{title}</h3>
-      {children}
-    </section>
-  );
-}
 
 /**
  * The product panel. A native modal dialog, so focus stays inside it and returns
@@ -328,32 +320,7 @@ export function ProductDialog({
               </Button>
             </div>
 
-            <div className="mt-6 grid gap-4">
-              {product.benefits && product.benefits.length > 0 && (
-                <Section title={t("benefits")}>
-                  <ul className="grid list-disc gap-1 pl-5">
-                    {product.benefits.map((benefit) => (
-                      <li key={benefit}>{benefit}</li>
-                    ))}
-                  </ul>
-                </Section>
-              )}
-              {product.usage && (
-                <Section title={t("usage")}>
-                  <p>{product.usage}</p>
-                </Section>
-              )}
-              {product.precautions && (
-                <Section title={t("precautions")}>
-                  <p>{product.precautions}</p>
-                </Section>
-              )}
-              {product.ingredients && (
-                <Section title={t("ingredients")}>
-                  <p className="text-sm text-muted">{product.ingredients}</p>
-                </Section>
-              )}
-            </div>
+            <ProductDetails content={product} className="mt-6" />
           </div>
         </aside>
       )}

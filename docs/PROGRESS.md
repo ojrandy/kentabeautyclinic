@@ -5,7 +5,7 @@ The project's memory between sessions. Read it first and update it last.
 ## Now
 
 - **Stage:** Day 3 started. The home page showroom works end to end: the closed building, the roof lift, the showroom with hall cards, nine halls with pins and drift, the live product over its render, the scroll tour, the address and the still tier. See "Levels and tour, as built" in [SHOWROOM_3D.md](SHOWROOM_3D.md).
-- **Next:** Prompt 3.3 (shop and product pages). Its category filter must use the same counts as the halls' "See all" cards. The Day 1 and Day 2 gates are still open: show the client the home page at 390 and 1440 px.
+- **Next:** Prompt 3.4 (cart). The shop's add buttons call the same `AddToCart` callback as the showroom and say "coming soon" until then. The Day 1 and Day 2 gates are still open: show the client the home page at 390 and 1440 px.
 - **Changed on 5 December:** the home page is now a flagship showroom with nine halls, three levels (showroom, hall, product) and a guided scroll tour, built from renders with only the focused product live. Day 2 and Day 3 prompts are rewritten. See [SHOWROOM_3D.md](SHOWROOM_3D.md).
 - **Changed on 9 December:** each hall now opens a live 3D display shelf ("Hold the shelf in 3D"), because the products in the hall renders were too small to read and could not be turned. Seven of the ten priced showcase products now have descriptions. See "3D display shelf, as built" in [SHOWROOM_3D.md](SHOWROOM_3D.md).
 - **Database:** the Supabase project `kentabeautyclinic` is linked, migrated and checked. It is the live project, used for development until launch and wiped before it (DEPLOYMENT step 3). It holds the seeded catalogue: 28 products (26 for sale), 4 sets, 3 zones and 14 photos. Public sign-up is off.
@@ -34,7 +34,7 @@ The project's memory between sessions. Read it first and update it last.
 **Day 3: showroom and shop**
 - [x] 3.1 Showroom levels and tour
 - [x] 3.2 Hall content, sets, treatments and editorial page
-- [ ] 3.3 Shop and product pages
+- [x] 3.3 Shop and product pages
 - [ ] 3.4 Cart
 - [ ] 3.5 Checkout
 - [ ] 3.6 Order page and payment proof
@@ -139,11 +139,20 @@ The project's memory between sessions. Read it first and update it last.
 | 2026-12-09 | Closing a product goes Back, and closes in place if no `popstate` arrives within 500 ms | A Back can be dropped when another history change lands at the same moment |
 | 2026-12-09 | The pins and drift wait for the product panel's `close` event, which also touches the hall layer's style | Chrome kept the modal's inertness on the animated layer, so the pins could not take focus |
 
+| 2026-12-10 | Shop filters, search and sort live in the address (`category`, `q`, `sort`); "Recommended" puts products for sale first | Shareable links and Back; nothing sold out at the top by default |
+| 2026-12-10 | Search matches product and category names in both languages, ignoring accents and case | A French name works on /en, and "creme" finds "Crème" |
+| 2026-12-10 | Product and set pages are prerendered; only the shop list has a loading skeleton | A loading boundary above them turned 404s and redirects into 200s |
+| 2026-12-10 | Adults-only products show their precautions in a warning box above the benefits; a set lists the adults-only products it contains | Prompt 3.3: show precautions clearly; the Half-Cast set holds three such products |
+| 2026-12-10 | Unpriced or sold-out sizes stay listed and selectable, with a WhatsApp link in place of the add button | Visitors see the full range and can still ask |
+| 2026-12-10 | Browser tests press the buttons in a hall's words from the keyboard (`pressHallButton`), not with a click | The buttons drift with the render; Playwright's click waits for them to hold still, and on a busy machine it timed out or scrolled the page to another tour stop. Visitors are not affected: clicking or tabbing to them never scrolls |
+| 2026-12-10 | `/shop/sets` redirects to `/shop?category=sets`; each set has `/shop/sets/<slug>` | Sets are a shop filter, as the routine table's "See all" link already assumed |
+
 Questions for the client are listed in [CONTENT.md](CONTENT.md#open-questions).
 
 ## Known issues
 
-- Header and footer links to Shop, Services, About and Contact return 404 until 3.3 and 5.1 build those pages.
+- Header and footer links to Services, About and Contact return 404 until 5.1 builds those pages. Their prefetches also keep a page from reaching "network idle" in tests.
+- In development, opening a draft product logs React's "cannot have a negative time stamp" performance error from `notFound()`. The production build is clean, and a test checks it.
 - The live product looks a little paler than its render in the dark glow oil room. Elsewhere it matches.
 - Opening a link with `?hall=` shows the closed building for a moment before the hall.
 - The 3D shelf's marble shows stair-stepped gold veins up close: the baked shelf texture is 2048 px for the whole unit. A sharper bake would fix it.
@@ -154,6 +163,10 @@ Questions for the client are listed in [CONTENT.md](CONTENT.md#open-questions).
 ## Log
 
 Newest first. One short entry per task: what changed, how it was checked, what is left.
+
+- **2026-12-10, 3.3 shelf test:** Found why the 3D shelf test failed in full runs. Playwright's click on "Hold the shelf in 3D" waits for the button to hold still, but the hall text drifts with the render. On a busy machine Playwright then retried with the page scrolled to other positions, once from 2628 to 2188 px, which is the body-care stop, so the tour walked one hall back before the shelf opened. Reproduced it with a logging copy of the test. Checked that a visitor cannot hit it: tabbing to the button left the scroll unchanged in 5 of 5 runs, and the button is always on screen. The earlier timeouts in "the routine table shows the four sets" and the French panels test are the same flaw, since they click buttons in the same drifting text. Added `pressHallButton` (focus and Enter) for all six such presses. The shelf test now also checks that opening does not scroll. No app code changed. Checked: the shelf, hall content and shop tests 10 times each in parallel (330 passed, load average 15), and the full suite twice (70 passed, 4 skipped by device).
+
+- **2026-12-10, 3.3:** Built `/shop` with category links that show the same counts as the halls' "See all" cards (`filterCounts`, now shared with the home page), search in both languages, four sorts, filters in the address, a GET form that works before the bundles load, and empty, loading, error and not-found states in both languages. Built `/shop/[slug]` (photos or a "Photo coming soon" space, sizes with their prices, sold-out and unpriced sizes with a WhatsApp link, quantity, details, related products) and `/shop/sets/[slug]` (photos of the contents, price, contents with links, adults-only warning). Moved the query to `features/catalogue/server/`, added per-item stock to set contents, moved the cart types to `src/types/cart.ts`, and made `ProductDetails` the one details block for the shop and the showroom panel, with the adults-only precautions in a warning box. Product photos are served through `next/image` from Supabase Storage (`next.config.ts`). Found and fixed two problems on the way: a loading boundary that made 404s answer 200, and a server-side not-found page that made every product page dynamic. Checked: `npm run check` (73 unit tests, 13 of them new), 22 new browser tests on the production build (no Three.js, real 404s for drafts and unknown sets in both languages, no missing strings, filters and Back, search and sort surviving a reload, size switching, adults-only notices, the `/shop/sets` redirect), and screenshots of every page and state at 390 and 1440 px in both languages. No new packages. Left: the shelf test under Known issues, photos for 16 products (question 8), and the cart (3.4).
 
 - **2026-12-09, 3.2:** Connected the showroom to the database: a cached public catalogue query, showroom keys and `--large` sizes mapped from it, and the sample data deleted. Sold-out products say "Back soon" and offer others from the hall; "See all" counts come from the categories and sets. Added content panels for the routine table (four sets, contents, prices, add in one tap), the treatment suite (`features/treatments`, "Treatments coming soon" with a WhatsApp link in the visitor's language), the lounge (story and three compressed videos, `npm run videos`) and the counter (zones and fees, WhatsApp, phone, shop). Added the editorial page after the tour, and a keyboard and screen reader product list in every hall. At the user's request the 3D shelf now slides along one row at product height, settles on a product on narrow screens, keeps cards under their products, and frames products at about 45% of the view (from 25 to 29%). Checked: `npm run check` (60 unit tests), new browser tests (sets, French panels and WhatsApp link, lazy videos, keyboard list, editorial, a swipe that settles on the next product at the same height), the full Playwright suite (48 passed, 4 skipped by device), the tap-area tests at 360 to 1440 px in both languages run twice, and screenshots of every content hall, panel, the shelf and the editorial page at 390 and 1440 px in both languages. No new packages. Left: questions 22 and 23, the showroom shrinking into the editorial page, and the cart (3.4).
 

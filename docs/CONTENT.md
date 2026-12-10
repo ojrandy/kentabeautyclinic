@@ -60,7 +60,7 @@ The catalogue in the database was loaded from `supabase/seed/catalogue.ts` on 9 
 - Products with no flyer or label text have a name, size and price only (question 18).
 - Ingredients are copied as printed, except the Stretch Mark Repair Cream's, hidden until "Payton Fat" is explained (question 19). Lists marked "Example List" are left out: Coffee Scrub, Radiant Glow Oil, the Brightening body lotion and the Whitening Face Cream.
 - "Use prohibited by minors" on the price list sets `adults_only` on the Half-Cast lotions, the Acne Face Serum and the Whitening Face Cream.
-- 14 photos for 12 products. Products without a photo show none until the client sends one (question 8).
+- 14 photos for 12 products. Products without a photo show a plain mint space marked "Photo coming soon" in the shop until the client sends one (question 8). Set pages show the real photos of the products inside; sets have no packaging of their own.
 
 ## Claims
 

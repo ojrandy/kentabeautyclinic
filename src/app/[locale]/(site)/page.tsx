@@ -1,7 +1,8 @@
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { getCatalogue } from "@/features/catalogue/queries";
+import { getCatalogue } from "@/features/catalogue/server/queries";
+import { filterCounts } from "@/features/catalogue/shop";
 import { showroomProducts } from "@/features/showroom/catalogue";
 import { HomeShowroom } from "@/features/showroom/components/home-showroom";
 import { HALL_KEYS, HALL_LINKS, type HallKey } from "@/features/showroom/halls";
@@ -22,10 +23,7 @@ export default async function HomePage({ params }: Props) {
   const catalogue = await getCatalogue();
 
   // Each hall's "See all" count is the shop's count for the same filter.
-  const counts = new Map(
-    catalogue.categories.map((category) => [category.slug, category.count]),
-  );
-  counts.set("sets", catalogue.sets.length);
+  const counts = filterCounts(catalogue);
   const hallCounts: Partial<Record<HallKey, number>> = {};
   for (const hall of HALL_KEYS) {
     const link = HALL_LINKS[hall];

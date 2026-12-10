@@ -35,6 +35,18 @@ const pin = (page: Page, key: string) =>
 const dialog = (page: Page, name: string) => page.getByRole("dialog", { name });
 
 /**
+ * Presses a button in the hall's words from the keyboard. Those buttons drift
+ * with the render, so a Playwright click waits for them to hold still and, on
+ * a busy machine, times out or retries with the page scrolled elsewhere, which
+ * moves the tour to a neighbouring hall. A visitor's click or Tab never
+ * scrolls: the buttons are always on screen.
+ */
+async function pressHallButton(page: Page, name: string) {
+  await page.getByRole("button", { name }).focus();
+  await page.keyboard.press("Enter");
+}
+
+/**
  * Waits for the panel to finish sliding in. A click aimed at a moving button
  * can land on the stage beside it, and a click on the stage closes the panel.
  */
@@ -167,11 +179,11 @@ test.describe("3D shelf", () => {
   }) => {
     await openShowroom(page, "/en?hall=soap-bar");
     await settledOn(page, "soap-bar");
-    await page.getByRole("button", { name: "Hold the shelf in 3D" }).click();
+    const before = await page.evaluate(() => window.scrollY);
+    await pressHallButton(page, "Hold the shelf in 3D");
     const shelf = page.getByRole("dialog", { name: "The shelf in 3D" });
     await expect(shelf).toBeVisible();
-    // Taken once open: Playwright scrolls the button into view to click it.
-    const before = await page.evaluate(() => window.scrollY);
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
     // The first open compiles and downloads the shelf, which can take a while.
     await expect(shelf).toHaveAttribute("data-ready", "true", {
       timeout: 30_000,
@@ -210,7 +222,7 @@ test.describe("3D shelf sliding", () => {
     test.skip(!isMobile, "On a wide screen the whole row fits");
     await openShowroom(page, "/en?hall=face-care");
     await settledOn(page, "face-care");
-    await page.getByRole("button", { name: "Hold the shelf in 3D" }).click();
+    await pressHallButton(page, "Hold the shelf in 3D");
     const shelf = page.getByRole("dialog", { name: "The shelf in 3D" });
     await expect(shelf).toHaveAttribute("data-ready", "true", {
       timeout: 30_000,
@@ -257,7 +269,7 @@ test.describe("hall content", () => {
     await expect(
       page.getByRole("link", { name: "See all sets (4)" }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "See the four sets" }).click();
+    await pressHallButton(page, "See the four sets");
     const sets = page.getByRole("dialog", { name: "Our sets" });
     await expect(sets.locator("[data-set]")).toHaveCount(4);
     await expect(sets.locator('[data-set="half-cast-set"]')).toContainText(
@@ -275,7 +287,7 @@ test.describe("hall content", () => {
   }) => {
     await openShowroom(page, "/fr?hall=treatments");
     await settledOn(page, "treatments");
-    await page.getByRole("button", { name: "Réserver un soin" }).click();
+    await pressHallButton(page, "Réserver un soin");
     const soins = page.getByRole("dialog", { name: "Soins" });
     await expect(soins).toContainText("Les soins arrivent bientôt");
     await expect(
@@ -285,7 +297,7 @@ test.describe("hall content", () => {
 
     await page.goto("/fr?hall=counter");
     await settledOn(page, "counter");
-    await page.getByRole("button", { name: "Livraison et contact" }).click();
+    await pressHallButton(page, "Livraison et contact");
     const counter = page.getByRole("dialog", { name: "Livraison et contact" });
     await expect(counter).toContainText("Buea");
     await expect(counter).toContainText("1 000 FCFA");
@@ -293,7 +305,7 @@ test.describe("hall content", () => {
 
     await page.goto("/fr?hall=lounge");
     await settledOn(page, "lounge");
-    await page.getByRole("button", { name: "Notre histoire" }).click();
+    await pressHallButton(page, "Notre histoire");
     const story = page.getByRole("dialog", { name: "Notre histoire" });
     // Videos wait until they are played.
     await expect(story.locator("video")).toHaveCount(3);

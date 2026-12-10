@@ -38,6 +38,7 @@ export function showroomProducts(
               usage: product.usage?.[locale],
               precautions: product.precautions?.[locale],
               ingredients: product.ingredients,
+              adultsOnly: product.adultsOnly,
             },
           ]
         : [],

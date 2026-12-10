@@ -38,6 +38,8 @@ export type CatalogueSetItem = {
   name: Pair;
   size: Pair;
   quantity: number;
+  /** This exact size can be bought today. */
+  inStock: boolean;
 };
 
 export type CatalogueSet = {
