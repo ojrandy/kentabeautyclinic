@@ -1,21 +1,12 @@
-import { createClient } from "@supabase/supabase-js";
 import { expect, test, type Page, type Route } from "@playwright/test";
-import { join } from "node:path";
+import { db, deleteTestOrders, testName as makeName } from "./db";
 
-// These tests place real orders in the linked development project, each under
-// a unique test name, and delete exactly those orders afterwards. No payment
-// account is configured there yet, so only cash on delivery in Buea can be
-// ordered; mobile money is covered by unit and database tests.
-process.loadEnvFile(join(process.cwd(), ".env.local"));
-const db = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SECRET_KEY!,
-  { auth: { persistSession: false } },
-);
-
+// No payment account is configured in the development project yet, so only
+// cash on delivery in Buea can be ordered; mobile money is covered by unit
+// and database tests.
 const created: string[] = [];
 const testName = (label: string) => {
-  const name = `E2E Test ${label} ${Math.random().toString(36).slice(2, 8)}`;
+  const name = makeName(label);
   created.push(name);
   return name;
 };
@@ -28,11 +19,7 @@ const ordersNamed = async (name: string) => {
   return data;
 };
 
-test.afterAll(async () => {
-  if (created.length > 0) {
-    await db.from("orders").delete().in("customer_name", created);
-  }
-});
+test.afterAll(() => deleteTestOrders(created));
 
 test.beforeEach(async ({ page }) => {
   // Each test is its own visitor, so the order limit per address holds apart.

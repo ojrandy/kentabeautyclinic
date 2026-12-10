@@ -15,8 +15,8 @@ Server actions are for our own UI. Route handlers are for other callers. This is
 |---|---|---|
 | `loadCartLines` | Cart lines as kind (`variant` or `set`) and ID, at most 30 | Each line's status (`available`, `sold_out`, `unpriced`, `gone`), name, size, price and photo, from the cached public catalogue |
 | `createOrder` | Items as kind, ID and quantity; name, phone, optional email, zone ID, address, optional note, method, idempotency key, locale, and the `website` honeypot | Order number and the order link's token; the page is `/[locale]/order/[token]` |
-| `createProofUpload` | Order token, file type, file size | Signed upload URL and path |
-| `submitPaymentProof` | Order token, transaction ID, path | New order status |
+| `createProofUpload` | Order token, file type (`image/jpeg`, `image/png`, `image/webp`), file size up to 5 MB | Signed upload URL and the path `<order id>/<random id>.<ext>` |
+| `submitPaymentProof` | Order token, transaction ID, path | New order status; the response also carries the refreshed order page |
 
 - `createOrder` ignores any price sent by the client: the schema has no price field, and the database prices every line.
 - Phone numbers are stored in E.164 (`+237675527368`). Nine digits starting with 6 or 2, with or without 237, +237 or 00237, are read as Cameroon; other countries need their code (`features/checkout/phone.ts`).
@@ -26,7 +26,10 @@ Server actions are for our own UI. Route handlers are for other callers. This is
 - The address for rate limiting is the first `x-forwarded-for` entry, which Vercel sets. Only an HMAC of it is stored.
 - The order token is `HMAC-SHA256(ORDER_LINK_SECRET, idempotency key)`, and the database stores only its SHA-256 hash. A retry and a later email can then rebuild the same link without storing it. Add `ORDER_LINK_SECRET` in 3.5.
 - Cash on delivery is refused where the zone does not allow it. Mobile money is refused if the method has no active account.
-- Screenshots go directly to private storage, so they do not pass through the server function's body limit. The server then checks the real file type and size before accepting the proof.
+- Screenshots go directly to private storage, so they do not pass through the server function's body limit. The browser checks that the file decodes as an image and shrinks anything over 1.5 MB or 2000 px on its longest side to a JPEG, uploading with `XMLHttpRequest` for progress.
+- `submitPaymentProof` downloads the stored file and reads its first bytes (`sniffImage` in `features/orders/proof.ts`). A file over 5 MB, or one that is not JPEG, PNG or WebP whatever its name, is deleted and refused with `invalid_file`. Only then does it call `submit_payment_proof`, and it calls `refresh()` so the page updates in the same response.
+- Both proof actions work only while the order is `awaiting_payment` by mobile money (`invalid_transition` otherwise). Sending the same proof again after a lost reply returns the order's current status. A file already uploaded is not uploaded again when only the details are resent.
+- Transaction IDs need at least four letters or digits once spaces and symbols are removed, as in the database.
 - The three order actions are rate limited. Limits are in [SECURITY.md](SECURITY.md). `loadCartLines` needs no limit: it changes nothing and reads only the cached catalogue.
 
 ## Admin actions

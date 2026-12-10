@@ -3,7 +3,10 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { OrderView } from "@/features/orders/components/order-view";
-import { getOrderByToken } from "@/features/orders/server/queries";
+import {
+  getOrderByToken,
+  getPaymentAccount,
+} from "@/features/orders/server/queries";
 import { routing } from "@/i18n/routing";
 
 type Props = { params: Promise<{ locale: string; token: string }> };
@@ -31,9 +34,20 @@ export default async function OrderPage({ params }: Props) {
   const order = await getOrderByToken(token);
   if (!order) notFound();
 
+  // Payment numbers are shown only while this order's payment is due.
+  const account =
+    order.status === "awaiting_payment"
+      ? await getPaymentAccount(order.paymentMethod)
+      : null;
+
   return (
     <main id="main" tabIndex={-1} className="flex-1 outline-none">
-      <OrderView order={order} locale={locale} />
+      <OrderView
+        order={order}
+        locale={locale}
+        token={token}
+        account={account}
+      />
     </main>
   );
 }

@@ -14,6 +14,19 @@ const nextConfig: NextConfig = {
         ]
       : [],
   },
+  // A private order link must not leak through referrers or search engines.
+  // The page is dynamic, so Next.js already sends Cache-Control: no-store.
+  async headers() {
+    return [
+      {
+        source: "/:locale(en|fr)/order/:token",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+        ],
+      },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },

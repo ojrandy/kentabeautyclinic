@@ -34,7 +34,9 @@
     "close": "Fermer",
     "dismiss": "Fermer le message",
     "optional": "facultatif",
-    "notifications": "Messages"
+    "notifications": "Messages",
+    "copy": "Copier : {what}",
+    "copied": "Copié"
   },
   "showroom": {
     "title": "Entrez chez Kenta Beauty Clinic",
@@ -369,7 +371,6 @@
     "received": "Merci. Nous avons bien reçu votre commande.",
     "number": "Commande <num>{number}</num>",
     "placedOn": "Passée le {date}",
-    "status": "Statut",
     "statuses": {
       "new": "Reçue",
       "awaiting_quote": "En attente des frais de livraison",
@@ -384,8 +385,8 @@
     "next": {
       "new": "Nous vous appellerons pour confirmer, puis nous livrerons. Payez le livreur en espèces à la réception.",
       "awaiting_quote": "Nous confirmerons les frais de livraison et vous contacterons au numéro indiqué. Vous payez une fois le total connu.",
-      "awaiting_payment": "Prochaine étape : payez {total} par {method}. Écrivez-nous sur WhatsApp avec votre numéro de commande si besoin.",
-      "payment_review": "Nous vérifions votre paiement. Cette page se mettra à jour une fois confirmé.",
+      "awaiting_payment": "Prochaine étape : payez {total} par {method}, puis envoyez-nous la preuve ci-dessous.",
+      "payment_review": "Nous vérifions votre paiement. Cette page se met à jour toute seule tant qu’elle est ouverte.",
       "confirmed": "Votre commande est confirmée. Nous vous préviendrons dès son départ.",
       "preparing": "Nous préparons votre commande.",
       "out_for_delivery": "Votre commande est en route.",
@@ -405,6 +406,57 @@
     "continue": "Continuer mes achats",
     "notFoundTitle": "Commande introuvable",
     "notFoundText": "Vérifiez que vous avez ouvert le lien complet de votre commande. Pour toute aide, écrivez-nous sur WhatsApp.",
-    "whatsappHelp": "Bonjour Kenta Beauty Clinic, j’ai besoin d’aide pour retrouver ma commande."
+    "whatsappHelp": "Bonjour Kenta Beauty Clinic, j’ai besoin d’aide pour retrouver ma commande.",
+    "pay": {
+      "title": "Payer par {method}",
+      "step1": "Envoyez exactement {total} au numéro ci-dessous.",
+      "step2": "Faites une capture d’écran du message de confirmation.",
+      "step3": "Envoyez ici la capture et l’identifiant de transaction.",
+      "accountName": "Nom du compte",
+      "number": "Numéro",
+      "amount": "Montant à envoyer",
+      "noAccount": "Les coordonnées {method} de la clinique sont en cours de mise à jour. Écrivez-nous sur WhatsApp et nous vous les enverrons.",
+      "proofTitle": "Envoyez votre preuve de paiement",
+      "screenshot": "Capture d’écran du paiement",
+      "screenshotHint": "Une photo ou capture d’écran (JPEG, PNG ou WebP). Les grandes images sont réduites avant l’envoi.",
+      "choose": "Choisir une capture",
+      "change": "En choisir une autre",
+      "preview": "Votre capture d’écran",
+      "transactionId": "Identifiant de transaction",
+      "transactionIdHint": "La référence du message de confirmation, par exemple MP241210.1234.A12345.",
+      "send": "Envoyer la preuve",
+      "preparing": "Préparation de l’image",
+      "uploading": "Envoi, {percent} %",
+      "checking": "Vérification du fichier",
+      "retry": "Réessayer",
+      "sent": "Preuve envoyée. Merci.",
+      "errors": {
+        "required": "Renseignez ce champ.",
+        "tooLong": "C’est trop long. Raccourcissez-le, s’il vous plaît.",
+        "transactionId": "Saisissez l’identifiant du message de confirmation. Il compte au moins quatre lettres ou chiffres.",
+        "noFile": "Choisissez la capture d’écran de votre paiement.",
+        "notImage": "Ce fichier n’est pas une photo ni une capture d’écran. Choisissez une image JPEG, PNG ou WebP.",
+        "tooLarge": "Cette image reste trop lourde même réduite. Refaites une capture et réessayez."
+      },
+      "failures": {
+        "uploadStopped": "L’envoi s’est interrompu. Vérifiez votre connexion et réessayez. Vos informations sont conservées.",
+        "invalid_file": "Le fichier a été refusé car ce n’est pas une vraie image. Choisissez à nouveau la capture.",
+        "invalid_input": "Certaines informations sont à vérifier.",
+        "rate_limited": "Trop de tentatives pour cette commande. Patientez une heure, ou écrivez-nous sur WhatsApp.",
+        "invalid_transition": "Cette commande n’attend plus de paiement. Actualisez la page pour voir où elle en est.",
+        "not_found": "Commande introuvable. Vérifiez le lien.",
+        "server_error": "Un problème est survenu de notre côté. Réessayez dans un instant.",
+        "network": "Impossible de joindre la boutique. Vérifiez votre connexion et réessayez. Vos informations sont conservées."
+      },
+      "reviewTitle": "Preuve reçue",
+      "reviewText": "Nous avons reçu votre preuve pour la transaction {id}. Nous la confirmons dès que l’argent apparaît sur notre compte.",
+      "rejectedTitle": "Votre dernière preuve n’a pas été acceptée",
+      "rejectedReason": "Motif : {reason}",
+      "rejectedNext": "Vérifiez le paiement, puis envoyez une nouvelle capture ci-dessous."
+    },
+    "copyLink": "Copier le lien",
+    "linkCopied": "Lien copié",
+    "share": "Partager le lien",
+    "statusLine": "Statut : {status}"
   }
 }

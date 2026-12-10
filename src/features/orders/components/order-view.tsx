@@ -1,22 +1,40 @@
-import { CircleCheck, MessageCircle } from "lucide-react";
+import {
+  CircleAlert,
+  CircleCheck,
+  Hourglass,
+  MessageCircle,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { buttonVariants } from "@/components/ui/button-variants";
+import { CopyButton } from "@/components/ui/copy-button";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { formatXaf } from "@/lib/utils/money";
 import { whatsappUrl } from "@/lib/utils/whatsapp";
-import type { CustomerOrder } from "../server/queries";
+import type { CustomerOrder, PaymentAccount } from "../server/queries";
+import { OrderRefresh } from "./order-refresh";
+import { ProofForm } from "./proof-form";
+import { SaveLink } from "./save-link";
+
+const SETTLED = new Set(["delivered", "cancelled"]);
 
 /**
- * The private order page, kept minimal for now: what was ordered, the totals
- * and the next step. Payment details and proof upload arrive in 3.6.
+ * The private order page: status and next step, the clinic's payment details
+ * and the proof form while a mobile money payment is due, what was ordered,
+ * and ways to keep the link.
  */
 export function OrderView({
   order,
   locale,
+  token,
+  account,
 }: {
   order: CustomerOrder;
   locale: Locale;
+  token: string;
+  /** The clinic's account for this order's method, while payment is due. */
+  account: PaymentAccount | null;
 }) {
   const t = useTranslations("order");
   const checkout = useTranslations("checkout");
@@ -27,6 +45,10 @@ export function OrderView({
   const method = checkout(`methods.${order.paymentMethod}`);
   const total =
     order.totalXaf !== null ? formatXaf(order.totalXaf, locale) : null;
+  const payable =
+    order.status === "awaiting_payment" &&
+    order.paymentMethod !== "cash_on_delivery";
+  const proof = order.latestProof;
 
   return (
     <div className="mx-auto grid w-full max-w-3xl gap-6 px-4 pt-8 pb-24 sm:px-6 lg:pt-12 lg:pb-28">
@@ -54,16 +76,84 @@ export function OrderView({
         className="grid gap-2 rounded-panel bg-mint p-5"
       >
         <p className="text-sm font-semibold text-muted">
-          {t("status")}: {t(`statuses.${order.status}`)}
+          {t("statusLine", { status: t(`statuses.${order.status}`) })}
         </p>
         <p className="text-lg font-semibold text-forest">
           {t(`next.${order.status}`, { total: total ?? "", method })}
         </p>
       </section>
 
-      <p className="rounded-control border border-gold/60 bg-white p-4">
-        {t("saveLink")}
-      </p>
+      {order.status === "payment_review" && proof?.status === "pending" && (
+        <Notice tone="wait" title={t("pay.reviewTitle")}>
+          {t("pay.reviewText", { id: proof.transactionId })}
+        </Notice>
+      )}
+
+      {payable && proof?.status === "rejected" && (
+        <Notice tone="problem" title={t("pay.rejectedTitle")}>
+          {proof.rejectionReason &&
+            t("pay.rejectedReason", { reason: proof.rejectionReason })}{" "}
+          {t("pay.rejectedNext")}
+        </Notice>
+      )}
+
+      {payable && (
+        <section
+          data-pay
+          className="grid gap-5 rounded-panel bg-white p-5 shadow-soft"
+        >
+          <h2 className="font-display text-xl font-semibold text-forest">
+            {t("pay.title", { method })}
+          </h2>
+          <ol className="grid list-decimal gap-1 pl-5">
+            <li>{t("pay.step1", { total: total ?? "" })}</li>
+            <li>{t("pay.step2")}</li>
+            <li>{t("pay.step3")}</li>
+          </ol>
+          {account ? (
+            <dl className="grid gap-3 rounded-control bg-mint p-4">
+              <PayRow label={t("pay.accountName")}>
+                <span data-account-name>{account.accountName}</span>
+              </PayRow>
+              <PayRow
+                label={t("pay.number")}
+                copy={{
+                  value: account.number.replace(/\s/g, ""),
+                  what: t("pay.number"),
+                }}
+              >
+                <span data-account-number className="tabular-nums">
+                  {account.number}
+                </span>
+              </PayRow>
+              {order.totalXaf !== null && (
+                <PayRow
+                  label={t("pay.amount")}
+                  copy={{
+                    value: String(order.totalXaf),
+                    what: t("pay.amount"),
+                  }}
+                >
+                  <span className="tabular-nums">{total}</span>
+                </PayRow>
+              )}
+            </dl>
+          ) : (
+            <p className="rounded-control bg-warning-soft p-4 font-semibold text-warning">
+              {t("pay.noAccount", { method })}
+            </p>
+          )}
+          <h3 className="font-display text-lg font-semibold text-forest">
+            {t("pay.proofTitle")}
+          </h3>
+          <ProofForm token={token} />
+        </section>
+      )}
+
+      <section className="grid gap-3 rounded-control border border-gold/60 bg-white p-4">
+        <p>{t("saveLink")}</p>
+        <SaveLink title={order.number} />
+      </section>
 
       <section className="grid gap-4 rounded-panel bg-white p-5 shadow-soft">
         <h2 className="font-display text-xl font-semibold text-forest">
@@ -127,6 +217,55 @@ export function OrderView({
           {t("continue")}
         </Link>
       </div>
+      {!SETTLED.has(order.status) && <OrderRefresh />}
+    </div>
+  );
+}
+
+function Notice({
+  tone,
+  title,
+  children,
+}: {
+  tone: "wait" | "problem";
+  title: string;
+  children: ReactNode;
+}) {
+  const Icon = tone === "wait" ? Hourglass : CircleAlert;
+  return (
+    <section
+      data-notice={tone}
+      className={
+        tone === "wait"
+          ? "grid gap-1 rounded-panel bg-warning-soft p-5 text-warning"
+          : "grid gap-1 rounded-panel bg-danger-soft p-5 text-danger"
+      }
+    >
+      <h2 className="flex items-center gap-2 font-semibold">
+        <Icon aria-hidden className="size-5 shrink-0" />
+        {title}
+      </h2>
+      <p>{children}</p>
+    </section>
+  );
+}
+
+function PayRow({
+  label,
+  copy,
+  children,
+}: {
+  label: string;
+  copy?: { value: string; what: string };
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="flex items-center gap-3 text-lg font-semibold">
+        {children}
+        {copy && <CopyButton value={copy.value} what={copy.what} />}
+      </dd>
     </div>
   );
 }

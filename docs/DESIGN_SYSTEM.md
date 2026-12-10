@@ -89,7 +89,7 @@ Files are in `public/images/logo`. Use the `Logo` component for the full logo.
 
 ## Components
 
-Primitives are in `src/components/ui`: button, icon button, input, select, textarea, checkbox, radio card, badge, dialog, sheet, tabs, table, skeleton, toast and empty state. See them all with `npm run dev` at `/en/design-system`. The page returns 404 in production.
+Primitives are in `src/components/ui`: button, icon button, input, select, textarea, checkbox, radio card, badge, dialog, sheet, tabs, table, skeleton, toast, empty state and copy button (copies a value and says "Copied" for two seconds, with a fallback where the clipboard API is blocked). See them all with `npm run dev` at `/en/design-system`. The page returns 404 in production.
 
 - Style a link as a button with `buttonVariants` from `button-variants.ts`.
 - Pass `label`, `hint` and `error` to a field. It connects them for screen readers.

@@ -34,7 +34,9 @@
     "close": "Close",
     "dismiss": "Dismiss message",
     "optional": "optional",
-    "notifications": "Messages"
+    "notifications": "Messages",
+    "copy": "Copy {what}",
+    "copied": "Copied"
   },
   "showroom": {
     "title": "Step inside Kenta Beauty Clinic",
@@ -369,7 +371,6 @@
     "received": "Thank you. We have your order.",
     "number": "Order <num>{number}</num>",
     "placedOn": "Placed on {date}",
-    "status": "Status",
     "statuses": {
       "new": "Received",
       "awaiting_quote": "Waiting for the delivery fee",
@@ -384,8 +385,8 @@
     "next": {
       "new": "We will call you to confirm, then deliver. Pay the rider in cash when your order arrives.",
       "awaiting_quote": "We will confirm your delivery fee and contact you on the number you gave. You pay once the total is known.",
-      "awaiting_payment": "Next, pay {total} with {method}. Message us on WhatsApp with your order number if you need help.",
-      "payment_review": "We are checking your payment. This page updates once it is confirmed.",
+      "awaiting_payment": "Next, pay {total} with {method}, then send us the proof below.",
+      "payment_review": "We are checking your payment. This page updates on its own while it is open.",
       "confirmed": "Your order is confirmed. We will let you know when it is on its way.",
       "preparing": "We are preparing your order.",
       "out_for_delivery": "Your order is on its way.",
@@ -405,6 +406,57 @@
     "continue": "Continue shopping",
     "notFoundTitle": "We could not find that order",
     "notFoundText": "Check that you opened the full link from your order. If you need help, message us on WhatsApp.",
-    "whatsappHelp": "Hello Kenta Beauty Clinic, I need help finding my order."
+    "whatsappHelp": "Hello Kenta Beauty Clinic, I need help finding my order.",
+    "pay": {
+      "title": "Pay with {method}",
+      "step1": "Send exactly {total} to the number below.",
+      "step2": "Take a screenshot of the confirmation message.",
+      "step3": "Send the screenshot and the transaction ID here.",
+      "accountName": "Account name",
+      "number": "Number",
+      "amount": "Amount to send",
+      "noAccount": "The clinic’s {method} details are being updated. Message us on WhatsApp and we will send them to you.",
+      "proofTitle": "Send your proof of payment",
+      "screenshot": "Screenshot of the payment",
+      "screenshotHint": "A photo or screenshot (JPEG, PNG or WebP). Large images are made smaller before sending.",
+      "choose": "Choose a screenshot",
+      "change": "Choose another",
+      "preview": "Your screenshot",
+      "transactionId": "Transaction ID",
+      "transactionIdHint": "The reference in the confirmation message, such as MP241210.1234.A12345.",
+      "send": "Send proof",
+      "preparing": "Preparing the image",
+      "uploading": "Sending, {percent}%",
+      "checking": "Checking the file",
+      "retry": "Try again",
+      "sent": "Proof sent. Thank you.",
+      "errors": {
+        "required": "Fill this in.",
+        "tooLong": "This is too long. Please shorten it.",
+        "transactionId": "Enter the transaction ID from the confirmation message. It has at least four letters or numbers.",
+        "noFile": "Choose the screenshot of your payment.",
+        "notImage": "This file is not a photo or screenshot. Choose a JPEG, PNG or WebP image.",
+        "tooLarge": "This image is too large even after shrinking. Take a new screenshot and try again."
+      },
+      "failures": {
+        "uploadStopped": "The upload stopped. Check your connection and try again. Your details are kept.",
+        "invalid_file": "The file was not accepted because it is not a real image. Choose the screenshot again.",
+        "invalid_input": "Some details need checking.",
+        "rate_limited": "Too many attempts for this order. Wait an hour, or message us on WhatsApp.",
+        "invalid_transition": "This order is no longer waiting for a payment. Refresh the page to see where it is.",
+        "not_found": "We could not find this order. Check the link.",
+        "server_error": "Something went wrong on our side. Try again in a moment.",
+        "network": "We could not reach the shop. Check your connection and try again. Your details are kept."
+      },
+      "reviewTitle": "Proof received",
+      "reviewText": "We received your proof for transaction {id}. We confirm it once we see the money in our account.",
+      "rejectedTitle": "Your last proof was not accepted",
+      "rejectedReason": "Reason: {reason}",
+      "rejectedNext": "Check the payment, then send a new screenshot below."
+    },
+    "copyLink": "Copy the link",
+    "linkCopied": "Link copied",
+    "share": "Share the link",
+    "statusLine": "Status: {status}"
   }
 }

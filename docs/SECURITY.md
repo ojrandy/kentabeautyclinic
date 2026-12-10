@@ -25,13 +25,15 @@ The assets that matter most are the payment account numbers, customers' personal
 ## Order links
 
 - The link holds a 256-bit token, `HMAC-SHA256(ORDER_LINK_SECRET, idempotency key)` in base64url. Only its SHA-256 hash is stored, and a malformed token is refused before any lookup.
-- Order pages are not indexed or cached, and send `Referrer-Policy: no-referrer`.
+- Order pages are not indexed or cached, and send `Referrer-Policy: no-referrer`. `next.config.ts` adds that header and `X-Robots-Tag: noindex, nofollow, noarchive` for `/:locale/order/:token`; the page is `force-dynamic`, so it is sent with `Cache-Control: no-store`, and its metadata repeats the robots and referrer rules.
+- A wrong, malformed or missing token gives the same 404, which names no order.
+- The clinic's payment number is read with the secret key and shown only on the page of an order whose mobile money payment is due.
 - An order number alone never opens an order.
 
 ## Uploads
 
-- Accept JPEG, PNG and WebP up to 5 MB. Check the file's contents, not its name.
-- Use random file names in a private bucket.
+- Accept JPEG, PNG and WebP up to 5 MB. Check the file's contents, not its name. The bucket, the browser and the server each refuse other files; the server's check of the stored bytes is the one that counts.
+- Use random file names in a private bucket: `<order id>/<random UUID>.<ext>`. There is no read policy for visitors, so neither the public address nor a key-only request opens a screenshot (checked in `e2e/order.spec.ts`).
 - Staff view screenshots through links that expire in 60 seconds.
 
 ## Limits
@@ -39,7 +41,7 @@ The assets that matter most are the payment account numbers, customers' personal
 | Action | Limit |
 |---|---|
 | Create order | 5 per 10 minutes per IP |
-| Request an upload or submit proof | 10 per hour per order |
+| Request an upload or submit proof | 10 per hour per order (key `proof:` plus the order's token hash) |
 | Admin sign-in | 5 per 15 minutes per account and IP |
 
 Store a hash of the IP address, not the address: rate-limit keys are `create_order:` plus an HMAC of the address with `ORDER_LINK_SECRET`. Checkout has a hidden `website` honeypot field.
