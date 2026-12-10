@@ -1,0 +1,63 @@
+<!-- Sent by Supabase Auth from "Forgot your password?" on the dashboard
+     sign-in page. Keep both languages. -->
+<div
+  style="
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #201e1f;
+    max-width: 560px;
+  "
+>
+  <h1 style="font-size: 22px; color: #1f3a1b">Choose a new password</h1>
+  <p>
+    Someone asked to reset the password for this Kenta Beauty Clinic dashboard
+    account. The link works once, within one hour.
+  </p>
+  <p>
+    <a
+      href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=recovery"
+      style="
+        display: inline-block;
+        padding: 12px 20px;
+        background: #007215;
+        color: #fafcfa;
+        border-radius: 12px;
+        font-weight: bold;
+        text-decoration: none;
+      "
+      >Choose a new password</a
+    >
+  </p>
+  <p style="color: #556152">
+    If it was not you, ignore this email. Your password stays the same.
+  </p>
+  <hr style="border: 0; border-top: 1px solid #d6e0d4; margin: 32px 0" />
+  <h1 lang="fr" style="font-size: 22px; color: #1f3a1b">
+    Choisissez un nouveau mot de passe
+  </h1>
+  <p lang="fr">
+    Une demande de réinitialisation du mot de passe a été faite pour ce compte
+    du tableau de bord de Kenta Beauty Clinic. Le lien ne sert qu’une fois, dans
+    l’heure.
+  </p>
+  <p lang="fr">
+    <a
+      href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=recovery"
+      style="
+        display: inline-block;
+        padding: 12px 20px;
+        background: #007215;
+        color: #fafcfa;
+        border-radius: 12px;
+        font-weight: bold;
+        text-decoration: none;
+      "
+      >Choisir un nouveau mot de passe</a
+    >
+  </p>
+  <p lang="fr" style="color: #556152">
+    Si ce n’était pas vous, ignorez cet e-mail. Votre mot de passe ne change
+    pas.
+  </p>
+</div>

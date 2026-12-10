@@ -15,6 +15,28 @@ The assets that matter most are the payment account numbers, customers' personal
 - A deactivated account loses access on its next request, because policies check `profiles.active`.
 - `proxy.ts` is not a security layer. Pages, actions and database policies each check access.
 
+## Staff accounts
+
+The helpers are in `src/features/admin/server/auth.ts`. Every dashboard page and action calls one first.
+
+| Helper | Use in | Refuses with |
+|---|---|---|
+| `requireStaff()` | Pages | Redirect to `/admin/sign-in` |
+| `requireOwner()` | Owner pages | Redirect to sign-in for visitors; a 404 that names nothing for staff |
+| `requireStaffAction()`, `requireOwnerAction()` | Server actions | `{ ok: false, code: "unauthorised" }` |
+
+- They read the session with `getClaims()` and the person's own profile with row level security, so an inactive profile is not even visible to its owner. The dashboard layout checks too, but layouts do not re-run on every navigation, so each page checks again.
+- Owner sections are left out of a staff member's menu and refused on the server.
+- `proxy.ts` refreshes an expiring Supabase session on `/admin` paths only, because Server Components cannot save cookies. Without that, the session rotates on the server, the browser keeps the old refresh token, and staff are signed out. It never decides access.
+- Sign-in signs a login without an active profile straight out again and says the account has no access. A wrong email or password gets one message that does not say which was wrong.
+- "Forgot your password?" gives the same answer whether or not the address has an account.
+- Passwords are 10 to 72 bytes (bcrypt reads 72). Supabase Auth enforces the same minimum.
+- Invitation and reset emails link to `/[locale]/admin/set-password?token_hash=…&type=invite|recovery`. The token is checked only when the form is sent, so a mail scanner opening the link does not spend it. Our own checks run first, so a typo does not spend it either. A used or expired link gets `link_expired` and a way to ask for a new one. After the link signs someone in, a retry is sent without it: falling back to a session already in the browser could change another person's password.
+- Our templates are `supabase/templates/invite.html` and `recovery.html`, in both languages. Supabase refuses template changes on the free plan while its built-in sender is used, so they are commented out in `supabase/config.jsonc` until the custom SMTP sender exists (4.5). Until then the default reset email goes through Supabase's own page, which spends the token when opened, and arrives with a one-time `?code=`. The page accepts that too, and the code is exchanged only when the form is sent, but it works only in the browser that asked for the reset (Supabase keeps a matching secret in that browser's cookie). The `npm run owner` link does not depend on templates.
+- `supabase/config.jsonc` matches the live auth settings; change them there and push with `npx supabase config push` after reading `npx supabase config diff`. The redirect allow list holds `http://localhost:3000/**` and the production domain.
+- `npm run owner -- --email … --name "…"` creates the first owner. It chooses no password and prints none: it prints a one-time link to the set-password page, valid for one hour, and refuses to run once an active owner exists.
+- Admin pages are `force-dynamic` (so `Cache-Control: no-store`), carry robots `noindex, nofollow` in their metadata, and get `X-Robots-Tag: noindex, nofollow, noarchive` and `Referrer-Policy: no-referrer` from `next.config.ts`, since set-password addresses hold a token.
+
 ## Payment fraud
 
 - A screenshot is a claim, not proof. Approval requires staff to confirm they saw the money in the clinic's account.
@@ -42,7 +64,8 @@ The assets that matter most are the payment account numbers, customers' personal
 |---|---|
 | Create order | 5 per 10 minutes per IP |
 | Request an upload or submit proof | 10 per hour per order (key `proof:` plus the order's token hash) |
-| Admin sign-in | 5 per 15 minutes per account and IP |
+| Admin sign-in | 5 per 15 minutes per account and IP (key `admin_sign_in:` plus an HMAC of the address and IP), so a stranger cannot lock the owner out |
+| Password reset request | 5 per 15 minutes per IP (key `password_reset:`), on top of Supabase's own email limit |
 
 Store a hash of the IP address, not the address: rate-limit keys are `create_order:` plus an HMAC of the address with `ORDER_LINK_SECRET`. Checkout has a hidden `website` honeypot field.
 
@@ -63,6 +86,6 @@ Store a hash of the IP address, not the address: rate-limit keys are `create_ord
 
 - [ ] Every table has row level security, tested as visitor, staff and owner
 - [ ] No secret appears in the browser bundle
-- [ ] Every admin action refuses a visitor, and every owner action refuses staff
+- [ ] Every admin action refuses a visitor, and every owner action refuses staff (the helpers are tested in `features/admin/server/auth.test.ts`; check each new action calls one)
 - [ ] A payment screenshot cannot be opened without a signed link
 - [ ] Development accounts and test orders are removed from production

@@ -458,5 +458,90 @@
     "linkCopied": "Lien copié",
     "share": "Partager le lien",
     "statusLine": "Statut : {status}"
+  },
+  "admin": {
+    "metaTitle": "Tableau de bord",
+    "skip": "Aller au contenu",
+    "nav": {
+      "label": "Tableau de bord",
+      "owner": "Propriétaire",
+      "overview": "Vue d’ensemble",
+      "orders": "Commandes",
+      "products": "Produits",
+      "customers": "Clients",
+      "settings": "Réglages",
+      "staff": "Équipe"
+    },
+    "menu": {
+      "open": "Ouvrir le menu",
+      "title": "Menu"
+    },
+    "account": {
+      "roles": {
+        "owner": "Propriétaire",
+        "staff": "Équipe"
+      },
+      "changePassword": "Changer de mot de passe",
+      "viewShop": "Voir la boutique",
+      "signOut": "Se déconnecter"
+    },
+    "pending": "Cette partie du tableau de bord est en préparation et apparaîtra ici bientôt.",
+    "welcome": "Bienvenue, {name}",
+    "auth": {
+      "home": "Kenta Beauty Clinic, boutique",
+      "signIn": {
+        "metaTitle": "Connexion",
+        "title": "Connexion au tableau de bord",
+        "intro": "Réservé à l’équipe de Kenta Beauty Clinic.",
+        "email": "E-mail",
+        "password": "Mot de passe",
+        "submit": "Se connecter",
+        "forgot": "Mot de passe oublié ?",
+        "noAccess": "La session ouverte ici est celle de {email}, mais ce compte n’a pas accès au tableau de bord. Demandez à la direction de la clinique de le vérifier, ou déconnectez-vous pour utiliser un autre compte.",
+        "signOut": "Se déconnecter"
+      },
+      "forgot": {
+        "metaTitle": "Réinitialiser le mot de passe",
+        "title": "Réinitialiser le mot de passe",
+        "intro": "Saisissez l’e-mail de connexion. S’il correspond à un compte, nous y enverrons un lien pour choisir un nouveau mot de passe.",
+        "email": "E-mail",
+        "submit": "Envoyer le lien",
+        "sent": "Si cette adresse correspond à un compte, le lien est en route. Ouvrez-le sur cet appareil. Il ne sert qu’une fois, dans l’heure.",
+        "back": "Retour à la connexion"
+      },
+      "setPassword": {
+        "metaTitle": "Choisir un mot de passe",
+        "inviteTitle": "Bienvenue. Choisissez votre mot de passe",
+        "recoveryTitle": "Choisissez un nouveau mot de passe",
+        "changeTitle": "Changer de mot de passe",
+        "password": "Nouveau mot de passe",
+        "passwordHint": "Au moins {min} caractères. Une courte phrase est longue et facile à retenir.",
+        "confirm": "Saisissez-le à nouveau",
+        "submit": "Enregistrer le mot de passe",
+        "noLink": "Cette page s’ouvre depuis le lien reçu par e-mail. Si le lien a expiré, demandez-en un nouveau.",
+        "requestNew": "Demander un nouveau lien",
+        "cancel": "Retour au tableau de bord"
+      },
+      "errors": {
+        "email": "Saisissez une adresse e-mail, par exemple nom@exemple.com.",
+        "passwordRequired": "Saisissez votre mot de passe.",
+        "passwordShort": "Utilisez au moins {min} caractères.",
+        "passwordLong": "Utilisez au plus 72 caractères.",
+        "mismatch": "Les deux mots de passe sont différents. Saisissez deux fois le même.",
+        "invalid_input": "Vérifiez les champs indiqués ci-dessous.",
+        "invalid_credentials": "Cet e-mail et ce mot de passe ne correspondent à aucun compte. Vérifiez-les et réessayez.",
+        "unauthorised": "Ce compte n’a pas accès au tableau de bord. Demandez à la direction de la clinique de le vérifier.",
+        "rate_limited": "Trop de tentatives. Attendez 15 minutes, puis réessayez.",
+        "link_expired": "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau.",
+        "weak_password": "Ce mot de passe est trop facile à deviner. Choisissez-en un plus long et moins courant.",
+        "same_password": "C’est votre mot de passe actuel. Choisissez-en un nouveau.",
+        "server_error": "Un problème est survenu de notre côté. Réessayez dans un instant."
+      }
+    },
+    "notFound": {
+      "title": "Page introuvable",
+      "body": "Cette page n’existe pas, ou votre compte ne peut pas l’ouvrir.",
+      "back": "Retour à la vue d’ensemble"
+    }
   }
 }

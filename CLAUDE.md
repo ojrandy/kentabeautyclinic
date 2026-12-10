@@ -35,6 +35,7 @@ npm run format
 npm run db:push      # push migrations to the linked Supabase project
 npm run db:types     # regenerate src/types/database.ts
 npm run seed         # load the catalogue, photos and zones (only adds rows)
+npm run owner        # create the first owner; prints a one-time set-password link
 npm run models       # rebuild product labels and 3D models
 /Applications/Blender.app/Contents/MacOS/Blender --background --python blender/scripts/<file>.py
 ```
@@ -48,7 +49,7 @@ npm run models       # rebuild product labels and 3D models
 - Change order status only through the database functions.
 
 **Security**
-- Check the session and role inside every admin action. `src/proxy.ts` only handles languages.
+- Check the session and role inside every admin page and action (`requireStaff`, `requireOwner` and their action forms). `src/proxy.ts` handles languages and refreshes the dashboard session cookie; it never decides access.
 - Enable row level security on every table.
 - Keep the Supabase secret key in `server-only` files. Never commit or print secrets or customer data.
 

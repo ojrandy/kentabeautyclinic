@@ -1,0 +1,64 @@
+<!-- Sent by Supabase Auth when the owner invites someone (4.4) and by
+     npm run owner. The link opens the dashboard's set-password page, which
+     checks the token only when the form is sent. Keep both languages. -->
+<div
+  style="
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #201e1f;
+    max-width: 560px;
+  "
+>
+  <h1 style="font-size: 22px; color: #1f3a1b">
+    Welcome to the Kenta Beauty Clinic dashboard
+  </h1>
+  <p>
+    An account has been made for you. Choose your password to sign in. The link
+    works once, within one hour.
+  </p>
+  <p>
+    <a
+      href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=invite"
+      style="
+        display: inline-block;
+        padding: 12px 20px;
+        background: #007215;
+        color: #fafcfa;
+        border-radius: 12px;
+        font-weight: bold;
+        text-decoration: none;
+      "
+      >Choose my password</a
+    >
+  </p>
+  <p style="color: #556152">
+    If you did not expect this email, you can ignore it.
+  </p>
+  <hr style="border: 0; border-top: 1px solid #d6e0d4; margin: 32px 0" />
+  <h1 lang="fr" style="font-size: 22px; color: #1f3a1b">
+    Bienvenue sur le tableau de bord de Kenta Beauty Clinic
+  </h1>
+  <p lang="fr">
+    Un compte a été créé pour vous. Choisissez votre mot de passe pour vous
+    connecter. Le lien ne sert qu’une fois, dans l’heure.
+  </p>
+  <p lang="fr">
+    <a
+      href="{{ .RedirectTo }}?token_hash={{ .TokenHash }}&amp;type=invite"
+      style="
+        display: inline-block;
+        padding: 12px 20px;
+        background: #007215;
+        color: #fafcfa;
+        border-radius: 12px;
+        font-weight: bold;
+        text-decoration: none;
+      "
+      >Choisir mon mot de passe</a
+    >
+  </p>
+  <p lang="fr" style="color: #556152">
+    Si vous n’attendiez pas cet e-mail, vous pouvez l’ignorer.
+  </p>
+</div>

@@ -72,7 +72,7 @@ src/
   lib/              Supabase clients, email, validation, utilities
   config/           Site constants
   types/            Generated database types and shared types
-  proxy.ts          Locale routing
+  proxy.ts          Locale routing; refreshes the dashboard session on /admin paths
 ```
 
 ## Boundaries
@@ -90,6 +90,7 @@ src/
 - Two one-way exceptions: any feature's server code may read the public catalogue through `features/catalogue/server/queries.ts`, and `features/checkout` builds on `features/cart` (`useCartView`).
 - `features/checkout` holds the form, its schemas (shared by the browser and `createOrder`), phone reading, the draft and `getActiveMobileMoney`, which reads only which mobile money methods have an active account, cached under the `payment-accounts` tag. `lib/orders/token.ts` makes and hashes order-link tokens. `features/orders/server/queries.ts` reads one order by its token, with its newest proof, and the active account for its method, all with the secret key. `features/orders` also holds the order page (`components/order-view.tsx`), the proof form and its actions (`server/proof-actions.ts`), image preparation, the upload helper and `OrderRefresh`, which refreshes the page every minute while it is visible: visitors have no Realtime access.
 - A feature that shows another feature's component receives it as a prop from the route: the home page passes the treatment list into the showroom.
+- The dashboard lives under `app/[locale]/admin`, beside `(site)`, so it has none of the public header, footer or cart. `(auth)` holds sign-in, forgot-password and set-password in a card layout; `(dashboard)` holds the shell (forest sidebar from 1024 px, a top bar and menu sheet below) and the sections. Sections not built yet show a "being built" note. `features/admin` holds the access helpers (`server/auth.ts`), the session actions, the menu list (`nav.ts`, which hides owner sections from staff) and the shell components. `lib/supabase/session.ts` is the proxy's session refresh; `lib/utils/client-address.ts` gives rate limits the visitor's address.
 - Files that use secrets start with `import "server-only"`.
 - Three.js code loads only on the home page, through a client-only dynamic import, and only when a product is first focused or about to be. The showroom views themselves are images and video.
 
@@ -97,7 +98,7 @@ src/
 
 - Pages are Server Components unless they need interaction.
 - Cache Components is switched off, so follow `node_modules/next/dist/docs/app/guides/caching-without-cache-components.md`.
-- Catalogue pages are cached and revalidated when an admin saves a change. Order and admin pages are always dynamic (`/order/[token]` sets `force-dynamic`).
+- Catalogue pages are cached and revalidated when an admin saves a change. Order and admin pages are always dynamic (`/order/[token]` and the admin layout set `force-dynamic`).
 - `/checkout` is prerendered and refreshes every five minutes for zones and payment methods; the cart and the form live in the browser.
 - `/shop` keeps its filters in the address (`category`, `q`, `sort`), so it renders per request from the cached catalogue. Its search is a plain GET form that JavaScript enhances.
 - `/shop/[slug]` and `/shop/sets/[slug]` are prerendered with `generateStaticParams` and refresh every five minutes. A product added later renders on its first visit. Draft and archived products are not in the catalogue, so they return a real 404.

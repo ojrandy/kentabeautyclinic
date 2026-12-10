@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidateTag } from "next/cache";
-import { headers } from "next/headers";
 import { CATALOGUE_TAG } from "@/features/catalogue/server/queries";
 import {
   hashedClientKey,
@@ -9,6 +8,7 @@ import {
   orderToken,
 } from "@/lib/orders/token";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { clientAddress } from "@/lib/utils/client-address";
 import { normalisePhone } from "../phone";
 import { orderInputSchema } from "../schemas";
 
@@ -41,16 +41,6 @@ const DATABASE_CODES = new Set<CreateOrderCode>([
 ]);
 
 const ORDER_LIMIT = { count: 5, seconds: 600 };
-
-async function clientAddress() {
-  const list = await headers();
-  // Vercel sets the first entry to the visitor's address.
-  return (
-    list.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-    list.get("x-real-ip") ||
-    "unknown"
-  );
-}
 
 /**
  * Creates an order from the cart's IDs and quantities. The database prices

@@ -43,6 +43,8 @@ The checkout and order tests (`e2e/checkout.spec.ts`, `e2e/order.spec.ts`) write
 
 Test data uses obviously fake names. Tests never send real email or run against production.
 
+`e2e/admin.spec.ts` creates its own dashboard logins (`e2e-…@example.com`, profiles named "E2E Test …") with the secret key, and invitation links with `generateLink`, which sends no email. Each test uses fresh logins so the sign-in limit never carries over; the global teardown removes any left behind. The owner test skips until a real owner exists, because the database refuses to remove the last owner, so a test owner could not be cleaned up.
+
 ## Checked by eye
 
 Automated tests cannot judge realism. Take screenshots of the showroom view and every hall at 390px and 1440px wide, look at them, and compare them with the reference photos. Check that tap areas sit on their products, and watch every clip for jumps between the clip and the still it lands on.

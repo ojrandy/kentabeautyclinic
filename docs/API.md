@@ -36,7 +36,7 @@ Server actions are for our own UI. Route handlers are for other callers. This is
 
 | Area | Actions | Role |
 |---|---|---|
-| Session | `signIn`, `signOut` | Any |
+| Session | `signIn`, `signOut`, `requestPasswordReset`, `setPassword` | Any |
 | Orders | `advanceOrder`, `cancelOrder`, `setDeliveryQuote`, `addOrderNote`, `resendOrderEmail` | Staff |
 | Payments | `approvePayment`, `rejectPayment`, `getProofUrl` | Staff |
 | Catalogue | `saveProduct`, `setProductStatus`, `saveVariant`, `adjustStock`, `uploadProductImage`, `reorderImages`, `saveSet` | Staff |
@@ -45,6 +45,17 @@ Server actions are for our own UI. Route handlers are for other callers. This is
 | Settings and staff | `saveSettings`, `inviteStaff`, `setStaffRole`, `deactivateStaff` | Owner |
 
 Rejecting a payment needs a reason, which the customer sees. Approving needs a ticked statement that the money was seen in the clinic's account.
+
+Every staff action starts with `requireStaffAction()` and every owner action with `requireOwnerAction()` (`features/admin/server/auth.ts`), and returns their `unauthorised` refusal as its result. See [SECURITY.md](SECURITY.md), "Staff accounts".
+
+The session actions are in `features/admin/server/auth-actions.ts`. They take `FormData` for `useActionState` and return `{ ok: true }` or `{ ok: false, code, fieldErrors? }`; success redirects instead where it moves on.
+
+| Action | Input | Result |
+|---|---|---|
+| `signIn` | `email`, `password` | Redirect to `/admin`. `invalid_credentials`, `unauthorised` (no active profile: signed straight out), `rate_limited` |
+| `signOut` | None | Redirect to `/admin/sign-in` |
+| `requestPasswordReset` | `email` | `{ ok: true }` whether or not the address has an account. Supabase emails the link. `rate_limited` |
+| `setPassword` | `password`, `confirm`, and from an email link `tokenHash` and `type` (`invite`, `recovery`) | Redirect to `/admin`. `link_expired`, `weak_password`, `same_password`, `unauthorised`. When the link was used but the password was refused, `linkUsed: true` tells the form to retry without it |
 
 ## Route handlers
 
@@ -71,3 +82,5 @@ Email is optional for customers. For those without one, the order screen offers 
 ## Error codes
 
 `invalid_input`, `unauthorised`, `not_found`, `rate_limited`, `out_of_stock`, `unavailable_product`, `cod_not_allowed`, `payment_method_unavailable`, `invalid_transition`, `invalid_file`, `duplicate_transaction`, `server_error`
+
+Session only: `invalid_credentials`, `link_expired`, `weak_password`, `same_password`.

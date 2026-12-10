@@ -458,5 +458,90 @@
     "linkCopied": "Link copied",
     "share": "Share the link",
     "statusLine": "Status: {status}"
+  },
+  "admin": {
+    "metaTitle": "Dashboard",
+    "skip": "Skip to content",
+    "nav": {
+      "label": "Dashboard",
+      "owner": "Owner",
+      "overview": "Overview",
+      "orders": "Orders",
+      "products": "Products",
+      "customers": "Customers",
+      "settings": "Settings",
+      "staff": "Staff"
+    },
+    "menu": {
+      "open": "Open menu",
+      "title": "Menu"
+    },
+    "account": {
+      "roles": {
+        "owner": "Owner",
+        "staff": "Staff"
+      },
+      "changePassword": "Change password",
+      "viewShop": "View the shop",
+      "signOut": "Sign out"
+    },
+    "pending": "This part of the dashboard is being built and will appear here soon.",
+    "welcome": "Welcome, {name}",
+    "auth": {
+      "home": "Kenta Beauty Clinic, shop",
+      "signIn": {
+        "metaTitle": "Sign in",
+        "title": "Sign in to the dashboard",
+        "intro": "For Kenta Beauty Clinic staff.",
+        "email": "Email",
+        "password": "Password",
+        "submit": "Sign in",
+        "forgot": "Forgot your password?",
+        "noAccess": "This browser is signed in as {email}, but this account cannot use the dashboard. Ask the owner to check it, or sign out and use another account.",
+        "signOut": "Sign out"
+      },
+      "forgot": {
+        "metaTitle": "Reset your password",
+        "title": "Reset your password",
+        "intro": "Enter the email you sign in with. If it has an account, we will send it a link to choose a new password.",
+        "email": "Email",
+        "submit": "Send the link",
+        "sent": "If that address has an account, the link is on its way. Open it on this device. It works once, within one hour.",
+        "back": "Back to sign in"
+      },
+      "setPassword": {
+        "metaTitle": "Choose a password",
+        "inviteTitle": "Welcome. Choose your password",
+        "recoveryTitle": "Choose a new password",
+        "changeTitle": "Change your password",
+        "password": "New password",
+        "passwordHint": "At least {min} characters. A short sentence is long and easy to remember.",
+        "confirm": "Type it again",
+        "submit": "Save the password",
+        "noLink": "This page opens from the link in your email. If the link has expired, ask for a new one.",
+        "requestNew": "Ask for a new link",
+        "cancel": "Back to the dashboard"
+      },
+      "errors": {
+        "email": "Enter an email address, like name@example.com.",
+        "passwordRequired": "Enter your password.",
+        "passwordShort": "Use at least {min} characters.",
+        "passwordLong": "Use at most 72 characters.",
+        "mismatch": "The two passwords are different. Type the same one twice.",
+        "invalid_input": "Check the fields marked below.",
+        "invalid_credentials": "That email and password do not match an account. Check them and try again.",
+        "unauthorised": "This account cannot use the dashboard. Ask the owner to check it.",
+        "rate_limited": "Too many attempts. Wait 15 minutes, then try again.",
+        "link_expired": "This link has expired or was already used. Ask for a new one.",
+        "weak_password": "That password is too easy to guess. Choose a longer one that is not common.",
+        "same_password": "That is your current password. Choose a new one.",
+        "server_error": "Something went wrong on our side. Try again in a moment."
+      }
+    },
+    "notFound": {
+      "title": "Page not found",
+      "body": "This page does not exist, or your account cannot open it.",
+      "back": "Back to the overview"
+    }
   }
 }

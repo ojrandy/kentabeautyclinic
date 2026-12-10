@@ -25,6 +25,15 @@ const nextConfig: NextConfig = {
           { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
         ],
       },
+      // The dashboard stays out of search engines, and its set-password
+      // links carry a token in the address.
+      {
+        source: "/:locale(en|fr)/admin/:path*",
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+        ],
+      },
     ];
   },
   turbopack: {

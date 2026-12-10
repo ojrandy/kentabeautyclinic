@@ -33,7 +33,7 @@ Names and notes are in `.env.example`. Set them separately for Preview and Produ
 1. Confirm that `npm run check` and `npm run test:e2e` pass.
 2. Back up the current Hostinger site files, and write down every existing DNS record.
 3. Wipe every test order, proof, customer, staff account and storage file from `kentabeautyclinic` (or create a fresh production project), then push migrations and load the catalogue. Restart the order numbers with `alter sequence public.order_number_seq restart with 1`, because test orders have used numbers (KBC-000041 by 10 December). Get the user's approval before deleting anything.
-4. Create the owner account and turn off public sign-up.
+4. Check that public sign-up is off, then create the owner with `npm run owner -- --email … --name "…"` and send them the printed link privately (it lasts one hour). Push the auth settings in `supabase/config.jsonc` with `npx supabase config push` after reading `npx supabase config diff`; for production, set `site_url` to the domain, add a custom SMTP sender (Resend), because Supabase's built-in sender allows only a few emails an hour and may deliver only to the project team, and then turn on the email templates commented out in that file.
 5. Set production variables in Vercel and deploy to the temporary address.
 6. Add Resend's DNS records. Do not remove existing MX records.
 7. Schedule `POST /api/cron/emails` every five minutes.
