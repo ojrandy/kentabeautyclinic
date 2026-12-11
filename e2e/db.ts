@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { join } from "node:path";
 
 // Browser tests that need orders write them to the linked development
@@ -121,4 +122,117 @@ export async function realOwnerExists() {
     .limit(1);
   if (error) throw error;
   return data.length > 0;
+}
+
+const BUEA = "817eec18-7319-56f9-b0c0-d6f0c800bbbc";
+const ELSEWHERE = "c2ff28ea-af41-5b87-99a1-0511b08dcef3";
+const GLOW_OIL = "374ca048-75d9-539c-93e7-bc1b6c3a5d81";
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+export type TestOrder = {
+  id: string;
+  number: string;
+  name: string;
+  tokenHash: string;
+};
+
+const sha256 = (value: string) =>
+  createHash("sha256").update(value).digest("hex");
+
+/** A cash order in Buea, made by the real create_order, waiting to be confirmed. */
+export async function createCashOrder(label: string): Promise<TestOrder> {
+  const name = testName(label);
+  const tokenHash = sha256(randomUUID());
+  const { data, error } = await db.rpc("create_order", {
+    p_idempotency_key: randomUUID(),
+    p_access_token_hash: tokenHash,
+    p_items: [{ variant_id: GLOW_OIL, quantity: 1 }],
+    p_customer_name: name,
+    p_customer_phone: "+237675527368",
+    p_locale: "fr",
+    p_zone_id: BUEA,
+    p_address: "Molyko, near the junction",
+    p_payment_method: "cash_on_delivery",
+  });
+  if (error) throw error;
+  const row = (data as { order_id: string; order_number: string }[])[0]!;
+  return { id: row.order_id, number: row.order_number, name, tokenHash };
+}
+
+/**
+ * A mobile money order, inserted directly: no payment account exists yet,
+ * so create_order refuses mobile money. Quoted orders wait for a fee.
+ */
+export async function insertMobileMoneyOrder(
+  label: string,
+  { quoted = false } = {},
+): Promise<TestOrder> {
+  const name = testName(label);
+  const tokenHash = sha256(randomUUID());
+  const { data, error } = await db
+    .from("orders")
+    .insert({
+      number: `E2E-${randomBytes(4).toString("hex").toUpperCase()}`,
+      access_token_hash: tokenHash,
+      idempotency_key: randomUUID(),
+      customer_name: name,
+      customer_phone: "+237675527368",
+      locale: "en",
+      zone_id: quoted ? ELSEWHERE : BUEA,
+      zone_name_en: quoted ? "Elsewhere in Cameroon" : "Buea",
+      zone_name_fr: quoted ? "Ailleurs au Cameroun" : "Buea",
+      delivery_mode: quoted ? "quote" : "fixed",
+      address: "Molyko",
+      subtotal_xaf: 5000,
+      delivery_fee_xaf: quoted ? null : 1000,
+      payment_method: "mtn_momo",
+      status: quoted ? "awaiting_quote" : "awaiting_payment",
+    })
+    .select("id, number")
+    .single();
+  if (error) throw error;
+  const { error: itemError } = await db.from("order_items").insert({
+    order_id: data.id,
+    variant_id: GLOW_OIL,
+    name_en: "Radiant Moisturizing Glow Oil",
+    name_fr: "Huile éclat hydratante Radiant",
+    size_label_en: "100 ml",
+    size_label_fr: "100 ml",
+    unit_price_xaf: 5000,
+    quantity: 1,
+  });
+  if (itemError) throw itemError;
+  await db.from("order_events").insert({
+    order_id: data.id,
+    type: "created",
+    to_status: quoted ? "awaiting_quote" : "awaiting_payment",
+  });
+  return { id: data.id, number: data.number, name, tokenHash };
+}
+
+/** Uploads a screenshot and sends it as the customer would. */
+export async function sendTestProof(order: TestOrder, transactionId: string) {
+  const path = `${order.id}/${randomUUID()}.png`;
+  const { error: uploadError } = await db.storage
+    .from("payment-proofs")
+    .upload(path, PNG, { contentType: "image/png" });
+  if (uploadError) throw uploadError;
+  const { error } = await db.rpc("submit_payment_proof", {
+    p_access_token_hash: order.tokenHash,
+    p_transaction_id: transactionId,
+    p_storage_path: path,
+  });
+  if (error) throw error;
+}
+
+export async function orderStatus(id: string) {
+  const { data } = await db
+    .from("orders")
+    .select("status")
+    .eq("id", id)
+    .single();
+  return data?.status;
 }

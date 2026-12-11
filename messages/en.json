@@ -543,6 +543,221 @@
       "title": "Page not found",
       "body": "This page does not exist, or your account cannot open it.",
       "back": "Back to the overview"
+    },
+    "orders": {
+      "title": "Orders",
+      "statuses": {
+        "new": "To confirm",
+        "awaiting_quote": "Fee to set",
+        "awaiting_payment": "Waiting for payment",
+        "payment_review": "Payment to check",
+        "confirmed": "Confirmed",
+        "preparing": "Preparing",
+        "out_for_delivery": "Out for delivery",
+        "delivered": "Delivered",
+        "cancelled": "Cancelled"
+      },
+      "methods": {
+        "mtn_momo": "MTN MoMo",
+        "orange_money": "Orange Money",
+        "cash_on_delivery": "Cash on delivery"
+      },
+      "tabs": {
+        "label": "Order status",
+        "todo": "To do",
+        "all": "All"
+      },
+      "search": {
+        "label": "Search orders",
+        "placeholder": "Order number, name or phone",
+        "submit": "Search",
+        "clear": "Clear the search",
+        "results": "Results for “{q}”"
+      },
+      "list": {
+        "caption": "Orders",
+        "number": "Order",
+        "placed": "Placed",
+        "customer": "Customer",
+        "total": "Total",
+        "payment": "Payment",
+        "status": "Status",
+        "feeToSet": "Fee to set",
+        "showing": "{from} to {to} of {total}",
+        "pages": "Pages",
+        "previous": "Previous",
+        "next": "Next",
+        "empty": {
+          "todo": "Nothing to do right now",
+          "todoBody": "Payments to check, orders to confirm and delivery fees to set appear here.",
+          "tab": "No orders here",
+          "tabBody": "Orders with this status will appear here.",
+          "search": "No orders match “{q}”",
+          "searchBody": "Search by order number, customer name or phone number."
+        }
+      },
+      "live": {
+        "newOrder": "New order {number}",
+        "newOrderBody": "{name}, {total}",
+        "newOrderQuote": "{name}, delivery fee to set",
+        "open": "Open it",
+        "paused": "Live updates paused. Reconnecting…",
+        "back": "Live updates are back. The list is up to date.",
+        "sound": "Sound for new orders",
+        "soundOn": "Sound on",
+        "soundOff": "Sound off",
+        "changed": "A colleague just updated this order. The page now shows its current state."
+      },
+      "detail": {
+        "back": "All orders",
+        "placed": "Placed {date}",
+        "now": "What to do now",
+        "waiting": {
+          "awaiting_payment": "Waiting for the customer to pay and send a screenshot. Nothing to do yet.",
+          "delivered": "Delivered. Nothing more to do.",
+          "cancelled": "Cancelled. Nothing more to do.",
+          "payment_review": "The proof is being loaded. Refresh the page."
+        },
+        "items": "Items",
+        "item": "Item",
+        "quantity": "Qty",
+        "price": "Price",
+        "lineTotal": "Total",
+        "subtotal": "Subtotal",
+        "delivery": "Delivery",
+        "feeToSet": "To be set",
+        "total": "Total",
+        "customer": "Customer",
+        "phone": "Phone",
+        "email": "Email",
+        "noEmail": "No email given",
+        "writes": "Speaks",
+        "languages": {
+          "en": "English",
+          "fr": "French"
+        },
+        "deliveryTitle": "Delivery",
+        "zone": "Zone",
+        "fixedFee": "fixed fee",
+        "quotedFee": "fee set by the clinic",
+        "address": "Address",
+        "customerNote": "Customer’s note",
+        "payment": "Payment",
+        "call": "Call",
+        "whatsapp": "WhatsApp",
+        "whatsappHint": "Opens with a ready message in {language}.",
+        "orderLink": "the customer’s order link",
+        "copyLink": "Copy the order link"
+      },
+      "advance": {
+        "confirmed": "Confirm the order",
+        "confirmedHint": "Call the customer first to agree the delivery. They pay the rider in cash.",
+        "preparing": "Start preparing",
+        "out_for_delivery": "Send out for delivery",
+        "delivered": "Mark as delivered",
+        "done": "The order is now: {status}"
+      },
+      "quote": {
+        "title": "Set the delivery fee",
+        "intro": "The customer cannot pay until the fee is set.",
+        "fee": "Delivery fee (FCFA)",
+        "hint": "A whole number of FCFA. The customer is told the new total and can then pay.",
+        "total": "New total: {total}",
+        "submit": "Send the fee",
+        "done": "Fee set. The customer can now pay."
+      },
+      "review": {
+        "title": "Check the payment",
+        "screenshot": "Payment screenshot",
+        "screenshotAlt": "Screenshot sent by the customer for order {number}",
+        "fullSize": "Show full size",
+        "screenshotMissing": "The screenshot could not be loaded. Try “Show full size”.",
+        "transaction": "Transaction ID",
+        "expected": "Expected amount",
+        "method": "Method",
+        "into": "Paid into",
+        "noAccount": "No active {method} account is set up.",
+        "sentOn": "Sent {date}",
+        "reused": "The same transaction ID was also sent for {orders}. Make sure this is a different payment before you approve.",
+        "reusedApproved": "This transaction ID was already approved for {orders}. It cannot be approved again.",
+        "seen": "I saw {amount} arrive in our {method} account with this transaction ID.",
+        "seenHint": "A screenshot alone is not proof. Check the account itself.",
+        "approve": "Approve the payment",
+        "approved": "Payment approved. The order is confirmed.",
+        "reject": "Reject the proof",
+        "rejectTitle": "Reject this payment proof?",
+        "reason": "Reason for the customer",
+        "reasonHint": "The customer sees this. Say what was wrong and what to send instead.",
+        "rejectSubmit": "Reject and tell the customer",
+        "rejected": "Proof rejected. The customer can send another.",
+        "keep": "Go back",
+        "earlier": "Earlier proofs",
+        "earlierLine": "{transaction}, sent {date}",
+        "statuses": {
+          "pending": "Waiting for review",
+          "approved": "Approved",
+          "rejected": "Rejected"
+        },
+        "reviewedBy": "by {name}"
+      },
+      "cancel": {
+        "open": "Cancel the order",
+        "title": "Cancel order {number}?",
+        "body": "Reserved stock goes back on sale and the customer is told. This cannot be undone.",
+        "reason": "Reason",
+        "reasonHint": "For the order history. The customer does not see it.",
+        "confirm": "Cancel the order",
+        "keep": "Keep the order",
+        "done": "Order cancelled."
+      },
+      "history": {
+        "title": "History",
+        "note": "Note for the team",
+        "noteHint": "Only staff see notes.",
+        "add": "Add the note",
+        "added": "Note added.",
+        "by": "by {name}",
+        "byCustomer": "by the customer",
+        "events": {
+          "created": "Order placed",
+          "quote_set": "Delivery fee set to {fee}",
+          "proof_submitted": "Payment screenshot sent",
+          "payment_approved": "Payment approved",
+          "payment_rejected": "Payment proof rejected",
+          "status_changed": "Moved to “{status}”",
+          "cancelled": "Cancelled",
+          "note": "Note"
+        }
+      },
+      "errors": {
+        "invalid_input": "Check the field marked below.",
+        "unauthorised": "Your session has ended. Sign in again.",
+        "not_found": "This order no longer exists.",
+        "invalid_transition": "A colleague changed this order a moment ago. The page now shows its current state: check it before you act.",
+        "duplicate_transaction": "This transaction ID was already approved for another order. Do not approve it: reject it or call the customer.",
+        "server_error": "Something went wrong on our side. Try again in a moment.",
+        "seen": "Tick the box once you have seen the money arrive.",
+        "reason": "Write a reason for the customer.",
+        "reasonLong": "Use at most 500 characters.",
+        "fee": "Enter a whole number of FCFA, from 0 to 10,000,000.",
+        "note": "Write a note of at most 1,000 characters.",
+        "cancelReason": "Use at most 1,000 characters."
+      },
+      "whatsapp": {
+        "hello": "Hello {name}, this is Kenta Beauty Clinic about your order {number}.",
+        "link": "Your order page: {link}",
+        "statuses": {
+          "new": "We would like to confirm your order and arrange the delivery.",
+          "awaiting_quote": "We are working out your delivery fee and will send it shortly.",
+          "awaiting_payment": "Your total is {total}. You can pay and send the screenshot on your order page.",
+          "payment_review": "We have your payment screenshot and are checking it now.",
+          "confirmed": "Your order is confirmed.",
+          "preparing": "We are preparing your order.",
+          "out_for_delivery": "Your order is on its way.",
+          "delivered": "Thank you for your order. We hope you enjoy it.",
+          "cancelled": "Your order has been cancelled."
+        }
+      }
     }
   }
 }

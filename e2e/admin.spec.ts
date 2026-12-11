@@ -5,8 +5,8 @@ import {
   db,
   deleteTestAccounts,
   realOwnerExists,
-  type TestAccount,
 } from "./db";
+import { signIn } from "./staff";
 
 // Every test makes its own logins in the development project and removes
 // them afterwards. Sign-in goes to Supabase, which is far from this machine.
@@ -22,13 +22,6 @@ async function account(...args: Parameters<typeof createTestAccount>) {
   const made = await createTestAccount(...args);
   created.push(made.id);
   return made;
-}
-
-async function signIn(page: Page, { email, password }: TestAccount) {
-  await page.goto("/en/admin/sign-in");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
-  await page.getByRole("button", { name: "Sign in" }).click();
 }
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 1024;

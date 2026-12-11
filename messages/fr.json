@@ -543,6 +543,221 @@
       "title": "Page introuvable",
       "body": "Cette page n’existe pas, ou votre compte ne peut pas l’ouvrir.",
       "back": "Retour à la vue d’ensemble"
+    },
+    "orders": {
+      "title": "Commandes",
+      "statuses": {
+        "new": "À confirmer",
+        "awaiting_quote": "Frais à fixer",
+        "awaiting_payment": "En attente de paiement",
+        "payment_review": "Paiement à vérifier",
+        "confirmed": "Confirmée",
+        "preparing": "En préparation",
+        "out_for_delivery": "En livraison",
+        "delivered": "Livrée",
+        "cancelled": "Annulée"
+      },
+      "methods": {
+        "mtn_momo": "MTN MoMo",
+        "orange_money": "Orange Money",
+        "cash_on_delivery": "Paiement à la livraison"
+      },
+      "tabs": {
+        "label": "Statut des commandes",
+        "todo": "À faire",
+        "all": "Toutes"
+      },
+      "search": {
+        "label": "Rechercher des commandes",
+        "placeholder": "Numéro, nom ou téléphone",
+        "submit": "Rechercher",
+        "clear": "Effacer la recherche",
+        "results": "Résultats pour « {q} »"
+      },
+      "list": {
+        "caption": "Commandes",
+        "number": "Commande",
+        "placed": "Passée le",
+        "customer": "Client",
+        "total": "Total",
+        "payment": "Paiement",
+        "status": "Statut",
+        "feeToSet": "Frais à fixer",
+        "showing": "{from} à {to} sur {total}",
+        "pages": "Pages",
+        "previous": "Précédente",
+        "next": "Suivante",
+        "empty": {
+          "todo": "Rien à faire pour le moment",
+          "todoBody": "Les paiements à vérifier, les commandes à confirmer et les frais de livraison à fixer apparaissent ici.",
+          "tab": "Aucune commande ici",
+          "tabBody": "Les commandes avec ce statut apparaîtront ici.",
+          "search": "Aucune commande ne correspond à « {q} »",
+          "searchBody": "Cherchez par numéro de commande, nom du client ou numéro de téléphone."
+        }
+      },
+      "live": {
+        "newOrder": "Nouvelle commande {number}",
+        "newOrderBody": "{name}, {total}",
+        "newOrderQuote": "{name}, frais de livraison à fixer",
+        "open": "L’ouvrir",
+        "paused": "Mises à jour en direct interrompues. Reconnexion…",
+        "back": "Les mises à jour en direct sont revenues. La liste est à jour.",
+        "sound": "Son pour les nouvelles commandes",
+        "soundOn": "Son activé",
+        "soundOff": "Son coupé",
+        "changed": "Un collègue vient de modifier cette commande. La page montre maintenant son état actuel."
+      },
+      "detail": {
+        "back": "Toutes les commandes",
+        "placed": "Passée le {date}",
+        "now": "À faire maintenant",
+        "waiting": {
+          "awaiting_payment": "En attente du paiement et de la capture d’écran du client. Rien à faire pour l’instant.",
+          "delivered": "Livrée. Plus rien à faire.",
+          "cancelled": "Annulée. Plus rien à faire.",
+          "payment_review": "La preuve est en cours de chargement. Actualisez la page."
+        },
+        "items": "Articles",
+        "item": "Article",
+        "quantity": "Qté",
+        "price": "Prix",
+        "lineTotal": "Total",
+        "subtotal": "Sous-total",
+        "delivery": "Livraison",
+        "feeToSet": "À fixer",
+        "total": "Total",
+        "customer": "Client",
+        "phone": "Téléphone",
+        "email": "E-mail",
+        "noEmail": "Pas d’e-mail",
+        "writes": "Langue",
+        "languages": {
+          "en": "anglais",
+          "fr": "français"
+        },
+        "deliveryTitle": "Livraison",
+        "zone": "Zone",
+        "fixedFee": "frais fixes",
+        "quotedFee": "frais fixés par la clinique",
+        "address": "Adresse",
+        "customerNote": "Note du client",
+        "payment": "Paiement",
+        "call": "Appeler",
+        "whatsapp": "WhatsApp",
+        "whatsappHint": "S’ouvre avec un message prêt en {language}.",
+        "orderLink": "le lien de commande du client",
+        "copyLink": "Copier le lien de la commande"
+      },
+      "advance": {
+        "confirmed": "Confirmer la commande",
+        "confirmedHint": "Appelez d’abord le client pour convenir de la livraison. Il paie le livreur en espèces.",
+        "preparing": "Commencer la préparation",
+        "out_for_delivery": "Envoyer en livraison",
+        "delivered": "Marquer comme livrée",
+        "done": "La commande est maintenant : {status}"
+      },
+      "quote": {
+        "title": "Fixer les frais de livraison",
+        "intro": "Le client ne peut pas payer tant que les frais ne sont pas fixés.",
+        "fee": "Frais de livraison (FCFA)",
+        "hint": "Un nombre entier de FCFA. Le client reçoit le nouveau total et peut alors payer.",
+        "total": "Nouveau total : {total}",
+        "submit": "Envoyer les frais",
+        "done": "Frais fixés. Le client peut maintenant payer."
+      },
+      "review": {
+        "title": "Vérifier le paiement",
+        "screenshot": "Capture du paiement",
+        "screenshotAlt": "Capture d’écran envoyée par le client pour la commande {number}",
+        "fullSize": "Voir en grand",
+        "screenshotMissing": "La capture n’a pas pu être chargée. Essayez « Voir en grand ».",
+        "transaction": "ID de transaction",
+        "expected": "Montant attendu",
+        "method": "Moyen",
+        "into": "Payé sur",
+        "noAccount": "Aucun compte {method} actif n’est configuré.",
+        "sentOn": "Envoyée le {date}",
+        "reused": "Le même ID de transaction a aussi été envoyé pour {orders}. Vérifiez qu’il s’agit d’un autre paiement avant d’approuver.",
+        "reusedApproved": "Cet ID de transaction a déjà été approuvé pour {orders}. Il ne peut pas l’être à nouveau.",
+        "seen": "J’ai vu {amount} arriver sur notre compte {method} avec cet ID de transaction.",
+        "seenHint": "Une capture d’écran seule n’est pas une preuve. Vérifiez le compte lui-même.",
+        "approve": "Approuver le paiement",
+        "approved": "Paiement approuvé. La commande est confirmée.",
+        "reject": "Refuser la preuve",
+        "rejectTitle": "Refuser cette preuve de paiement ?",
+        "reason": "Motif pour le client",
+        "reasonHint": "Le client le voit. Dites ce qui n’allait pas et quoi envoyer à la place.",
+        "rejectSubmit": "Refuser et prévenir le client",
+        "rejected": "Preuve refusée. Le client peut en envoyer une autre.",
+        "keep": "Retour",
+        "earlier": "Preuves précédentes",
+        "earlierLine": "{transaction}, envoyée le {date}",
+        "statuses": {
+          "pending": "En attente de vérification",
+          "approved": "Approuvée",
+          "rejected": "Refusée"
+        },
+        "reviewedBy": "par {name}"
+      },
+      "cancel": {
+        "open": "Annuler la commande",
+        "title": "Annuler la commande {number} ?",
+        "body": "Le stock réservé est remis en vente et le client est prévenu. C’est définitif.",
+        "reason": "Motif",
+        "reasonHint": "Pour l’historique. Le client ne le voit pas.",
+        "confirm": "Annuler la commande",
+        "keep": "Garder la commande",
+        "done": "Commande annulée."
+      },
+      "history": {
+        "title": "Historique",
+        "note": "Note pour l’équipe",
+        "noteHint": "Seule l’équipe voit les notes.",
+        "add": "Ajouter la note",
+        "added": "Note ajoutée.",
+        "by": "par {name}",
+        "byCustomer": "par le client",
+        "events": {
+          "created": "Commande passée",
+          "quote_set": "Frais de livraison fixés à {fee}",
+          "proof_submitted": "Capture du paiement envoyée",
+          "payment_approved": "Paiement approuvé",
+          "payment_rejected": "Preuve de paiement refusée",
+          "status_changed": "Passée à « {status} »",
+          "cancelled": "Annulée",
+          "note": "Note"
+        }
+      },
+      "errors": {
+        "invalid_input": "Vérifiez le champ indiqué ci-dessous.",
+        "unauthorised": "Votre session a expiré. Reconnectez-vous.",
+        "not_found": "Cette commande n’existe plus.",
+        "invalid_transition": "Un collègue vient de modifier cette commande. La page montre son état actuel : vérifiez-le avant d’agir.",
+        "duplicate_transaction": "Cet ID de transaction a déjà été approuvé pour une autre commande. Ne l’approuvez pas : refusez-le ou appelez le client.",
+        "server_error": "Un problème est survenu de notre côté. Réessayez dans un instant.",
+        "seen": "Cochez la case une fois que vous avez vu l’argent arriver.",
+        "reason": "Écrivez un motif pour le client.",
+        "reasonLong": "Utilisez au plus 500 caractères.",
+        "fee": "Saisissez un nombre entier de FCFA, de 0 à 10 000 000.",
+        "note": "Écrivez une note d’au plus 1 000 caractères.",
+        "cancelReason": "Utilisez au plus 1 000 caractères."
+      },
+      "whatsapp": {
+        "hello": "Bonjour {name}, ici Kenta Beauty Clinic au sujet de votre commande {number}.",
+        "link": "Votre page de commande : {link}",
+        "statuses": {
+          "new": "Nous aimerions confirmer votre commande et organiser la livraison.",
+          "awaiting_quote": "Nous calculons vos frais de livraison et vous les envoyons très bientôt.",
+          "awaiting_payment": "Votre total est de {total}. Vous pouvez payer et envoyer la capture d’écran sur votre page de commande.",
+          "payment_review": "Nous avons reçu votre capture de paiement et la vérifions.",
+          "confirmed": "Votre commande est confirmée.",
+          "preparing": "Nous préparons votre commande.",
+          "out_for_delivery": "Votre commande est en route.",
+          "delivered": "Merci pour votre commande. Nous espérons qu’elle vous plaira.",
+          "cancelled": "Votre commande a été annulée."
+        }
+      }
     }
   }
 }

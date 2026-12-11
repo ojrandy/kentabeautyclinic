@@ -80,6 +80,8 @@ Status changes only through database functions that check the caller, the curren
 | `add_order_note` | Adds a staff note to the history |
 | `check_rate_limit` | Counts an attempt and says whether it is allowed |
 | `is_staff`, `is_owner` | Used by security policies |
+| `staff_names` | Ids to names, for the order history. Only active staff and owners get rows, because staff may read only their own profile |
+| `order_status_counts` | Orders per status, for the order desk's tabs. Runs as the caller, so row level security decides what is counted |
 
 - Tracked stock is reserved when the order is created and returned on cancellation. A set reserves each item inside it.
 - Transaction IDs are normalised before comparison. A reused one raises a warning during review, and the same ID cannot be approved twice for one method.
@@ -95,7 +97,7 @@ Status changes only through database functions that check the caller, the curren
 | Active catalogue, active zones | Read | Read and write catalogue, read zones | All |
 | Payment accounts | None; the server shows them on the order page | Read | All |
 | Orders, proofs, customers | None; the server checks the order token | Read, change through functions | Same |
-| Profiles, settings | None | Read own profile and settings | All |
+| Profiles, settings | None | Read own profile and settings; colleagues' names through `staff_names` | All |
 | Audit log | None | None | Read |
 | Email queue, rate limits | None | None | None; server only |
 

@@ -46,6 +46,24 @@ Server actions are for our own UI. Route handlers are for other callers. This is
 
 Rejecting a payment needs a reason, which the customer sees. Approving needs a ticked statement that the money was seen in the clinic's account.
 
+The order desk's actions are in `features/order-desk/server/actions.ts`. Each takes an object, checks it with Zod, calls `requireStaffAction()`, then one database function as the signed-in person, and returns `{ ok: true, data }` or `{ ok: false, code, fieldErrors? }`. A success re-renders the page in the same response (`refresh()`).
+
+| Action | Input | Calls |
+|---|---|---|
+| `advanceOrder` | `orderId`, `from` (the status the page showed) | `advance_order`. A double tap or a colleague's earlier move gets `invalid_transition` |
+| `cancelOrder` | `orderId`, optional `reason` (up to 1,000) | `cancel_order`, then refreshes the `catalogue` tag, since reserved stock went back on sale |
+| `setDeliveryQuote` | `orderId`, `feeXaf` (digits or a whole number, 0 to 10,000,000; an empty field is refused, not read as 0) | `set_delivery_quote` |
+| `addOrderNote` | `orderId`, `note` (1 to 1,000) | `add_order_note` |
+| `approvePayment` | `proofId`, `seenMoney: true` | `review_payment_proof` approving. Without the tick it is refused before the database |
+| `rejectPayment` | `proofId`, `reason` (1 to 500, shown to the customer) | `review_payment_proof` rejecting |
+| `getProofUrl` | `proofId` | A fresh 60-second signed link to the screenshot; changes nothing |
+
+- `invalid_transition` also re-renders the page, so it shows what the colleague did. The second of two simultaneous approvals gets it, because `review_payment_proof` re-reads the proof under the order's lock.
+- `duplicate_transaction` means that transaction ID was already approved for the same method on another order.
+- A database message outside the list becomes `server_error`.
+
+**Live orders.** The dashboard subscribes to Realtime changes on `orders` with the browser client, after handing it the session (`features/order-desk/realtime.ts`). Without that, a channel can join before supabase-js passes the session on, join as a visitor, and receive nothing under row level security. `OrdersLive` (in the dashboard layout) shows a notice for each new order on any dashboard page, with an optional chime, and refreshes the order list on any change. After a lost connection it says so, retries after 2, 5, 10 and then every 30 seconds, or at once when the browser is back online, and refreshes when it reconnects, because changes made while it was away send no event. `OrderWatch` refreshes an open order page when the order changes and says so, unless this browser made the change in the last 8 seconds.
+
 Every staff action starts with `requireStaffAction()` and every owner action with `requireOwnerAction()` (`features/admin/server/auth.ts`), and returns their `unauthorised` refusal as its result. See [SECURITY.md](SECURITY.md), "Staff accounts".
 
 The session actions are in `features/admin/server/auth-actions.ts`. They take `FormData` for `useActionState` and return `{ ok: true }` or `{ ok: false, code, fieldErrors? }`; success redirects instead where it moves on.

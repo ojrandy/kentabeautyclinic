@@ -898,6 +898,13 @@ export type Database = {
       }
       is_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
+      order_status_counts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          count: number
+          status: Database["public"]["Enums"]["order_status"]
+        }[]
+      }
       review_payment_proof: {
         Args: { p_approve: boolean; p_proof_id: string; p_reason?: string }
         Returns: Database["public"]["Enums"]["order_status"]
@@ -905,6 +912,13 @@ export type Database = {
       set_delivery_quote: {
         Args: { p_fee_xaf: number; p_order_id: string }
         Returns: Database["public"]["Enums"]["order_status"]
+      }
+      staff_names: {
+        Args: { p_ids: string[] }
+        Returns: {
+          full_name: string
+          id: string
+        }[]
       }
       submit_payment_proof: {
         Args: {

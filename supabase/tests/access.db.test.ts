@@ -83,8 +83,10 @@ test("only the intended functions can be called through the API", async () => {
     "cancel_order",
     "is_owner",
     "is_staff",
+    "order_status_counts",
     "review_payment_proof",
     "set_delivery_quote",
+    "staff_names",
   ]);
 });
 
