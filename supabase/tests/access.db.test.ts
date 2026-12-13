@@ -79,12 +79,15 @@ test("only the intended functions can be called through the API", async () => {
   expect(await callable("anon")).toEqual([]);
   expect(await callable("authenticated")).toEqual([
     "add_order_note",
+    "adjust_stock",
     "advance_order",
     "cancel_order",
     "is_owner",
     "is_staff",
     "order_status_counts",
     "review_payment_proof",
+    "save_product",
+    "save_set",
     "set_delivery_quote",
     "staff_names",
   ]);

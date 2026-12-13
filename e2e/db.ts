@@ -236,3 +236,94 @@ export async function orderStatus(id: string) {
     .single();
   return data?.status;
 }
+
+/**
+ * Removes test products and sets ("E2E Test …") with their photos, and any
+ * photo left in staging. Orders that used them must be deleted first.
+ */
+export async function deleteTestCatalogue() {
+  await db.from("sets").delete().like("name_en", "E2E Test %");
+  const { data: products } = await db
+    .from("products")
+    .select("id, product_images (path)")
+    .like("name_en", "E2E Test %");
+  const paths = (products ?? []).flatMap((product) =>
+    (product.product_images as { path: string }[]).map((image) => image.path),
+  );
+  if (paths.length) await db.storage.from("product-images").remove(paths);
+  await db.from("products").delete().like("name_en", "E2E Test %");
+  const { data: staged } = await db.storage
+    .from("product-images")
+    .list("staging", { limit: 1000 });
+  if (staged?.length) {
+    await db.storage
+      .from("product-images")
+      .remove(staged.map((file) => `staging/${file.name}`));
+  }
+}
+
+/**
+ * A test product made directly, on sale unless `draft`. It bypasses the
+ * dashboard, so the shop's cached catalogue does not see it until published
+ * through the dashboard.
+ */
+export async function insertTestProduct(
+  label: string,
+  priceXaf = 4500,
+  { draft = false } = {},
+) {
+  const name = testName(label);
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const { data: category } = await db
+    .from("categories")
+    .select("id")
+    .limit(1)
+    .single();
+  const { data: product, error } = await db
+    .from("products")
+    .insert({
+      slug,
+      category_id: category!.id,
+      name_en: name,
+      name_fr: `${name} FR`,
+      status: "draft",
+    })
+    .select("id")
+    .single();
+  if (error) throw error;
+  const { data: variant, error: variantError } = await db
+    .from("product_variants")
+    .insert({
+      product_id: product.id,
+      size_label_en: "50ml",
+      size_label_fr: "50 ml",
+      price_xaf: priceXaf,
+      is_default: true,
+    })
+    .select("id")
+    .single();
+  if (variantError) throw variantError;
+  if (!draft) {
+    await db.from("products").update({ status: "active" }).eq("id", product.id);
+  }
+  return { id: product.id, slug, name, variantId: variant.id };
+}
+
+/** A cash order in Buea for one size, made by the real create_order. */
+export async function orderVariant(variantId: string, label: string) {
+  const name = testName(label);
+  const { data, error } = await db.rpc("create_order", {
+    p_idempotency_key: randomUUID(),
+    p_access_token_hash: sha256(randomUUID()),
+    p_items: [{ variant_id: variantId, quantity: 1 }],
+    p_customer_name: name,
+    p_customer_phone: "+237675527368",
+    p_locale: "en",
+    p_zone_id: BUEA,
+    p_address: "Molyko",
+    p_payment_method: "cash_on_delivery",
+  });
+  if (error) throw error;
+  const row = (data as { order_number: string }[])[0]!;
+  return { number: row.order_number, name };
+}

@@ -9,7 +9,7 @@ import type {
   Pair,
 } from "@/types/catalogue";
 
-/** Tag to revalidate when the dashboard changes the catalogue (4.3). */
+/** Expired by the dashboard whenever it changes the catalogue. */
 export const CATALOGUE_TAG = "catalogue";
 
 const pair = (en: string | null, fr: string | null): Pair | undefined =>
@@ -203,7 +203,8 @@ async function loadCatalogue(): Promise<Catalogue> {
 
 /**
  * The public catalogue, cached for five minutes and dropped at once when the
- * dashboard calls `revalidateTag(CATALOGUE_TAG)`.
+ * dashboard's catalogue actions call `updateTag(CATALOGUE_TAG)`. Changes made
+ * straight in the database wait for the five minutes.
  */
 export const getCatalogue = unstable_cache(loadCatalogue, ["catalogue"], {
   tags: [CATALOGUE_TAG],

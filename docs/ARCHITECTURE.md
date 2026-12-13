@@ -66,7 +66,7 @@ src/
   components/ui/    Generic primitives with no business logic
   components/layout/ Header, footer, language switch
   components/catalogue/ Product pieces shared by the shop and the showroom (product details)
-  features/         showroom, catalogue, cart, checkout, orders, treatments, admin, order-desk
+  features/         showroom, catalogue, cart, checkout, orders, treatments, admin, order-desk, catalogue-editor
   emails/           Email templates
   i18n/             Routing and navigation helpers
   lib/              Supabase clients, email, validation, utilities
@@ -92,6 +92,7 @@ src/
 - A feature that shows another feature's component receives it as a prop from the route: the home page passes the treatment list into the showroom.
 - The dashboard lives under `app/[locale]/admin`, beside `(site)`, so it has none of the public header, footer or cart. `(auth)` holds sign-in, forgot-password and set-password in a card layout; `(dashboard)` holds the shell (forest sidebar from 1024 px, a top bar and menu sheet below) and the sections. Sections not built yet show a "being built" note. `features/admin` holds the access helpers (`server/auth.ts`), the session actions, the menu list (`nav.ts`, which hides owner sections from staff) and the shell components. `lib/supabase/session.ts` is the proxy's session refresh; `lib/utils/client-address.ts` gives rate limits the visitor's address.
 - `features/order-desk` is the staff side of orders: the rules for tabs, next steps and allowed actions (`statuses.ts`), the list's search and paging (`schemas.ts`, which keeps the search term free of filter syntax), reads as the signed-in person (`server/queries.ts`), the actions, and the components. Orders live at `/admin/orders` (status, search and page in the address) and `/admin/orders/[number]`. Its live parts use the browser client and Realtime; `OrdersLive` is mounted once in the dashboard layout. The customer's side stays in `features/orders`.
+- `features/catalogue-editor` is the staff side of the catalogue: the list (`list.ts` filters in memory; about 50 products), the product and set editors (React Hook Form with the same Zod schemas the actions use), the status panel that says what is missing before publishing, photos and stock. Routes: `/admin/products` (products, or sets with `?view=sets`; filters in the address), `/admin/products/new`, `/admin/products/[id]`, `/admin/products/sets/new`, `/admin/products/sets/[id]`. An editor is keyed by the saved version, so after a save it reloads with new size ids. `useUnsavedGuard` asks before a link or a tab close drops unsaved changes. Shared image code is in `lib/images`: `sniff.ts` (true type from the first bytes), `prepare.ts` (browser shrinking, used by proofs and product photos) and `product-photo.ts` (the shop's 1200 × 1500 WebP, used by the seed and uploads).
 - Files that use secrets start with `import "server-only"`.
 - Three.js code loads only on the home page, through a client-only dynamic import, and only when a product is first focused or about to be. The showroom views themselves are images and video.
 

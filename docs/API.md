@@ -39,7 +39,7 @@ Server actions are for our own UI. Route handlers are for other callers. This is
 | Session | `signIn`, `signOut`, `requestPasswordReset`, `setPassword` | Any |
 | Orders | `advanceOrder`, `cancelOrder`, `setDeliveryQuote`, `addOrderNote`, `resendOrderEmail` | Staff |
 | Payments | `approvePayment`, `rejectPayment`, `getProofUrl` | Staff |
-| Catalogue | `saveProduct`, `setProductStatus`, `saveVariant`, `adjustStock`, `uploadProductImage`, `reorderImages`, `saveSet` | Staff |
+| Catalogue | `saveProduct`, `setProductStatus`, `deleteProduct`, `adjustStock`, `setVariantAvailable`, `addProductImage`, `updateImageAlt`, `reorderImages`, `deleteImage`, `saveSet`, `setSetStatus`, `deleteSet` | Staff |
 | Delivery | `saveDeliveryZone` | Owner |
 | Payment accounts | `savePaymentAccount` | Owner |
 | Settings and staff | `saveSettings`, `inviteStaff`, `setStaffRole`, `deactivateStaff` | Owner |
@@ -61,6 +61,21 @@ The order desk's actions are in `features/order-desk/server/actions.ts`. Each ta
 - `invalid_transition` also re-renders the page, so it shows what the colleague did. The second of two simultaneous approvals gets it, because `review_payment_proof` re-reads the proof under the order's lock.
 - `duplicate_transaction` means that transaction ID was already approved for the same method on another order.
 - A database message outside the list becomes `server_error`.
+
+**Catalogue.** The editor's actions are in `features/catalogue-editor/server/actions.ts`. Each checks the input with Zod, calls `requireStaffAction()`, writes as the signed-in person, and then calls `updateTag("catalogue")`, so the next visit to the shop, showroom or cart reads the change instead of the five-minute cache.
+
+| Action | Input | Does |
+|---|---|---|
+| `saveProduct` | optional `id` and `updatedAt` (the version the editor loaded), and the form's `values`: names, text, ingredients, adults only, category and sizes | `save_product`: the product and all its sizes in one transaction. A new product is a draft whose address comes from its English name (a number is added on a clash). `edited_elsewhere` if a colleague saved since `updatedAt`; `size_in_use` if a removed size was ordered or is in a set; `duplicate_size` |
+| `setProductStatus` | `id`, `status` (`draft`, `active`, `archived`) | Publishing first returns `cannot_publish` with `problems` (`nameFr`, `price`) instead of letting the database refuse |
+| `deleteProduct` | `id` | Deletes a never-ordered product and its photo files; `in_use` if an order or a set uses it |
+| `adjustStock` | `variantId`, `delta` (a whole number, not 0) | `adjust_stock`: adds or removes, never below 0, so a count never overwrites stock an order just reserved. Returns the new stock |
+| `setVariantAvailable` | `variantId`, `available` | The list's quick switch. Also marks the product changed, so an editor open elsewhere cannot save the old switch back |
+| `addProductImage` | `productId`, `stagingPath` (`staging/<uuid>.<jpg|png|webp>`), `altEn`, `altFr` | The browser shrinks the photo below 5 MB and uploads it to `product-images/staging/` with the staff session. The server checks its first bytes, makes the 1200 × 1500 WebP (`lib/images/product-photo.ts`, the seed's treatment), stores it at `products/<slug>/<uuid>.webp`, lists it last, and always deletes the staged file, along with any staged file older than an hour (a page that closed mid-upload). `invalid_file` otherwise |
+| `updateImageAlt`, `reorderImages`, `deleteImage` | photo id and descriptions; `productId` and every photo id in order; photo id | Descriptions are required in both languages; deleting removes the file too |
+| `saveSet`, `setSetStatus`, `deleteSet` | as for products; a set's `values` are names, descriptions, price and items (size id and quantity, 1 to 20) | `save_set` replaces the contents whole. Publishing needs `nameFr`, a price and items |
+
+Field errors come back as `fieldErrors` keyed by path, such as `sizes.0.price`, with keys from `admin.catalogue.errors`.
 
 **Live orders.** The dashboard subscribes to Realtime changes on `orders` with the browser client, after handing it the session (`features/order-desk/realtime.ts`). Without that, a channel can join before supabase-js passes the session on, join as a visitor, and receive nothing under row level security. `OrdersLive` (in the dashboard layout) shows a notice for each new order on any dashboard page, with an optional chime, and refreshes the order list on any change. After a lost connection it says so, retries after 2, 5, 10 and then every 30 seconds, or at once when the browser is back online, and refreshes when it reconnects, because changes made while it was away send no event. `OrderWatch` refreshes an open order page when the order changes and says so, unless this browser made the change in the last 8 seconds.
 
@@ -102,3 +117,5 @@ Email is optional for customers. For those without one, the order screen offers 
 `invalid_input`, `unauthorised`, `not_found`, `rate_limited`, `out_of_stock`, `unavailable_product`, `cod_not_allowed`, `payment_method_unavailable`, `invalid_transition`, `invalid_file`, `duplicate_transaction`, `server_error`
 
 Session only: `invalid_credentials`, `link_expired`, `weak_password`, `same_password`.
+
+Catalogue only: `edited_elsewhere`, `duplicate_slug` (handled inside the action), `duplicate_size`, `duplicate_item`, `size_in_use`, `in_use`, `cannot_publish`.

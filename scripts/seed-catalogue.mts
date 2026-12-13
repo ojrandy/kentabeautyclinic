@@ -8,44 +8,24 @@
 // It only adds: images already in storage and rows already in the database are
 // left as they are, so it is safe to run again. See supabase/seed/README.md.
 import { execFileSync } from "node:child_process";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { createClient } from "@supabase/supabase-js";
-import sharp from "sharp";
+import { renderProductPhoto } from "../src/lib/images/product-photo";
 import { products, sets, type SeedImage } from "../supabase/seed/catalogue";
 import { readPriceList } from "../supabase/seed/price-list";
 import { catalogueSql, imagePath } from "../supabase/seed/sql";
 
 const PHOTOS = "brand/photos";
 const BUCKET = "product-images";
-// Portrait 4:5, the shape of the shop's product cards.
-const WIDTH = 1200;
-const HEIGHT = 1500;
-
 const [mode, ...rest] = process.argv.slice(2);
 
 /** A clean, upright copy on the photo's own background. The original is only read. */
-async function render(image: SeedImage): Promise<Buffer> {
-  const upright = await sharp(join(PHOTOS, image.source)).rotate().toBuffer();
-  const cropped = image.crop
-    ? await sharp(upright).extract(image.crop).toBuffer()
-    : upright;
-  // The photos are not 4:5, and cutting them would cut the products. The
-  // space around is filled with the same photo, blurred, because a flat colour
-  // showed as bands where the studio backdrop is uneven.
-  const backdrop = await sharp(cropped)
-    .resize(WIDTH / 100, HEIGHT / 100, { fit: "cover" })
-    .blur(1)
-    .resize(WIDTH, HEIGHT)
-    .toBuffer();
-  const photo = await sharp(cropped)
-    .resize(WIDTH, HEIGHT, { fit: "inside" })
-    .toBuffer();
-  return sharp(backdrop)
-    .composite([{ input: photo, gravity: "center" }])
-    .webp({ quality: 82, effort: 6 })
-    .toBuffer();
+function render(image: SeedImage): Promise<Buffer> {
+  return readFile(join(PHOTOS, image.source)).then((source) =>
+    renderProductPhoto(source, image.crop),
+  );
 }
 
 const allImages = () =>

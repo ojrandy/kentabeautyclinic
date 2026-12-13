@@ -857,6 +857,10 @@ export type Database = {
         Args: { p_note: string; p_order_id: string }
         Returns: undefined
       }
+      adjust_stock: {
+        Args: { p_delta: number; p_variant_id: string }
+        Returns: number
+      }
       advance_order: {
         Args: {
           p_from: Database["public"]["Enums"]["order_status"]
@@ -908,6 +912,20 @@ export type Database = {
       review_payment_proof: {
         Args: { p_approve: boolean; p_proof_id: string; p_reason?: string }
         Returns: Database["public"]["Enums"]["order_status"]
+      }
+      save_product: {
+        Args: { p_product: Json; p_variants: Json }
+        Returns: {
+          id: string
+          updated_at: string
+        }[]
+      }
+      save_set: {
+        Args: { p_items: Json; p_set: Json }
+        Returns: {
+          id: string
+          updated_at: string
+        }[]
       }
       set_delivery_quote: {
         Args: { p_fee_xaf: number; p_order_id: string }

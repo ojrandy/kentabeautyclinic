@@ -81,6 +81,8 @@ Status changes only through database functions that check the caller, the curren
 | `check_rate_limit` | Counts an attempt and says whether it is allowed |
 | `is_staff`, `is_owner` | Used by security policies |
 | `staff_names` | Ids to names, for the order history. Only active staff and owners get rows, because staff may read only their own profile |
+| `save_product`, `save_set` | Save a product with all its sizes, or a set with its contents, in one transaction as the caller. Refuse a save over a newer one (`edited_elsewhere`, compared to the millisecond). Never change stock; never remove an ordered size |
+| `adjust_stock` | Adds or removes stock by a difference, never below 0 |
 | `order_status_counts` | Orders per status, for the order desk's tabs. Runs as the caller, so row level security decides what is counted |
 
 - Tracked stock is reserved when the order is created and returned on cancellation. A set reserves each item inside it.

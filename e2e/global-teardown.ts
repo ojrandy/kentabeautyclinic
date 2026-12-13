@@ -1,8 +1,13 @@
-import { db, deleteTestAccounts, deleteTestOrders } from "./db";
+import {
+  db,
+  deleteTestAccounts,
+  deleteTestCatalogue,
+  deleteTestOrders,
+} from "./db";
 
 /**
- * A safety net after every run: removes any order or dashboard login a test
- * left behind, for example when a cleanup hook timed out. Only orders named
+ * A safety net after every run: removes any order, product, set or dashboard
+ * login a test left behind, for example when a cleanup hook timed out. Only orders named
  * "E2E Test …" and logins whose address starts with "e2e-".
  */
 export default async function globalTeardown() {
@@ -12,6 +17,8 @@ export default async function globalTeardown() {
     .like("customer_name", "E2E Test %");
   if (error) throw error;
   await deleteTestOrders([...new Set(data.map((row) => row.customer_name))]);
+  // After the orders: a product an order still points at cannot be deleted.
+  await deleteTestCatalogue();
 
   const { data: users, error: usersError } = await db.auth.admin.listUsers({
     perPage: 1000,
