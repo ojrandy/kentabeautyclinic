@@ -29,12 +29,15 @@ export function OrderView({
   locale,
   token,
   account,
+  whatsapp,
 }: {
   order: CustomerOrder;
   locale: Locale;
   token: string;
   /** The clinic's account for this order's method, while payment is due. */
   account: PaymentAccount | null;
+  /** The clinic's WhatsApp number, in E.164. */
+  whatsapp: string;
 }) {
   const t = useTranslations("order");
   const checkout = useTranslations("checkout");
@@ -205,7 +208,10 @@ export function OrderView({
 
       <div className="flex flex-wrap gap-3">
         <a
-          href={whatsappUrl(t("whatsappMessage", { number: order.number }))}
+          href={whatsappUrl(
+            whatsapp,
+            t("whatsappMessage", { number: order.number }),
+          )}
           target="_blank"
           rel="noopener noreferrer"
           className={buttonVariants({ variant: "secondary" })}

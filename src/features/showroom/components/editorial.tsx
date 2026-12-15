@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Link } from "@/i18n/navigation";
 import { formatXaf } from "@/lib/utils/money";
-import { whatsappUrl } from "@/lib/utils/whatsapp";
+import { useWhatsappUrl } from "@/components/layout/clinic-contact";
 import type { AddToCart, LocalisedSet } from "../types";
 import { SetCards, StoryContent, type LocalisedZone } from "./hall-content";
 
@@ -25,6 +25,7 @@ type Props = {
 export function Editorial({ sets, zones, treatments, onAddToCart }: Props) {
   const t = useTranslations("editorial");
   const content = useTranslations("hallContent");
+  const whatsappUrl = useWhatsappUrl();
   const locale = useLocale() === "fr" ? "fr" : "en";
   const cashZone = zones.find(
     (zone) => zone.mode === "fixed" && zone.feeXaf !== null && zone.codAllowed,

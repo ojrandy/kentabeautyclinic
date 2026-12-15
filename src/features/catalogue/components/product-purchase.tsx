@@ -13,7 +13,7 @@ import { arriveInCart, pagePhoto } from "@/lib/cart/arrival";
 import { itemLine, lineKey, MAX_QUANTITY } from "@/lib/cart/lines";
 import { useCart } from "@/lib/cart/store";
 import { formatXaf } from "@/lib/utils/money";
-import { whatsappUrl } from "@/lib/utils/whatsapp";
+import { useWhatsappUrl } from "@/components/layout/clinic-contact";
 import type { AddOutcome, CartItem } from "@/types/cart";
 import type { CatalogueVariant } from "@/types/catalogue";
 
@@ -66,6 +66,7 @@ export function BuyRow({
 }) {
   const t = useTranslations("product");
   const addToCart = useCart((state) => state.add);
+  const whatsappUrl = useWhatsappUrl();
   const [quantity, setQuantity] = useState(1);
   const [outcome, setOutcome] = useState<AddOutcome | null>(null);
 

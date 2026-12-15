@@ -902,6 +902,7 @@ export type Database = {
       }
       is_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
+      order_delivery_zones: { Args: { p_ids: string[] }; Returns: undefined }
       order_status_counts: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -912,6 +913,29 @@ export type Database = {
       review_payment_proof: {
         Args: { p_approve: boolean; p_proof_id: string; p_reason?: string }
         Returns: Database["public"]["Enums"]["order_status"]
+      }
+      save_delivery_zone: {
+        Args: { p_zone: Json }
+        Returns: {
+          id: string
+          updated_at: string
+        }[]
+      }
+      save_payment_account: {
+        Args: {
+          p_account_name: string
+          p_active: boolean
+          p_actor: string
+          p_locale?: string
+          p_method: Database["public"]["Enums"]["payment_method"]
+          p_number: string
+          p_updated_at: string
+        }
+        Returns: {
+          changed: boolean
+          id: string
+          updated_at: string
+        }[]
       }
       save_product: {
         Args: { p_product: Json; p_variants: Json }
@@ -926,6 +950,16 @@ export type Database = {
           id: string
           updated_at: string
         }[]
+      }
+      save_site_settings: {
+        Args: {
+          p_announcement_en: string
+          p_announcement_fr: string
+          p_order_email: string
+          p_updated_at: string
+          p_whatsapp_numbers: string[]
+        }
+        Returns: string
       }
       set_delivery_quote: {
         Args: { p_fee_xaf: number; p_order_id: string }
@@ -958,6 +992,7 @@ export type Database = {
         | "payment-confirmed"
         | "payment-rejected"
         | "order-status"
+        | "payment-account-clinic"
       order_event_type:
         | "created"
         | "quote_set"
@@ -1121,6 +1156,7 @@ export const Constants = {
         "payment-confirmed",
         "payment-rejected",
         "order-status",
+        "payment-account-clinic",
       ],
       order_event_type: [
         "created",

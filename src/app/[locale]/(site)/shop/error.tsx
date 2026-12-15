@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PAGE_CLASS } from "@/features/catalogue/components/page-class";
-import { whatsappUrl } from "@/lib/utils/whatsapp";
+import { useWhatsappUrl } from "@/components/layout/clinic-contact";
 import { cn } from "@/lib/utils/cn";
 
 /** The catalogue could not load: say so, offer a retry and WhatsApp. */
@@ -17,6 +17,7 @@ export default function ShopError({
   retry: () => void;
 }) {
   const t = useTranslations("shop");
+  const whatsappUrl = useWhatsappUrl();
   return (
     <main
       id="main"

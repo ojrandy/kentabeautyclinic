@@ -37,7 +37,7 @@ Names and notes are in `.env.example`. Set them separately for Preview and Produ
 5. Set production variables in Vercel and deploy to the temporary address.
 6. Add Resend's DNS records. Do not remove existing MX records.
 7. Schedule `POST /api/cron/emails` every five minutes.
-8. Have the owner enter the real MoMo and Orange Money accounts.
+8. Have the owner enter the real MoMo and Orange Money accounts (Settings → Payment accounts, with their password), the order email and the WhatsApp numbers (Settings → Clinic details), and check the delivery zones and fees. `e2e/checkout.spec.ts` "a quoted zone with no payment method" and the settings payment test assume no real account exists; update them then.
 9. Complete one real order by each payment method on the temporary address.
 10. Point the domain's website records to Vercel. Leave mail records alone.
 11. Check HTTPS, the `www` redirect, both languages, the sitemap and link previews.

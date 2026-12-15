@@ -84,12 +84,18 @@ Status changes only through database functions that check the caller, the curren
 | `save_product`, `save_set` | Save a product with all its sizes, or a set with its contents, in one transaction as the caller. Refuse a save over a newer one (`edited_elsewhere`, compared to the millisecond). Never change stock; never remove an ordered size |
 | `adjust_stock` | Adds or removes stock by a difference, never below 0 |
 | `order_status_counts` | Orders per status, for the order desk's tabs. Runs as the caller, so row level security decides what is counted |
+| `save_payment_account` | Server only (`service_role`). Takes the owner's id after the server has checked their password, checks they are an active owner, updates the method's account (or adds the first), refuses a stale save (`edited_elsewhere`), and queues `payment-account-clinic`. Saving the same values changes nothing |
+| `save_delivery_zone`, `order_delivery_zones` | As the caller, owners only. A new zone goes last; a quoted zone gets no fee and no cash on delivery. Reordering writes only rows whose place changes |
+| `save_site_settings` | As the caller, owners only, with a version check |
 
 - Tracked stock is reserved when the order is created and returned on cancellation. A set reserves each item inside it.
 - Transaction IDs are normalised before comparison. A reused one raises a warning during review, and the same ID cannot be approved twice for one method.
 - Functions raise the codes in [API.md](API.md) as their error message. The detail may name the field or the item.
 - The database also refuses to remove the last owner (`last_owner`), the last price of an active product (`active_product_needs_price`) and the contents of an active set (`active_set_needs_items`).
-- Changes to payment accounts, zones, settings, profiles and prices are written to `audit_log` automatically.
+- Changes to payment accounts, zones, settings, profiles and prices are written to `audit_log` automatically. The actor is the signed-in user, or for `save_payment_account` the owner it names (in the transaction setting `kenta.actor_id`).
+- Nobody writes `payment_accounts` directly, owners included: a stolen session must not be able to change where customers send money.
+- `site_settings` holds up to 5 WhatsApp numbers in E.164, and the announcement in both languages or neither, up to 160 characters each.
+- Orders copy the zone's fee when placed, so a new fee applies to new orders only.
 - Only the server may call `create_order`, `submit_payment_proof` and `check_rate_limit`. `execute` is revoked from public roles.
 
 ## Access
@@ -97,7 +103,7 @@ Status changes only through database functions that check the caller, the curren
 | Data | Visitor | Staff | Owner |
 |---|---|---|---|
 | Active catalogue, active zones | Read | Read and write catalogue, read zones | All |
-| Payment accounts | None; the server shows them on the order page | Read | All |
+| Payment accounts | None; the server shows them on the order page | Read | Read; change only through the server (`save_payment_account`) |
 | Orders, proofs, customers | None; the server checks the order token | Read, change through functions | Same |
 | Profiles, settings | None | Read own profile and settings; colleagues' names through `staff_names` | All |
 | Audit log | None | None | Read |

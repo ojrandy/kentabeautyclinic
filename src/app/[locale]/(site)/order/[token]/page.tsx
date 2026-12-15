@@ -8,6 +8,7 @@ import {
   getPaymentAccount,
 } from "@/features/orders/server/queries";
 import { routing } from "@/i18n/routing";
+import { getClinicContact } from "@/lib/clinic/contact";
 
 type Props = { params: Promise<{ locale: string; token: string }> };
 
@@ -35,10 +36,12 @@ export default async function OrderPage({ params }: Props) {
   if (!order) notFound();
 
   // Payment numbers are shown only while this order's payment is due.
-  const account =
+  const [account, contact] = await Promise.all([
     order.status === "awaiting_payment"
-      ? await getPaymentAccount(order.paymentMethod)
-      : null;
+      ? getPaymentAccount(order.paymentMethod)
+      : null,
+    getClinicContact(),
+  ]);
 
   return (
     <main id="main" tabIndex={-1} className="flex-1 outline-none">
@@ -47,6 +50,7 @@ export default async function OrderPage({ params }: Props) {
         locale={locale}
         token={token}
         account={account}
+        whatsapp={contact.whatsapp[0]}
       />
     </main>
   );

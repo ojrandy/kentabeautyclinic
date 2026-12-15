@@ -18,7 +18,7 @@ import type { Locale } from "@/i18n/routing";
 import { lineKey } from "@/lib/cart/lines";
 import { useCart } from "@/lib/cart/store";
 import { formatXaf } from "@/lib/utils/money";
-import { whatsappUrl } from "@/lib/utils/whatsapp";
+import { useWhatsappUrl } from "@/components/layout/clinic-contact";
 import type { DeliveryZone } from "@/types/catalogue";
 import {
   checkoutSchema,
@@ -62,6 +62,7 @@ export function CheckoutForm({
   activeMobileMoney: MobileMoney[];
 }) {
   const t = useTranslations("checkout");
+  const whatsappUrl = useWhatsappUrl();
   const cartText = useTranslations("cart");
   const locale = useLocale() as Locale;
   const router = useRouter();

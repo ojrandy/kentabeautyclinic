@@ -103,6 +103,8 @@ export async function deleteTestAccounts(ids: string[]) {
     .in("id", ids)
     .like("full_name", "E2E Test %");
   if (error) throw error;
+  // Last: removing the profiles above writes entries of its own.
+  await deleteTestAuditEntries(ids);
   for (const id of ids) {
     const { data } = await db.auth.admin.getUserById(id);
     if (data.user?.email?.startsWith("e2e-")) {
@@ -326,4 +328,82 @@ export async function orderVariant(variantId: string, label: string) {
   if (error) throw error;
   const row = (data as { order_number: string }[])[0]!;
   return { number: row.order_number, name };
+}
+
+/**
+ * Removes payment accounts and delivery zones made by tests ("E2E Test …"),
+ * the clinic alerts they queued, and orders in those zones. Pass the names a
+ * test file made, so a file finishing early on another device leaves its
+ * neighbour's rows alone; with none, removes every test row.
+ */
+export async function deleteTestSettings(names?: string[]) {
+  if (names?.length === 0) return;
+  const pattern = "E2E Test %";
+
+  const accounts = db.from("payment_accounts").delete();
+  await (names
+    ? accounts.in("account_name", names)
+    : accounts.like("account_name", pattern));
+  const alerts = db
+    .from("email_outbox")
+    .delete()
+    .eq("template", "payment-account-clinic");
+  await (names
+    ? alerts.in("payload->after->>accountName", names)
+    : alerts.like("payload->after->>accountName", pattern));
+  const zoneQuery = db.from("delivery_zones").select("id");
+  const { data: zones } = await (names
+    ? zoneQuery.in("name_en", names)
+    : zoneQuery.like("name_en", pattern));
+  const ids = (zones ?? []).map((zone) => zone.id);
+  if (ids.length) {
+    const { data: orders } = await db
+      .from("orders")
+      .select("customer_name")
+      .in("zone_id", ids);
+    await deleteTestOrders(
+      (orders ?? [])
+        .map((order) => order.customer_name)
+        .filter((name) => name.startsWith("E2E Test ")),
+    );
+    await db.from("delivery_zones").delete().in("id", ids);
+  }
+  await deleteTestAuditEntries();
+}
+
+/** Whether a payment account exists that a test did not make. */
+export async function realPaymentAccountExists() {
+  const { data, error } = await db
+    .from("payment_accounts")
+    .select("id")
+    .not("account_name", "like", "E2E Test %")
+    .limit(1);
+  if (error) throw error;
+  return data.length > 0;
+}
+
+/**
+ * Removes audit log entries left by tests: what test accounts changed, and
+ * any entry about an "E2E Test …" row, including its removal by cleanup.
+ */
+export async function deleteTestAuditEntries(actorIds: string[] = []) {
+  if (actorIds.length) {
+    await db.from("audit_log").delete().in("actor_id", actorIds);
+  }
+  // The log is small in development; read it and delete by id.
+  const { data } = await db
+    .from("audit_log")
+    .select("id, before, after")
+    .limit(10_000);
+  const ids = (data ?? [])
+    .filter((entry) =>
+      JSON.stringify([entry.before, entry.after]).includes("E2E Test "),
+    )
+    .map((entry) => entry.id);
+  for (let start = 0; start < ids.length; start += 200) {
+    await db
+      .from("audit_log")
+      .delete()
+      .in("id", ids.slice(start, start + 200));
+  }
 }

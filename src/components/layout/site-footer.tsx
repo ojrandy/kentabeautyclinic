@@ -3,6 +3,8 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { mainNavigation, siteConfig } from "@/config/site";
 import { Link } from "@/i18n/navigation";
+import { formatPhone } from "@/lib/utils/phone";
+import { whatsappUrl } from "@/lib/utils/whatsapp";
 import { LanguageSwitch } from "./language-switch";
 import { Logo } from "./logo";
 
@@ -32,10 +34,12 @@ function FooterColumn({
   );
 }
 
-export function SiteFooter() {
+/** `whatsapp` holds the clinic's numbers from the dashboard, in E.164. */
+export function SiteFooter({ whatsapp }: { whatsapp: readonly string[] }) {
   const t = useTranslations("footer");
   const tNavigation = useTranslations("navigation");
-  const { phone, social } = siteConfig;
+  const { social } = siteConfig;
+  const [phone = siteConfig.phone.e164] = whatsapp;
 
   return (
     <footer data-surface="dark" className="relative bg-forest text-paper">
@@ -91,24 +95,32 @@ export function SiteFooter() {
         </FooterColumn>
 
         <FooterColumn title={t("talk")}>
+          {whatsapp.map((number, index) => (
+            <li key={number}>
+              <a
+                href={whatsappUrl(number)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={linkStyles}
+              >
+                <MessageCircle aria-hidden className="size-5 shrink-0" />
+                {t("whatsapp")}
+                {/* A second number needs telling apart from the first. */}
+                {index > 0 && (
+                  <span className="whitespace-nowrap tabular-nums">
+                    {formatPhone(number)}
+                  </span>
+                )}
+                <span className="sr-only">({t("newTab")})</span>
+              </a>
+            </li>
+          ))}
           <li>
-            <a
-              href={`https://wa.me/${phone.e164.slice(1)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={linkStyles}
-            >
-              <MessageCircle aria-hidden className="size-5 shrink-0" />
-              {t("whatsapp")}
-              <span className="sr-only">({t("newTab")})</span>
-            </a>
-          </li>
-          <li>
-            <a href={`tel:${phone.e164}`} className={linkStyles}>
+            <a href={`tel:${phone}`} className={linkStyles}>
               <Phone aria-hidden className="size-5 shrink-0" />
               <span className="sr-only">{t("call")}</span>
               <span className="whitespace-nowrap tabular-nums">
-                {phone.display}
+                {formatPhone(phone)}
               </span>
             </a>
           </li>

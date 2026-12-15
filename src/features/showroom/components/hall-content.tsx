@@ -7,11 +7,14 @@ import { AddedNote } from "@/components/catalogue/added-note";
 import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Sheet } from "@/components/ui/sheet";
-import { siteConfig } from "@/config/site";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 import { formatXaf } from "@/lib/utils/money";
-import { whatsappUrl } from "@/lib/utils/whatsapp";
+import {
+  useClinicContact,
+  useWhatsappUrl,
+} from "@/components/layout/clinic-contact";
+import { formatPhone } from "@/lib/utils/phone";
 import type { AddOutcome, AddToCart, LocalisedSet } from "../types";
 
 /** A delivery zone in the visitor's language. */
@@ -202,6 +205,8 @@ export function StoryContent({ withVideos = true }: { withVideos?: boolean }) {
 /** Delivery zones and fees, WhatsApp, the phone and the shop. */
 export function CounterContent({ zones }: { zones: LocalisedZone[] }) {
   const t = useTranslations("hallContent");
+  const whatsappUrl = useWhatsappUrl();
+  const { whatsapp } = useClinicContact();
   const locale = useLocale() === "fr" ? "fr" : "en";
   return (
     <div className="grid gap-5">
@@ -239,11 +244,11 @@ export function CounterContent({ zones }: { zones: LocalisedZone[] }) {
             {t("whatsapp")}
           </a>
           <a
-            href={`tel:${siteConfig.phone.e164}`}
+            href={`tel:${whatsapp[0]}`}
             className={buttonVariants({ variant: "secondary", size: "sm" })}
           >
             <Phone aria-hidden className="size-4" />
-            {t("counter.call", { phone: siteConfig.phone.display })}
+            {t("counter.call", { phone: formatPhone(whatsapp[0]) })}
           </a>
           <Link
             href="/shop"

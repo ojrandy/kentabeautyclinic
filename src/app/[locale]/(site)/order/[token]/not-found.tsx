@@ -4,11 +4,12 @@ import { SearchX } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { EmptyState } from "@/components/ui/empty-state";
-import { whatsappUrl } from "@/lib/utils/whatsapp";
+import { useWhatsappUrl } from "@/components/layout/clinic-contact";
 
 /** A wrong or unknown order link. It says nothing about any order. */
 export default function OrderNotFound() {
   const t = useTranslations("order");
+  const whatsappUrl = useWhatsappUrl();
   return (
     <main
       id="main"

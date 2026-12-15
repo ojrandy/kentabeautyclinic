@@ -26,7 +26,8 @@ The helpers are in `src/features/admin/server/auth.ts`. Every dashboard page and
 | `requireStaffAction()`, `requireOwnerAction()` | Server actions | `{ ok: false, code: "unauthorised" }` |
 
 - They read the session with `getClaims()` and the person's own profile with row level security, so an inactive profile is not even visible to its owner. The dashboard layout checks too, but layouts do not re-run on every navigation, so each page checks again.
-- Owner sections are left out of a staff member's menu and refused on the server.
+- Owner sections are left out of a staff member's menu and refused on the server. The settings layout calls `requireOwner` as well as each page, because a page's 404 is drawn inside its layout and staff must not see the settings menu around it.
+- Staff are added from Staff in the dashboard. Inviting makes the login with the secret key and gives the owner a one-time link to the set-password page (one hour) to pass on privately; it is shown once and never stored. The owner cannot change their own role or access, and the database keeps at least one active owner (`last_owner`). Reading colleagues' email addresses and sign-in times uses the secret key on the owner's page only.
 - `proxy.ts` refreshes an expiring Supabase session on `/admin` paths only, because Server Components cannot save cookies. Without that, the session rotates on the server, the browser keeps the old refresh token, and staff are signed out. It never decides access.
 - Sign-in signs a login without an active profile straight out again and says the account has no access. A wrong email or password gets one message that does not say which was wrong.
 - "Forgot your password?" gives the same answer whether or not the address has an account.
@@ -40,7 +41,8 @@ The helpers are in `src/features/admin/server/auth.ts`. Every dashboard page and
 ## Payment fraud
 
 - A screenshot is a claim, not proof. Approval requires staff to confirm they saw the money in the clinic's account.
-- Changing a payment number needs the owner's password again, is written to the audit log, and emails the clinic address.
+- Changing a payment account needs the owner's password again, is written to the audit log, and queues an alert to the clinic's order address (`payment-account-clinic`, sent from 4.5). The password is checked on a separate client with no cookies, whose new session is then ended alone, so the owner's own session is untouched. Five attempts per 15 minutes per owner.
+- The password check is enforced in the database too: `authenticated` cannot write `payment_accounts` at all, and `save_payment_account` runs only with the secret key, after the check. It still verifies the named person is an active owner.
 - The review screen warns about reused transaction IDs.
 - Totals are always calculated in the database.
 
@@ -66,13 +68,14 @@ The helpers are in `src/features/admin/server/auth.ts`. Every dashboard page and
 | Request an upload or submit proof | 10 per hour per order (key `proof:` plus the order's token hash) |
 | Admin sign-in | 5 per 15 minutes per account and IP (key `admin_sign_in:` plus an HMAC of the address and IP), so a stranger cannot lock the owner out |
 | Password reset request | 5 per 15 minutes per IP (key `password_reset:`), on top of Supabase's own email limit |
+| Password check before a payment account change | 5 per 15 minutes per owner (key `reauthenticate:` plus an HMAC of the owner's id) |
 
 Store a hash of the IP address, not the address: rate-limit keys are `create_order:` plus an HMAC of the address with `ORDER_LINK_SECRET`. Checkout has a hidden `website` honeypot field.
 
 ## Secrets
 
 - Real values live in `.env.local` and in Vercel. `.env.example` holds names only.
-- `SUPABASE_SECRET_KEY` bypasses row level security. Use it only in `server-only` files, for order functions and system jobs. Admin features use the signed-in user's session.
+- `SUPABASE_SECRET_KEY` bypasses row level security. Use it only in `server-only` files, for order functions and system jobs. Admin features use the signed-in user's session, with three exceptions, each after `requireOwner`: `save_payment_account` (after the password check), staff logins and email addresses (Supabase Auth's admin API), and the public read of WhatsApp numbers and the announcement (`lib/clinic/contact.ts`, which returns nothing else from the settings row).
 - Never print secrets, tokens or customer data in logs.
 - If a secret is ever committed, replace it at the provider. Deleting the commit is not enough.
 

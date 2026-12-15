@@ -1,10 +1,8 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
+import { PAYMENT_ACCOUNTS_TAG } from "@/lib/cache-tags";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { MobileMoney } from "../schemas";
-
-/** Tag to revalidate when the owner saves a payment account (4.4). */
-export const PAYMENT_ACCOUNTS_TAG = "payment-accounts";
 
 /**
  * Which mobile money methods have an active account. Visitors cannot read

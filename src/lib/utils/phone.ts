@@ -31,3 +31,12 @@ export function normalisePhone(input: string): string | null {
   // Matches the orders table: a country code, then 8 to 15 digits in all.
   return /^[1-9]\d{7,14}$/.test(international) ? `+${international}` : null;
 }
+
+/**
+ * An E.164 number written for reading: Cameroon numbers in threes after the
+ * country code (+237 675 527 368); others as stored.
+ */
+export function formatPhone(e164: string): string {
+  const cameroon = /^\+237(\d{3})(\d{3})(\d{3})$/.exec(e164);
+  return cameroon ? `+237 ${cameroon.slice(1).join(" ")}` : e164;
+}

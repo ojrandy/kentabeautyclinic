@@ -40,9 +40,9 @@ Server actions are for our own UI. Route handlers are for other callers. This is
 | Orders | `advanceOrder`, `cancelOrder`, `setDeliveryQuote`, `addOrderNote`, `resendOrderEmail` | Staff |
 | Payments | `approvePayment`, `rejectPayment`, `getProofUrl` | Staff |
 | Catalogue | `saveProduct`, `setProductStatus`, `deleteProduct`, `adjustStock`, `setVariantAvailable`, `addProductImage`, `updateImageAlt`, `reorderImages`, `deleteImage`, `saveSet`, `setSetStatus`, `deleteSet` | Staff |
-| Delivery | `saveDeliveryZone` | Owner |
+| Delivery | `saveDeliveryZone`, `orderDeliveryZones` | Owner |
 | Payment accounts | `savePaymentAccount` | Owner |
-| Settings and staff | `saveSettings`, `inviteStaff`, `setStaffRole`, `deactivateStaff` | Owner |
+| Settings and staff | `saveClinicDetails`, `inviteStaff`, `makeSignInLink`, `setStaffRole`, `setStaffActive` | Owner |
 
 Rejecting a payment needs a reason, which the customer sees. Approving needs a ticked statement that the money was seen in the clinic's account.
 
@@ -77,6 +77,25 @@ The order desk's actions are in `features/order-desk/server/actions.ts`. Each ta
 
 Field errors come back as `fieldErrors` keyed by path, such as `sizes.0.price`, with keys from `admin.catalogue.errors`.
 
+**Settings.** In `features/settings/server/actions.ts`. Each checks its input with Zod, calls `requireOwnerAction()`, then saves, expires the cache the public pages read, and calls `refresh()`. A save over a colleague's newer one gets `edited_elsewhere` and the page refreshes to show theirs.
+
+| Action | Input | Does |
+|---|---|---|
+| `savePaymentAccount` | `values` (`method` `mtn_momo` or `orange_money`, `number`, `accountName`, `active`), `updatedAt` (the version shown, or null when there was no account), `password` | Counts the attempt (5 per 15 minutes per owner, `rate_limited`), checks the password by signing in on a separate cookie-less client and ending only that session (`wrong_password`), then calls `save_payment_account` with the secret key and the owner's id. The number is stored as 9 digits starting with 6. Returns `changed` (false when nothing differed: no alert, no log entry). Expires `payment-accounts`, so checkout offers or drops the method at once |
+| `saveDeliveryZone` | optional `id` and `updatedAt`, `values` (`nameEn`, `nameFr`, `mode` `fixed` or `quote`, `fee` as typed, `codAllowed`, `active`) | `save_delivery_zone`. A quoted zone is stored with no fee and no cash on delivery. Expires `catalogue`, which carries the zones |
+| `orderDeliveryZones` | `ids`, every zone in the new order | `order_delivery_zones`; `edited_elsewhere` if the list misses a zone |
+| `saveClinicDetails` | `updatedAt`, `values` (`orderEmail` or empty, `whatsapp` up to 5 numbers in any usual form, `announcementEn` and `announcementFr` up to 160 characters, both or neither) | `save_site_settings`, numbers in E.164. Expires `clinic`, which the site layout reads for WhatsApp links, the phone number and the announcement bar |
+
+Field error keys are in `admin.settings.errors`; settings codes add `wrong_password` to the list below.
+
+**Staff.** In `features/staff/server/actions.ts`, each after `requireOwnerAction()`.
+
+| Action | Input | Does |
+|---|---|---|
+| `inviteStaff` | `fullName`, `email`, `role` | Makes the login with `auth.admin.generateLink` (an invitation, or a reset link for an address that has a login but no profile), adds the profile as the owner, and returns a one-time link to `/[locale]/admin/set-password?token_hash=…&type=…`. No email is sent: the owner passes the link on, and it works once within an hour. `already_staff` if the address has a profile |
+| `makeSignInLink` | `id` | A fresh reset link for an active colleague whose invitation expired |
+| `setStaffRole`, `setStaffActive` | `id`, and `role` or `active` | Updates the profile as the owner. `own_account` for the owner's own row; `last_owner` from the database if no active owner would be left |
+
 **Live orders.** The dashboard subscribes to Realtime changes on `orders` with the browser client, after handing it the session (`features/order-desk/realtime.ts`). Without that, a channel can join before supabase-js passes the session on, join as a visitor, and receive nothing under row level security. `OrdersLive` (in the dashboard layout) shows a notice for each new order on any dashboard page, with an optional chime, and refreshes the order list on any change. After a lost connection it says so, retries after 2, 5, 10 and then every 30 seconds, or at once when the browser is back online, and refreshes when it reconnects, because changes made while it was away send no event. `OrderWatch` refreshes an open order page when the order changes and says so, unless this browser made the change in the last 8 seconds.
 
 Every staff action starts with `requireStaffAction()` and every owner action with `requireOwnerAction()` (`features/admin/server/auth.ts`), and returns their `unauthorised` refusal as its result. See [SECURITY.md](SECURITY.md), "Staff accounts".
@@ -108,6 +127,7 @@ Each is written in English and French and sent through `email_outbox`.
 | `payment-proof-clinic` | Clinic | Proof submitted |
 | `quote-ready` | Customer | Delivery fee set |
 | `payment-confirmed`, `payment-rejected` | Customer | Proof reviewed |
+| `payment-account-clinic` | Clinic | A payment account changed; the payload holds the method, who changed it, and the number, name and on/off before and after |
 | `order-status` | Customer | Out for delivery, delivered, cancelled |
 
 Email is optional for customers. For those without one, the order screen offers "Save this link" and the dashboard offers a ready-written WhatsApp message.
@@ -117,5 +137,7 @@ Email is optional for customers. For those without one, the order screen offers 
 `invalid_input`, `unauthorised`, `not_found`, `rate_limited`, `out_of_stock`, `unavailable_product`, `cod_not_allowed`, `payment_method_unavailable`, `invalid_transition`, `invalid_file`, `duplicate_transaction`, `server_error`
 
 Session only: `invalid_credentials`, `link_expired`, `weak_password`, `same_password`.
+
+Settings only: `wrong_password`. Staff only: `already_staff`, `own_account`, `last_owner`.
 
 Catalogue only: `edited_elsewhere`, `duplicate_slug` (handled inside the action), `duplicate_size`, `duplicate_item`, `size_in_use`, `in_use`, `cannot_publish`.

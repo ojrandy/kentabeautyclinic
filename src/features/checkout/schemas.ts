@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { MAX_LINES, MAX_QUANTITY } from "@/lib/cart/lines";
 import type { DeliveryZone } from "@/types/catalogue";
-import { normalisePhone } from "./phone";
+import { normalisePhone } from "@/lib/utils/phone";
 
 export const PAYMENT_METHODS = [
   "mtn_momo",

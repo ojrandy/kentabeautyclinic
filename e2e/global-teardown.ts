@@ -3,12 +3,14 @@ import {
   deleteTestAccounts,
   deleteTestCatalogue,
   deleteTestOrders,
+  deleteTestSettings,
 } from "./db";
 
 /**
- * A safety net after every run: removes any order, product, set or dashboard
- * login a test left behind, for example when a cleanup hook timed out. Only orders named
- * "E2E Test …" and logins whose address starts with "e2e-".
+ * A safety net after every run: removes any order, product, set, payment
+ * account, delivery zone or dashboard login a test left behind, for example
+ * when a cleanup hook timed out. Only rows named "E2E Test …" and logins whose
+ * address starts with "e2e-".
  */
 export default async function globalTeardown() {
   const { data, error } = await db
@@ -19,6 +21,7 @@ export default async function globalTeardown() {
   await deleteTestOrders([...new Set(data.map((row) => row.customer_name))]);
   // After the orders: a product an order still points at cannot be deleted.
   await deleteTestCatalogue();
+  await deleteTestSettings();
 
   const { data: users, error: usersError } = await db.auth.admin.listUsers({
     perPage: 1000,

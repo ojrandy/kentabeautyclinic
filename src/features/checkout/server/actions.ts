@@ -9,7 +9,7 @@ import {
 } from "@/lib/orders/token";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { clientAddress } from "@/lib/utils/client-address";
-import { normalisePhone } from "../phone";
+import { normalisePhone } from "@/lib/utils/phone";
 import { orderInputSchema } from "../schemas";
 
 export type CreateOrderCode =

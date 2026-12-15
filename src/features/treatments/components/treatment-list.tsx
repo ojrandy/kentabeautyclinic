@@ -6,7 +6,7 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { treatments, type Treatment } from "@/config/treatments";
 import { cn } from "@/lib/utils/cn";
 import { formatXaf } from "@/lib/utils/money";
-import { whatsappUrl } from "@/lib/utils/whatsapp";
+import { useWhatsappUrl } from "@/components/layout/clinic-contact";
 
 type Words = { name: string; description: string };
 
@@ -27,6 +27,7 @@ export function TreatmentList({ className }: { className?: string }) {
   const t = useTranslations("hallContent");
   const locale = useLocale() === "fr" ? "fr" : "en";
   const wordsFor = useTreatmentWords();
+  const whatsappUrl = useWhatsappUrl();
   const shown = treatments.flatMap((treatment) => {
     const words = wordsFor(treatment);
     return words ? [{ treatment, words }] : [];

@@ -84,10 +84,13 @@ test("only the intended functions can be called through the API", async () => {
     "cancel_order",
     "is_owner",
     "is_staff",
+    "order_delivery_zones",
     "order_status_counts",
     "review_payment_proof",
+    "save_delivery_zone",
     "save_product",
     "save_set",
+    "save_site_settings",
     "set_delivery_quote",
     "staff_names",
   ]);
@@ -197,8 +200,13 @@ describe("staff", () => {
     expect(rows).toHaveLength(1);
   });
 
+  test("cannot change payment accounts at all", async () => {
+    await expect(
+      db.as(db.people.staff, "update payment_accounts set number = 'STOLEN'"),
+    ).rejects.toThrow(/permission denied/);
+  });
+
   test.each([
-    "update payment_accounts set number = 'STOLEN' returning id",
     "update delivery_zones set fee_xaf = 0 where mode = 'fixed' returning id",
     "update site_settings set order_email = 'x@example.com' returning id",
     "update profiles set role = 'owner' returning id",
@@ -223,19 +231,19 @@ describe("staff", () => {
 });
 
 describe("owner", () => {
-  test("changes a payment number, and the change is recorded", async () => {
-    const { owner } = db.people;
-    await db.as(owner, "update payment_accounts set number = 'TEST-NEW'");
-    const [entry] = await db.as(
-      owner,
-      `select actor_id, before ->> 'number' as before, after ->> 'number' as after
-       from audit_log where entity = 'payment_accounts' and action = 'update'`,
-    );
-    expect(entry).toEqual({
-      actor_id: owner.role === "authenticated" ? owner.userId : null,
-      before: "TEST-NUMBER",
-      after: "TEST-NEW",
-    });
+  test("cannot change a payment number directly, even with a session", async () => {
+    // Only the server writes accounts, after asking for the password again
+    // (settings.db.test.ts).
+    await expect(
+      db.as(db.people.owner, "update payment_accounts set number = 'TEST-NEW'"),
+    ).rejects.toThrow(/permission denied/);
+    await expect(
+      db.as(
+        db.people.owner,
+        "select save_payment_account($1, 'mtn_momo', '670000000', 'X', true, null)",
+        [db.people.owner.role === "authenticated" ? db.people.owner.userId : ""],
+      ),
+    ).rejects.toThrow(/permission denied/);
   });
 
   test("cannot edit the audit log", async () => {
