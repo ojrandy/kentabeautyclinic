@@ -94,6 +94,58 @@ Treatments are shown in the showroom's treatment suite and on the services page,
 
 The WhatsApp message names the treatment in the visitor's language. Nothing is shown until the client sends the list (question 13).
 
+## Pages and policies
+
+The about, services, contact, delivery and returns, privacy and terms pages are written to the claims rules above, in both languages, under `pages` in the messages files. Facts come from the brand story, the order flow as built, and the dashboard (WhatsApp numbers, delivery zones and fees). The services page shows the treatment list from 3.2, still "coming soon" until question 13 is answered, with the services named in the brand story as plain text.
+
+Left out of the brand story on purpose: "100% natural ingredients", "free from harsh chemicals", "visible, lasting results", "Africa's leading", "premium" and lip balms, which are not in the price list.
+
+### Policies the client must confirm
+
+These are proposals, written as live text so the pages are complete. Change the messages if the client answers differently, and update `policiesUpdated` in `src/config/site.ts`.
+
+| # | Policy | Page | Written as |
+|---|---|---|---|
+| P1 | Damaged or wrong items | Delivery | Report on WhatsApp within 48 hours of delivery with the order number and a photo; replaced or refunded |
+| P2 | Opened products | Delivery | Not taken back for hygiene reasons, unless they arrived damaged or faulty |
+| P3 | How refunds are paid | Delivery | By mobile money to the number that paid; cash orders refunded by mobile money to a number the customer gives |
+| P4 | Changing or cancelling | Delivery | Possible until the order leaves the clinic; paid orders refunded in full |
+| P5 | When the clinic cancels | Terms | If an item is no longer available, the customer cannot be reached, or payment does not arrive. No deadline is stated: how long does the clinic wait for a payment? |
+| P6 | Payment number warning | Delivery | "We never ask you by message to pay to another number." The clinic must keep this promise |
+| P7 | Delivery times | Delivery | "It depends on where you are", told when the order is confirmed. Typical times for Buea and elsewhere would be better |
+| P8 | Quoted destinations | Delivery | Douala, Yaoundé, Bamenda, Kribi and abroad, quoted before payment. Does the clinic deliver to all of them? |
+| P9 | How long data is kept | Privacy | "As long as we need it" for delivery, questions and accounts. SECURITY suggests deleting screenshots 90 days after delivery; nothing deletes them yet |
+| P10 | Products and law | Terms | Cosmetics, not medicines; packaging may vary between batches (question 15); governed by the law of Cameroon |
+| P11 | Services offered | About, services | Manicure and pedicure, gel nails, hair styling, braiding, wig installation and revamping, dreadlocks, from the brand story. Still offered? |
+| P12 | Who processes data | Privacy | Vercel, Supabase and Resend, some outside Cameroon. True once the production accounts exist (DEPLOYMENT) |
+
+Not published until the client gives them: a street address, opening hours and a public email address (question 24).
+
+## Search
+
+- Every public page has its own title, description, canonical address, English and French alternates and share card (`lib/seo/metadata.ts`). The default share image is the showroom entrance render with the logo; product and set pages share their first photo.
+- Structured data states only what the page shows: the business (name, KT Beauty Clinic, phone, Buea, social pages) on the home, about and contact pages; Product with one offer per priced size, and BreadcrumbList, on product and set pages. No ratings, reviews, shipping or return details.
+- Keywords from `brand/copy/brand-story.txt` used in titles, descriptions and copy: Kenta Beauty Clinic, KT Beauty Clinic, skincare products in Buea, Cameroon, cosmetics, glow oils, stretch mark cream, blemish-prone skin, delivery to Yaoundé, Bamenda and Kribi.
+- Left out: "best", "trusted" and "near me" phrasing, and "acne treatments", "anti aging treatments", "stretch marks treatment", "professional facial treatments" and "skin rejuvenation products", which would be medical or unproven claims, or services the clinic has not listed. "Kenta Beauty Cosmetics" is not used until the client confirms it is a name they trade under.
+- The order, cart, checkout and dashboard pages are not indexed: noindex in their metadata or headers, and disallowed in `robots.txt`. Searches in the shop are noindex but followed.
+
+## For approval before launch
+
+**A fluent French speaker** should read, in this order:
+
+1. The delivery and returns, privacy and terms pages (`pages.delivery`, `pages.privacy`, `pages.terms`). They have legal weight.
+2. Titles and descriptions shown in search results: `meta`, `pages.*.metaTitle` and `metaDescription`, `shop.metaDescription`, `productMeta`, `setMeta`.
+3. The about, services, contact and not-found pages (`pages.about`, `pages.services`, `pages.contact`, `pages.notFound`).
+4. Product descriptions, benefits, usage and precautions in French, in the dashboard (they were translated by us from English flyers).
+5. Customer emails (`emails`) and the order page (`order`).
+6. Word choices used throughout: "showroom" kept in French, "coffret" for set, "huiles éclat" for glow oils, "laits corporels" for body lotions, "Réservé aux adultes", and the English product names "Whitening" and "Half-Cast" kept as printed.
+
+**The client** should approve:
+
+1. The policies P1 to P12 above.
+2. The about page: the story and the four values rewritten from the brand story, and the list of services.
+3. The home page title and description, which search results show: "Kenta Beauty Clinic | Skincare made in Buea, Cameroon".
+
 ## Showroom selection
 
 The showroom shows a curated selection of products, chosen in Prompt 2.1 from products with clear packaging photos and listed in [SHOWROOM_3D.md](SHOWROOM_3D.md). Every product, showcased or not, is in the shop.
@@ -132,3 +184,5 @@ The showroom shows a curated selection of products, chosen in Prompt 2.1 from pr
 | 21 | A studio photo of the Coffee Body Scrub with the current label, and photos of every product that has none | Coffee Scrub uses a close-up from a phone photo |
 | 22 | The three videos in `brand/videos` show people talking about the products. Did everyone agree to appear, and should anything they say be cut under the claims rules (prices and results are mentioned)? | Shown in the lounge, played only when pressed |
 | 23 | Scans or photos of the clinic's certificates to show in the lounge | The lounge shows the story and videos; its rendered frames stay generic |
+| 24 | The clinic's street address, opening hours and a public email address | Contact page and structured data say Buea only, with WhatsApp for directions |
+| 25 | The policies P1 to P12 in "Policies the client must confirm" | Published as written there |

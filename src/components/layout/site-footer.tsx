@@ -1,7 +1,7 @@
 import { MapPin, MessageCircle, Phone } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { mainNavigation, siteConfig } from "@/config/site";
+import { helpNavigation, mainNavigation, siteConfig } from "@/config/site";
 import { Link } from "@/i18n/navigation";
 import { formatPhone } from "@/lib/utils/phone";
 import { whatsappUrl } from "@/lib/utils/whatsapp";
@@ -136,6 +136,17 @@ export function SiteFooter({ whatsapp }: { whatsapp: readonly string[] }) {
           <p className="text-sm text-fog">
             {t("rights", { year: String(new Date().getFullYear()) })}
           </p>
+          <nav aria-label={t("help")} className="mr-auto">
+            <ul className="flex flex-wrap gap-x-5 text-sm text-fog">
+              {helpNavigation.map(({ key, href }) => (
+                <li key={key}>
+                  <Link href={href} className={linkStyles}>
+                    {tNavigation(key)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <LanguageSwitch />
         </div>
       </div>

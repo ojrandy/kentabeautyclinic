@@ -1,6 +1,8 @@
+import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { JsonLd } from "@/components/seo/json-ld";
 import { getCatalogue } from "@/features/catalogue/server/queries";
 import { filterCounts } from "@/features/catalogue/shop";
 import { showroomProducts } from "@/features/showroom/catalogue";
@@ -8,6 +10,9 @@ import { HomeShowroom } from "@/features/showroom/components/home-showroom";
 import { HALL_KEYS, HALL_LINKS, type HallKey } from "@/features/showroom/halls";
 import { TreatmentList } from "@/features/treatments/components/treatment-list";
 import { routing } from "@/i18n/routing";
+import { getClinicContact } from "@/lib/clinic/contact";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { businessData, graph, websiteData } from "@/lib/seo/structured-data";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -15,12 +20,29 @@ type Props = { params: Promise<{ locale: string }> };
 // revalidates the catalogue.
 export const revalidate = 300;
 
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) return {};
+  const t = await getTranslations({ locale, namespace: "meta" });
+  return pageMetadata({
+    locale,
+    path: "/",
+    title: t("title"),
+    description: t("description"),
+    absoluteTitle: true,
+  });
+}
+
 export default async function HomePage({ params }: Props) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
-  const catalogue = await getCatalogue();
+  const [catalogue, contact, t] = await Promise.all([
+    getCatalogue(),
+    getClinicContact(),
+    getTranslations({ locale, namespace: "meta" }),
+  ]);
 
   // Each hall's "See all" count is the shop's count for the same filter.
   const counts = filterCounts(catalogue);
@@ -32,6 +54,16 @@ export default async function HomePage({ params }: Props) {
 
   return (
     <main id="main" tabIndex={-1} className="outline-none">
+      <JsonLd
+        data={graph(
+          websiteData(locale),
+          businessData({
+            locale,
+            telephone: contact.whatsapp[0],
+            description: t("description"),
+          }),
+        )}
+      />
       <HomeShowroom
         products={showroomProducts(catalogue.products, locale)}
         sets={catalogue.sets.map((set) => ({

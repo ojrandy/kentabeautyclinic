@@ -19,3 +19,15 @@ export const mainNavigation = [
   { key: "about", href: "/about" },
   { key: "contact", href: "/contact" },
 ] as const;
+
+// Help pages, linked from the footer and listed in the sitemap. `key` is the
+// label in the `navigation` messages.
+export const helpNavigation = [
+  { key: "delivery", href: "/delivery" },
+  { key: "privacy", href: "/privacy" },
+  { key: "terms", href: "/terms" },
+] as const;
+
+// The date shown on the delivery, privacy and terms pages. Change it whenever
+// their words change.
+export const policiesUpdated = "2026-12-17";
