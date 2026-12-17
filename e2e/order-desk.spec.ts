@@ -235,7 +235,8 @@ test("a quoted order gets its fee, and a proof is rejected then approved", async
     page.getByText("The amount was 7,000, not 7,500.").first(),
   ).toBeVisible();
 
-  await sendTestProof(order, "MP241210.9999.B2");
+  // Unique per run: an approved ID would block the other project's approval.
+  await sendTestProof(order, `MP${Date.now()}.B2`);
   await expect(review).toBeVisible(SERVER);
   await review.getByLabel(/I saw 7,500 FCFA arrive/).check();
   await review.getByRole("button", { name: "Approve the payment" }).click();
@@ -327,6 +328,56 @@ test("a new order appears without refreshing, also after a lost connection", asy
     page.locator(`[data-order="${missed.number}"]:visible`),
   ).toBeVisible(SERVER);
   await expect(page.locator("[data-live-paused]")).toHaveCount(0);
+});
+
+test("the order page lists its emails and sends a fresh copy", async ({
+  page,
+}) => {
+  const order = await cashOrder("emails");
+  // As if Resend had failed every attempt.
+  const { error } = await db
+    .from("email_outbox")
+    .update({
+      status: "failed",
+      attempts: 8,
+      last_error: "resend:internal_server_error",
+    })
+    .eq("order_id", order.id);
+  if (error) throw error;
+
+  await signedIn(page);
+  await openOrder(page, order);
+  const panel = page.locator("[data-order-emails]");
+  await expect(
+    panel.getByText("The customer gave no email address", { exact: false }),
+  ).toBeVisible(SERVER);
+  const failed = panel.locator(
+    '[data-email="order-received-clinic"][data-email-status="failed"]',
+  );
+  await expect(failed.getByText("Stopped after 8 tries.")).toBeVisible();
+  await expect(
+    failed.getByText("To the clinic", { exact: true }),
+  ).toBeVisible();
+
+  await failed.getByRole("button", { name: "Send again" }).click();
+  await expect(page.getByText("Queued. It goes out in a moment.")).toBeVisible(
+    SERVER,
+  );
+  // The copy waits to be sent, so it offers no second copy.
+  const copy = panel.locator(
+    '[data-email="order-received-clinic"]:not([data-email-status="failed"])',
+  );
+  await expect(copy).toHaveCount(1, SERVER);
+  await expect(copy.getByRole("button", { name: "Send again" })).toHaveCount(0);
+
+  const { data } = await db
+    .from("email_outbox")
+    .select("template, recipient")
+    .eq("order_id", order.id);
+  expect(data).toEqual([
+    { template: "order-received-clinic", recipient: null },
+    { template: "order-received-clinic", recipient: null },
+  ]);
 });
 
 test("an order page fits a phone", async ({ page }) => {

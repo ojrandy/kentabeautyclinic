@@ -29,9 +29,11 @@ const signInWithPassword = vi.fn(async () => ({ error: state.passwordError }));
 const signOut = vi.fn(async () => ({ error: null }));
 const refresh = vi.fn();
 const updateTag = vi.fn();
+const sendEmailsAfterResponse = vi.fn();
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ refresh, updateTag }));
+vi.mock("@/lib/email/send", () => ({ sendEmailsAfterResponse }));
 vi.mock("next-intl/server", () => ({ getLocale: async () => "fr" }));
 vi.mock("@/features/catalogue/server/queries", () => ({
   CATALOGUE_TAG: "catalogue",
@@ -107,6 +109,7 @@ beforeEach(() => {
   }
   refresh.mockClear();
   updateTag.mockClear();
+  sendEmailsAfterResponse.mockClear();
 });
 
 describe("called directly", () => {
@@ -144,6 +147,8 @@ describe("savePaymentAccount", () => {
       password: "a-good-password",
     });
     expect(signOut).toHaveBeenCalledWith({ scope: "local" });
+    // The clinic's alert goes out once the response has gone.
+    expect(sendEmailsAfterResponse).toHaveBeenCalledOnce();
     expect(adminRpc).toHaveBeenLastCalledWith("save_payment_account", {
       p_actor: "o1",
       p_method: "mtn_momo",

@@ -2,7 +2,7 @@ import { MessageCircle, Phone } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { CopyButton } from "@/components/ui/copy-button";
-import { formatPhone } from "../format";
+import { formatPhone } from "@/lib/utils/format";
 import type { DeskOrder } from "../types";
 
 export function OrderContact({ order }: { order: DeskOrder }) {

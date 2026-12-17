@@ -4,7 +4,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Table, TableCell, TableHeader, TableRow } from "@/components/ui/table";
 import { Link } from "@/i18n/navigation";
 import { formatXaf } from "@/lib/utils/money";
-import { formatDateTime, formatPhone } from "../format";
+import { formatDateTime, formatPhone } from "@/lib/utils/format";
 import type { Tab } from "../statuses";
 import type { OrderRow } from "../types";
 import { StatusBadge } from "./status-badge";

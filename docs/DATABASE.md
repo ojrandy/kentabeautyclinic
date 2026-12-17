@@ -49,7 +49,7 @@ A product cannot become or stay `active` without at least one priced variant and
 | `delivery_zones` | names, `mode` (`fixed`, `quote`), `fee_xaf` (fixed only), `cod_allowed` (fixed only), `active`, `sort_order` |
 | `payment_accounts` | `method` (`mtn_momo`, `orange_money`), `number`, `account_name`, `active` |
 | `site_settings` | One row: order email, WhatsApp numbers, announcement text |
-| `email_outbox` | `dedupe_key` (unique), `template`, `order_id`, `recipient` (null for clinic emails: the sender uses the current order address), `locale`, `payload`, `status`, `attempts`, `next_attempt_at`, `last_error` |
+| `email_outbox` | `dedupe_key` (unique), `template`, `order_id`, `recipient` (null for clinic emails: the sender uses the current order address), `locale`, `payload`, `status`, `attempts`, `next_attempt_at` (when due, or when a claim's lease ends), `claim_id` (the sending run holding it), `last_error` (a code), `sent_at` |
 | `audit_log` | `actor_id`, `action`, `entity`, `entity_id`, `before`, `after` |
 | `rate_limits` | `key`, `window_start`, `count` |
 
@@ -87,6 +87,9 @@ Status changes only through database functions that check the caller, the curren
 | `save_payment_account` | Server only (`service_role`). Takes the owner's id after the server has checked their password, checks they are an active owner, updates the method's account (or adds the first), refuses a stale save (`edited_elsewhere`), and queues `payment-account-clinic`. Saving the same values changes nothing |
 | `save_delivery_zone`, `order_delivery_zones` | As the caller, owners only. A new zone goes last; a quoted zone gets no fee and no cash on delivery. Reordering writes only rows whose place changes |
 | `save_site_settings` | As the caller, owners only, with a version check |
+| `claim_emails` | Server only. Claims up to `p_limit` due emails for one sending run (`for update skip locked`), marks them `sending` with a lease (`next_attempt_at`, default five minutes), counts the attempt and gives them one `claim_id`. A row whose run died is due again when its lease ends; one that died on its last attempt becomes `failed` |
+| `finish_email` | Server only. Records one attempt for the run holding the claim: `sent`, back to `queued` after the next wait (1, 5, 15, 60, 180, 360, 720 minutes), or `failed` after the eighth attempt or a permanent refusal. Returns false if another run took the row over |
+| `resend_order_email` | Staff. Queues a fresh copy of one of an order's emails to the current address. `already_queued` while a copy of that email waits; `no_recipient` without a customer address |
 
 - Tracked stock is reserved when the order is created and returned on cancellation. A set reserves each item inside it.
 - Transaction IDs are normalised before comparison. A reused one raises a warning during review, and the same ID cannot be approved twice for one method.
@@ -107,7 +110,8 @@ Status changes only through database functions that check the caller, the curren
 | Orders, proofs, customers | None; the server checks the order token | Read, change through functions | Same |
 | Profiles, settings | None | Read own profile and settings; colleagues' names through `staff_names` | All |
 | Audit log | None | None | Read |
-| Email queue, rate limits | None | None | None; server only |
+| Email queue | None | Read an order's emails (some columns), through `resend_order_email` | Same |
+| Rate limits | None | None | None; server only |
 
 ## Storage
 

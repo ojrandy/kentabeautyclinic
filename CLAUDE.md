@@ -37,6 +37,7 @@ npm run db:types     # regenerate src/types/database.ts
 npm run seed         # load the catalogue, photos and zones (only adds rows)
 npm run owner        # create the first owner; prints a one-time set-password link
 npm run models       # rebuild product labels and 3D models
+npm run walk         # pack the 3D showroom walk (`-- bake --resume` bakes its light first)
 /Applications/Blender.app/Contents/MacOS/Blender --background --python blender/scripts/<file>.py
 ```
 
@@ -59,7 +60,7 @@ npm run models       # rebuild product labels and 3D models
 
 **3D**
 - Load Three.js only on the home page. Shop, cart, checkout and admin must work without it.
-- Halls are Blender renders and clips. Live 3D is only the focused product and the hall's 3D display shelf, which the visitor opens.
+- Halls are Blender renders and clips. Live 3D is only the focused product, the hall's 3D display shelf and the showroom walk, each of which the visitor opens.
 - Stay inside the budgets in `docs/SHOWROOM_3D.md`.
 - Build models with scripts in `blender/scripts`, so they can be rebuilt.
 

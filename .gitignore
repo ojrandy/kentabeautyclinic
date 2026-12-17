@@ -56,3 +56,6 @@ __pycache__/
 
 # Reference video from the user, another studio's work
 /ssstik.io_*.mp4
+
+# Rendered email previews (npm run emails:preview)
+/.emails-preview

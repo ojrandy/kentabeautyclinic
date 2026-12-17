@@ -2,6 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { refresh } from "next/cache";
+import { sendEmailsAfterResponse } from "@/lib/email/send";
 import { hashOrderToken } from "@/lib/orders/token";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import {
@@ -155,6 +156,7 @@ export async function submitPaymentProof(
           }
         : { ok: false, code: code ?? "server_error" };
     }
+    sendEmailsAfterResponse();
     // The same response carries the page in its new state.
     refresh();
     return { ok: true, data: { status } };

@@ -57,6 +57,9 @@ The order desk's actions are in `features/order-desk/server/actions.ts`. Each ta
 | `approvePayment` | `proofId`, `seenMoney: true` | `review_payment_proof` approving. Without the tick it is refused before the database |
 | `rejectPayment` | `proofId`, `reason` (1 to 500, shown to the customer) | `review_payment_proof` rejecting |
 | `getProofUrl` | `proofId` | A fresh 60-second signed link to the screenshot; changes nothing |
+| `resendOrderEmail` | `emailId` (one of the order's emails) | `resend_order_email`: queues a fresh copy, to the order's current customer address or the clinic's current order address. `already_queued` while a copy of that email waits; `no_recipient` if the customer has no address |
+
+Every desk action that succeeds also calls `sendEmailsAfterResponse()`, so an email the move queued goes out a moment later (see "Emails").
 
 - `invalid_transition` also re-renders the page, so it shows what the colleague did. The second of two simultaneous approvals gets it, because `review_payment_proof` re-reads the proof under the order's lock.
 - `duplicate_transaction` means that transaction ID was already approved for the same method on another order.
@@ -113,12 +116,12 @@ The session actions are in `features/admin/server/auth-actions.ts`. They take `F
 
 | Route | Caller | Protection |
 |---|---|---|
-| `POST /api/cron/emails` | Scheduled job every five minutes | `Authorization: Bearer CRON_SECRET` |
+| `POST /api/cron/emails` (also `GET`, which Vercel Cron uses) | Scheduled job every five minutes | `Authorization: Bearer CRON_SECRET`, compared in constant time. Without a `CRON_SECRET` of at least 32 characters every call gets 401 |
 | `GET /api/health` | Uptime monitor | None; reveals only `ok` |
 
 ## Emails
 
-Each is written in English and French and sent through `email_outbox`.
+Each is written in English and French, as HTML and plain text, and sent through `email_outbox`. The templates are in `src/emails` (`render.tsx`, with shared parts in `parts.tsx`); their words are under `emails` in the messages files. They use no images, so they read the same with images off, and keep to one column. `npm run emails:preview -- <folder>` writes every template in both languages to HTML and text files without sending anything.
 
 | Template | To | When |
 |---|---|---|
@@ -130,11 +133,30 @@ Each is written in English and French and sent through `email_outbox`.
 | `payment-account-clinic` | Clinic | A payment account changed; the payload holds the method, who changed it, and the number, name and on/off before and after |
 | `order-status` | Customer | Out for delivery, delivered, cancelled |
 
+Customer emails are in the order's language; clinic emails are in English, and the payment account alert in the language the owner used. Customer emails link to the private order page (rebuilt from the order's idempotency key) and never show the clinic's payment number: that stays on the order page. Clinic emails link to the order in the dashboard.
+
 Email is optional for customers. For those without one, the order screen offers "Save this link" and the dashboard offers a ready-written WhatsApp message.
+
+**Sending.** `src/lib/email`. The database functions queue rows in the same transaction as the change; nothing sends during the request, so a Resend failure never fails an order.
+
+1. After the response, the action that queued an email calls `sendEmailsAfterResponse()` (`after()`), which tries up to 10 due emails.
+2. `/api/cron/emails` runs every five minutes and tries up to 50, for at most about 40 seconds.
+3. Each run claims rows with `claim_emails` (`for update skip locked`, status `sending`, a five-minute lease and one more attempt), so overlapping runs never take the same row. Only the run holding the claim can record the result (`finish_email`); a run whose lease ran out is ignored.
+4. Every attempt at one row sends the Resend idempotency key `outbox-<id>`, so a run that died after Resend accepted the email cannot send it twice when the row is claimed again.
+5. A failure waits 1, 5, 15, 60, 180, 360 and then 720 minutes before the next try. After the eighth attempt the email is `failed` and staff can send a fresh copy from the order page. Resend refusing the message itself (`validation_error` and similar) fails it at once.
+6. Content is read when sending, so a retry shows the order as it is then. Clinic emails go to the order email in Settings at that moment; without one they wait and retry (`no_clinic_address`).
+
+`last_error` holds only a code (`resend:<name>`, `network`, `no_clinic_address`, `unexpected`), never a message that could contain customer details.
+
+**Where it sends.** `emailConfig()` in `lib/email/config.ts`. Only Vercel production (`VERCEL_ENV=production`) sends to real recipients. Everywhere else, including `next start` locally and preview deployments, every email goes to `EMAIL_TEST_TO`, with "[Test]" before the subject and a line naming the real recipient. Without `RESEND_API_KEY`, or outside production without `EMAIL_TEST_TO`, nothing is claimed or sent: the emails wait as `queued`, and the order page says sending is not set up.
+
+**On the order page.** Staff see each of the order's emails: what it is, who it goes to, waiting, sending, sent (with the time) or not sent, how many tries, and the problem in words they can act on. "Send again" is offered for sent and failed emails.
 
 ## Error codes
 
 `invalid_input`, `unauthorised`, `not_found`, `rate_limited`, `out_of_stock`, `unavailable_product`, `cod_not_allowed`, `payment_method_unavailable`, `invalid_transition`, `invalid_file`, `duplicate_transaction`, `server_error`
+
+Order emails only: `already_queued`, `no_recipient`.
 
 Session only: `invalid_credentials`, `link_expired`, `weak_password`, `same_password`.
 

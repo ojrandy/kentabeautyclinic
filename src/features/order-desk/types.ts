@@ -46,6 +46,22 @@ export type DeskEvent = {
   actor: string | null;
 };
 
+export type EmailStatus = Database["public"]["Enums"]["email_status"];
+export type EmailTemplate = Database["public"]["Enums"]["email_template"];
+
+export type DeskEmail = {
+  id: string;
+  template: EmailTemplate;
+  /** Null for clinic emails, which go to the current order address. */
+  recipient: string | null;
+  status: EmailStatus;
+  attempts: number;
+  /** Why the last attempt failed, in words staff can act on. */
+  problem: "no_clinic_address" | "refused" | "other" | null;
+  sentAt: string | null;
+  createdAt: string;
+};
+
 export type DeskOrder = {
   id: string;
   number: string;
@@ -85,4 +101,8 @@ export type DeskOrder = {
   orderLink: string;
   /** A ready message in the customer's language. */
   whatsappMessage: string;
+  /** Newest first. */
+  emails: DeskEmail[];
+  /** False while this deployment has no way to send email. */
+  emailReady: boolean;
 };

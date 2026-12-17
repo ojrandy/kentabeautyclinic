@@ -147,6 +147,7 @@ export type Database = {
       email_outbox: {
         Row: {
           attempts: number
+          claim_id: string | null
           created_at: string
           dedupe_key: string
           id: string
@@ -163,6 +164,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           attempts?: number
+          claim_id?: string | null
           created_at?: string
           dedupe_key: string
           id?: string
@@ -178,6 +180,7 @@ export type Database = {
         }
         Update: {
           attempts?: number
+          claim_id?: string | null
           created_at?: string
           dedupe_key?: string
           id?: string
@@ -876,6 +879,31 @@ export type Database = {
         Args: { p_key: string; p_limit: number; p_window_seconds: number }
         Returns: boolean
       }
+      claim_emails: {
+        Args: { p_lease_seconds?: number; p_limit?: number }
+        Returns: {
+          attempts: number
+          claim_id: string | null
+          created_at: string
+          dedupe_key: string
+          id: string
+          last_error: string | null
+          locale: string
+          next_attempt_at: string
+          order_id: string | null
+          payload: NonNullable<Json>
+          recipient: string | null
+          sent_at: string | null
+          status: Database["public"]["Enums"]["email_status"]
+          template: Database["public"]["Enums"]["email_template"]
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "email_outbox"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       create_order: {
         Args: {
           p_access_token_hash: string
@@ -900,6 +928,15 @@ export type Database = {
           total_xaf: number
         }[]
       }
+      finish_email: {
+        Args: {
+          p_claim: string
+          p_error?: string
+          p_id: string
+          p_permanent?: boolean
+        }
+        Returns: boolean
+      }
       is_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
       order_delivery_zones: { Args: { p_ids: string[] }; Returns: undefined }
@@ -910,6 +947,7 @@ export type Database = {
           status: Database["public"]["Enums"]["order_status"]
         }[]
       }
+      resend_order_email: { Args: { p_email_id: string }; Returns: string }
       review_payment_proof: {
         Args: { p_approve: boolean; p_proof_id: string; p_reason?: string }
         Returns: Database["public"]["Enums"]["order_status"]

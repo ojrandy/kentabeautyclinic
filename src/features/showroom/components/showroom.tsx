@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Box,
+  Footprints,
   ShoppingBag,
 } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -65,6 +66,7 @@ import { HallOverview, type HallSummary } from "./hall-overview";
 import { ProductDialog } from "./product-dialog";
 import { ProductPins } from "./product-pins";
 import { loadShelfCanvas, ShelfView } from "./shelf-view";
+import { loadWalkCanvas, WalkView } from "./walk-view";
 
 // Three.js loads only when a product is about to be focused.
 const loadCanvas = () => import("../scene/focus-canvas");
@@ -177,6 +179,7 @@ export function Showroom({
   hallCounts,
 }: Props) {
   const t = useTranslations("showroom");
+  const walkText = useTranslations("walk");
   const halls = useTranslations("halls");
   const contentLabel = useContentLabel();
   const locale = useLocale();
@@ -223,6 +226,8 @@ export function Showroom({
 
   const [selectedHall, setSelectedHall] = useState<HallKey | null>(null);
   const [shelfHall, setShelfHall] = useState<HallKey | null>(null);
+  /** The live 3D walk, and the hall it starts in (null: from above). */
+  const [walk, setWalk] = useState<{ hall: HallKey | null } | null>(null);
   const shelfAvailable = useSyncExternalStore(
     noSubscription,
     canShowShelf,
@@ -467,7 +472,8 @@ export function Showroom({
   });
 
   // While a product, the shelf or a hall's panel is open the page must not scroll.
-  const holdScroll = focusOpen || shelfHall !== null || contentHall !== null;
+  const holdScroll =
+    focusOpen || shelfHall !== null || contentHall !== null || walk !== null;
   useEffect(() => {
     if (holdScroll) tour.current?.pause();
     else tour.current?.resume();
@@ -1058,6 +1064,22 @@ export function Showroom({
               <ShoppingBag aria-hidden className="size-4" />
               {t("skipToShop")}
             </Link>
+            {shelfAvailable && (
+              <button
+                type="button"
+                data-showroom-control
+                data-walk-open
+                onClick={() =>
+                  setWalk({ hall: isHall(current) ? current : null })
+                }
+                onPointerEnter={() => void loadWalkCanvas()}
+                onFocus={() => void loadWalkCanvas()}
+                className="pointer-events-auto inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-lime px-3 text-sm font-semibold text-forest shadow-raised hover:bg-paper sm:px-4"
+              >
+                <Footprints aria-hidden className="size-4" />
+                <span className="max-sm:sr-only">{walkText("open")}</span>
+              </button>
+            )}
           </div>
 
           {/* Top right: the floor plan. */}
@@ -1215,6 +1237,15 @@ export function Showroom({
           </div>
         </div>
       </div>
+
+      <WalkView
+        open={walk !== null}
+        startHall={walk?.hall ?? null}
+        products={products}
+        coarsePointer={coarse}
+        onClose={() => setWalk(null)}
+        onAddToCart={onAddToCart}
+      />
 
       <ShelfView
         hall={shelfHall}

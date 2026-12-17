@@ -86,6 +86,7 @@ test("only the intended functions can be called through the API", async () => {
     "is_staff",
     "order_delivery_zones",
     "order_status_counts",
+    "resend_order_email",
     "review_payment_proof",
     "save_delivery_zone",
     "save_product",
@@ -241,7 +242,11 @@ describe("owner", () => {
       db.as(
         db.people.owner,
         "select save_payment_account($1, 'mtn_momo', '670000000', 'X', true, null)",
-        [db.people.owner.role === "authenticated" ? db.people.owner.userId : ""],
+        [
+          db.people.owner.role === "authenticated"
+            ? db.people.owner.userId
+            : "",
+        ],
       ),
     ).rejects.toThrow(/permission denied/);
   });

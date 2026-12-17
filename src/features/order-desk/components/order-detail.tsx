@@ -2,12 +2,13 @@ import { ArrowLeft, Hourglass } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { formatXaf } from "@/lib/utils/money";
-import { formatDateTime } from "../format";
+import { formatDateTime } from "@/lib/utils/format";
 import { actionsFor } from "../statuses";
 import type { DeskOrder } from "../types";
 import { CancelOrder } from "./cancel-order";
 import { NextStep } from "./next-step";
 import { OrderContact } from "./order-contact";
+import { OrderEmails } from "./order-emails";
 import { OrderHistory } from "./order-history";
 import { OrderWatch } from "./order-watch";
 import { PaymentReview } from "./payment-review";
@@ -153,6 +154,13 @@ export function OrderDetail({ order }: { order: DeskOrder }) {
               )}
             </dl>
           </section>
+          <div className={panel}>
+            <OrderEmails
+              emails={order.emails}
+              hasCustomerEmail={order.customer.email !== null}
+              ready={order.emailReady}
+            />
+          </div>
         </aside>
 
         <section

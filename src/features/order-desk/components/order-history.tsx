@@ -1,6 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import { formatXaf } from "@/lib/utils/money";
-import { formatDateTime } from "../format";
+import { formatDateTime } from "@/lib/utils/format";
 import type { DeskEvent } from "../types";
 import { NoteForm } from "./note-form";
 

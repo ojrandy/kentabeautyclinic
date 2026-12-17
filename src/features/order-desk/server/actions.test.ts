@@ -7,6 +7,7 @@ const state = {
 const rpc = vi.fn(async () => ({ data: "confirmed", error: state.rpcError }));
 const refresh = vi.fn();
 const revalidateTag = vi.fn();
+const sendEmailsAfterResponse = vi.fn();
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ refresh, revalidateTag }));
@@ -23,6 +24,7 @@ vi.mock("@/features/admin/server/auth", () => ({
 vi.mock("@/lib/supabase/server", () => ({
   createSupabaseServerClient: async () => ({ rpc }),
 }));
+vi.mock("@/lib/email/send", () => ({ sendEmailsAfterResponse }));
 vi.mock("./queries", () => ({
   proofScreenshotUrl: async () => "https://signed",
 }));
@@ -36,6 +38,7 @@ beforeEach(() => {
   rpc.mockClear();
   refresh.mockClear();
   revalidateTag.mockClear();
+  sendEmailsAfterResponse.mockClear();
 });
 
 describe("called directly", () => {
@@ -47,6 +50,7 @@ describe("called directly", () => {
     () => actions.approvePayment({ proofId: orderId, seenMoney: true }),
     () => actions.rejectPayment({ proofId: orderId, reason: "Wrong amount" }),
     () => actions.getProofUrl({ proofId: orderId }),
+    () => actions.resendOrderEmail({ emailId: orderId }),
   ];
 
   it("refuse anyone without an active staff profile, before the database", async () => {
@@ -78,6 +82,26 @@ describe("database answers", () => {
       p_from: "preparing",
     });
     expect(refresh).toHaveBeenCalledOnce();
+    // The email the move queued is tried once the response has gone.
+    expect(sendEmailsAfterResponse).toHaveBeenCalledOnce();
+  });
+
+  it("queue a copy of an email, and say when one already waits", async () => {
+    await actions.resendOrderEmail({ emailId: orderId });
+    expect(rpc).toHaveBeenCalledWith("resend_order_email", {
+      p_email_id: orderId,
+    });
+    expect(sendEmailsAfterResponse).toHaveBeenCalledOnce();
+
+    state.rpcError = { message: "already_queued" };
+    expect(await actions.resendOrderEmail({ emailId: orderId })).toEqual({
+      ok: false,
+      code: "already_queued",
+    });
+    expect(await actions.resendOrderEmail({ emailId: "nope" })).toMatchObject({
+      ok: false,
+      code: "invalid_input",
+    });
   });
 
   it("refresh the page when a colleague got there first", async () => {
@@ -101,6 +125,7 @@ describe("database answers", () => {
       ok: false,
       code: "server_error",
     });
+    expect(sendEmailsAfterResponse).not.toHaveBeenCalled();
   });
 
   it("refresh the shop after a cancel, which returns stock", async () => {

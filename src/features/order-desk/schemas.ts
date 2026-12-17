@@ -104,3 +104,5 @@ export const rejectSchema = z.object({
 });
 
 export const proofSchema = z.object({ proofId: id });
+
+export const resendEmailSchema = z.object({ emailId: id });

@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Kenta Beauty Clinic | Soins de la peau du Cameroun",
-    "description": "Savons, beurres corporels, crèmes, sérums et huiles éclat de Kenta Beauty Clinic, avec livraison à Buea et au-delà."
+    "title": "Kenta Beauty Clinic | Soins de la peau fabriqués à Buea",
+    "description": "Les soins Kenta Beauty Clinic de Buea : savons noirs, laits, beurres corporels, soins du visage, gommages et huiles éclat. Visitez notre showroom en 3D, puis commandez."
   },
   "navigation": {
     "label": "Navigation principale",
@@ -13,7 +13,10 @@
     "menu": "Menu",
     "openMenu": "Ouvrir le menu",
     "skipToContent": "Aller au contenu",
-    "cart": "Panier"
+    "cart": "Panier",
+    "delivery": "Livraison et retours",
+    "privacy": "Confidentialité",
+    "terms": "Conditions de vente"
   },
   "footer": {
     "tagline": "Des soins de la peau fabriqués au Cameroun.",
@@ -24,7 +27,8 @@
     "location": "Buea, Cameroun",
     "follow": "Suivez-nous",
     "newTab": "s’ouvre dans un nouvel onglet",
-    "rights": "© {year} Kenta Beauty Clinic"
+    "rights": "© {year} Kenta Beauty Clinic",
+    "help": "Aide"
   },
   "language": {
     "label": "Langue"
@@ -135,6 +139,25 @@
     "further": "Reculer",
     "reset": "Revenir au début"
   },
+  "walk": {
+    "open": "Visiter le showroom en 3D",
+    "title": "Le showroom en 3D",
+    "close": "Fermer le showroom en 3D",
+    "loading": "Mise en place du showroom…",
+    "overview": "Tout le showroom",
+    "hallsLabel": "Aller dans un espace",
+    "hintOverviewPointer": "Faites glisser pour tourner le showroom, faites défiler pour zoomer, clic droit pour le déplacer. Cliquez sur un espace pour y entrer.",
+    "hintOverviewTouch": "Glissez pour tourner le showroom, pincez pour zoomer. Touchez un espace pour y entrer.",
+    "hintWalkPointer": "Faites glisser pour regarder autour, cliquez sur le sol ou une étagère pour y aller, faites défiler ou utilisez les flèches pour avancer. Cliquez sur un produit pour le prendre.",
+    "hintWalkTouch": "Glissez pour regarder autour, touchez le sol ou une étagère pour y aller, touchez un produit pour le prendre.",
+    "pickUp": "Cliquez pour le prendre",
+    "controls": "Se déplacer dans le showroom",
+    "turnLeft": "Tourner à gauche",
+    "turnRight": "Tourner à droite",
+    "forward": "Avancer",
+    "back": "Reculer",
+    "productsHere": "Produits de cet espace"
+  },
   "hallContent": {
     "sets": {
       "open": "Voir les quatre coffrets",
@@ -217,7 +240,7 @@
   "shop": {
     "title": "Boutique",
     "intro": "Tous les produits Kenta Beauty Clinic, livrés depuis Buea.",
-    "metaDescription": "Savons, laits corporels, beurres, soins du visage, gommages et huiles éclat de Kenta Beauty Clinic à Buea, au Cameroun.",
+    "metaDescription": "Les soins Kenta Beauty Clinic à Buea, au Cameroun : savons noirs, laits et beurres corporels, soins du visage pour peaux à imperfections, crème vergetures, gommages et huiles éclat.",
     "filtersLabel": "Catégories",
     "all": "Tous les produits",
     "sets": "Coffrets",
@@ -255,9 +278,12 @@
     "setUnavailable": "Bientôt de retour : un des produits de ce coffret est épuisé pour le moment.",
     "addSet": "Ajouter le coffret au panier",
     "viewSet": "Voir le coffret {name}",
-    "showroom": "Visiter la salle d’exposition",
+    "showroom": "Visiter le showroom",
     "whatsappOrder": "Bonjour Kenta Beauty Clinic, je souhaite passer une commande.",
-    "setAdultsOnly": "Ce coffret contient des produits réservés aux adultes : {names}. Ne pas utiliser avant 18 ans. Lisez les précautions de chaque produit avant utilisation."
+    "setAdultsOnly": "Ce coffret contient des produits réservés aux adultes : {names}. Ne pas utiliser avant 18 ans. Lisez les précautions de chaque produit avant utilisation.",
+    "categoryTitle": "{category} | Boutique",
+    "productMeta": "{name}, un soin Kenta Beauty Clinic fabriqué au Cameroun et livré depuis Buea.",
+    "setMeta": "{name} de Kenta Beauty Clinic : une routine complète en une seule commande, livrée depuis Buea."
   },
   "cart": {
     "title": "Votre panier",
@@ -741,7 +767,9 @@
         "reasonLong": "Utilisez au plus 500 caractères.",
         "fee": "Saisissez un nombre entier de FCFA, de 0 à 10 000 000.",
         "note": "Écrivez une note d’au plus 1 000 caractères.",
-        "cancelReason": "Utilisez au plus 1 000 caractères."
+        "cancelReason": "Utilisez au plus 1 000 caractères.",
+        "already_queued": "Une copie de cet e-mail attend déjà d’être envoyée.",
+        "no_recipient": "Le client n’a pas donné d’adresse e-mail."
       },
       "whatsapp": {
         "hello": "Bonjour {name}, ici Kenta Beauty Clinic au sujet de votre commande {number}.",
@@ -757,6 +785,42 @@
           "delivered": "Merci pour votre commande. Nous espérons qu’elle vous plaira.",
           "cancelled": "Votre commande a été annulée."
         }
+      },
+      "emails": {
+        "title": "E-mails",
+        "noCustomerEmail": "Le client n’a pas donné d’adresse e-mail : il ne reçoit aucun e-mail. Envoyez-lui le lien de la commande sur WhatsApp.",
+        "none": "Aucun e-mail pour cette commande.",
+        "notConfigured": "L’envoi d’e-mails n’est pas encore configuré. Ces e-mails attendent et partiront dès qu’il le sera.",
+        "templates": {
+          "order-received-clinic": "Nouvelle commande, à la clinique",
+          "order-received-customer": "Commande reçue",
+          "payment-proof-clinic": "Preuve à vérifier, à la clinique",
+          "quote-ready": "Frais de livraison et total",
+          "payment-confirmed": "Paiement confirmé",
+          "payment-rejected": "Paiement non confirmé",
+          "order-status": "Suivi de commande",
+          "payment-account-clinic": "Compte de paiement modifié"
+        },
+        "statuses": {
+          "queued": "En attente d’envoi",
+          "sending": "Envoi en cours",
+          "sent": "Envoyé",
+          "failed": "Non envoyé"
+        },
+        "toClinic": "À la clinique",
+        "to": "À {recipient}",
+        "sentAt": "Envoyé le {date}",
+        "retry": "{attempts, plural, one {# essai} other {# essais}} pour l’instant. Il réessaie tout seul.",
+        "problems": {
+          "no_clinic_address": "Aucune adresse de commande n’est définie. Ajoutez-en une dans Réglages, Coordonnées de la clinique.",
+          "no_recipient": "Il n’y a aucune adresse à laquelle l’envoyer.",
+          "refused": "Le service d’e-mail a refusé ce message.",
+          "other": "Le service d’e-mail n’a pas pu être joint."
+        },
+        "resend": "Renvoyer",
+        "resending": "Envoi…",
+        "queued": "En file d’attente. Il part dans un instant.",
+        "gaveUp": "Arrêté après {attempts, plural, one {un essai} other {# essais}}."
       }
     },
     "catalogue": {
@@ -983,21 +1047,21 @@
       },
       "errors": {
         "invalid_input": "Certaines informations sont à corriger. Voir les champs signalés.",
-        "unauthorised": "Seul un propriétaire peut modifier les réglages. Si c'est votre cas, reconnectez-vous.",
-        "not_found": "Introuvable. Quelqu'un l'a peut-être supprimé.",
-        "edited_elsewhere": "Quelqu'un a enregistré une modification ici après l'ouverture de la page. La page affiche maintenant sa version : vérifiez-la, puis refaites votre modification.",
-        "wrong_password": "Ce mot de passe est incorrect. Rien n'a été modifié.",
-        "rate_limited": "Trop d'essais de mot de passe. Attendez 15 minutes, puis réessayez.",
-        "server_error": "L'enregistrement a échoué. Vérifiez votre connexion et réessayez.",
+        "unauthorised": "Seul un propriétaire peut modifier les réglages. Si c’est votre cas, reconnectez-vous.",
+        "not_found": "Introuvable. Quelqu’un l’a peut-être supprimé.",
+        "edited_elsewhere": "Quelqu’un a enregistré une modification ici après l’ouverture de la page. La page affiche maintenant sa version : vérifiez-la, puis refaites votre modification.",
+        "wrong_password": "Ce mot de passe est incorrect. Rien n’a été modifié.",
+        "rate_limited": "Trop d’essais de mot de passe. Attendez 15 minutes, puis réessayez.",
+        "server_error": "L’enregistrement a échoué. Vérifiez votre connexion et réessayez.",
         "required": "Remplissez ce champ.",
-        "tooLong": "C'est trop long.",
+        "tooLong": "C’est trop long.",
         "momoNumber": "Saisissez un numéro mobile camerounais : 9 chiffres commençant par 6.",
         "fee": "Saisissez les frais en FCFA entiers, par exemple 1000. Saisissez 0 pour une livraison gratuite.",
         "email": "Saisissez une adresse e-mail, par exemple commandes@example.com.",
         "phone": "Saisissez 9 chiffres pour un numéro camerounais, ou le numéro avec son indicatif pays.",
         "duplicatePhone": "Ce numéro est déjà dans la liste.",
         "tooMany": "5 numéros au maximum.",
-        "announcementBoth": "Écrivez l'annonce dans les deux langues, ou laissez les deux vides.",
+        "announcementBoth": "Écrivez l’annonce dans les deux langues, ou laissez les deux vides.",
         "password": "Saisissez votre mot de passe.",
         "wrongPassword": "Ce mot de passe est incorrect."
       },
@@ -1010,13 +1074,13 @@
         "on": "Proposé au paiement",
         "off": "Désactivé au paiement",
         "notSet": "Non configuré",
-        "notSetText": "Les clients ne peuvent pas choisir {method} tant que vous n'avez pas ajouté le numéro de la clinique.",
+        "notSetText": "Les clients ne peuvent pas choisir {method} tant que vous n’avez pas ajouté le numéro de la clinique.",
         "number": "Numéro",
         "numberHint": "9 chiffres, comme les clients le saisissent. Les espaces sont acceptés.",
         "accountName": "Nom du compte",
-        "accountNameHint": "Le nom que les clients voient en envoyant l'argent, pour savoir qu'il arrive bien à la clinique.",
+        "accountNameHint": "Le nom que les clients voient en envoyant l’argent, pour savoir qu’il arrive bien à la clinique.",
         "offer": "Proposer {method} au paiement",
-        "offerHint": "Désactivé, les clients ne peuvent plus le choisir, et les commandes qui attendent encore ce paiement n'affichent plus le numéro.",
+        "offerHint": "Désactivé, les clients ne peuvent plus le choisir, et les commandes qui attendent encore ce paiement n’affichent plus le numéro.",
         "change": "Modifier",
         "changeLabel": "Modifier {method}",
         "add": "Configurer",
@@ -1025,14 +1089,14 @@
         "password": "Votre mot de passe",
         "passwordHint": "Demandé à nouveau, car ce réglage décide où les clients envoient leur argent.",
         "save": "Enregistrer {method}",
-        "saved": "{method} enregistré. La modification figure dans Activité, et la clinique recevra un e-mail d'alerte.",
-        "unchanged": "Rien n'a changé.",
+        "saved": "{method} enregistré. La modification figure dans Activité, et la clinique recevra un e-mail d’alerte.",
+        "unchanged": "Rien n’a changé.",
         "updated": "Modifié le {date}"
       },
       "delivery": {
-        "intro": "Le paiement affiche les zones actives, dans cet ordre. De nouveaux frais ne s'appliquent qu'aux nouvelles commandes : les commandes déjà passées gardent les leurs.",
+        "intro": "Le paiement affiche les zones actives, dans cet ordre. De nouveaux frais ne s’appliquent qu’aux nouvelles commandes : les commandes déjà passées gardent les leurs.",
         "listLabel": "Zones de livraison",
-        "empty": "Aucune zone pour l'instant. Ajoutez-en une pour que les clients puissent commander.",
+        "empty": "Aucune zone pour l’instant. Ajoutez-en une pour que les clients puissent commander.",
         "add": "Ajouter une zone",
         "newZone": "Nouvelle zone",
         "edit": "Modifier",
@@ -1047,7 +1111,7 @@
         "fixed": "Frais fixes",
         "fixedText": "Les clients voient les frais et leur total au paiement.",
         "quote": "Sur devis de la clinique",
-        "quoteText": "Pour les lieux plus éloignés. L'équipe fixe les frais après la commande, avant le paiement du client.",
+        "quoteText": "Pour les lieux plus éloignés. L’équipe fixe les frais après la commande, avant le paiement du client.",
         "fee": "Frais (FCFA)",
         "feeHint": "FCFA entiers. 0 signifie livraison gratuite. Les commandes déjà passées gardent leurs frais.",
         "cod": "Accepter le paiement à la livraison",
@@ -1066,13 +1130,13 @@
         "orderEmail": "E-mail des commandes",
         "orderEmailHint": "Les nouvelles commandes, les preuves de paiement et les alertes sur les comptes de paiement arrivent à cette adresse.",
         "whatsapp": "Numéros WhatsApp",
-        "whatsappHint": "Le premier numéro sert à tous les liens WhatsApp et de numéro de téléphone sur le site. Les autres figurent dans le pied de page. Tant que vous n'en enregistrez pas, le site utilise le numéro des prospectus.",
+        "whatsappHint": "Le premier numéro sert à tous les liens WhatsApp et de numéro de téléphone sur le site. Les autres figurent dans le pied de page. Tant que vous n’en enregistrez pas, le site utilise le numéro des prospectus.",
         "numberLabel": "Numéro WhatsApp {n}",
         "main": "Numéro principal",
         "addNumber": "Ajouter un numéro",
         "removeNumber": "Retirer le numéro WhatsApp {n}",
         "announcement": "Annonce",
-        "announcementHint": "Une ligne au-dessus de l'en-tête du site, par exemple les horaires des fêtes. Laissez les deux vides pour la masquer.",
+        "announcementHint": "Une ligne au-dessus de l’en-tête du site, par exemple les horaires des fêtes. Laissez les deux vides pour la masquer.",
         "announcementEn": "En anglais",
         "announcementFr": "En français",
         "count": "{count} sur {max} caractères",
@@ -1080,7 +1144,7 @@
         "saved": "Coordonnées enregistrées. Le site les affiche maintenant."
       },
       "activity": {
-        "intro": "Toutes les modifications des comptes de paiement, zones de livraison, coordonnées, membres de l'équipe et prix, des plus récentes aux plus anciennes.",
+        "intro": "Toutes les modifications des comptes de paiement, zones de livraison, coordonnées, membres de l’équipe et prix, des plus récentes aux plus anciennes.",
         "filterLabel": "Afficher les modifications de",
         "all": "Tout",
         "areas": {
@@ -1090,9 +1154,9 @@
           "staff": "Équipe",
           "prices": "Prix"
         },
-        "empty": "Rien n'a encore changé ici.",
+        "empty": "Rien n’a encore changé ici.",
         "system": "Le système",
-        "unknownPerson": "Quelqu'un",
+        "unknownPerson": "Quelqu’un",
         "newer": "Plus récentes",
         "older": "Plus anciennes",
         "page": "Page {page} sur {pages}",
@@ -1135,27 +1199,27 @@
       }
     },
     "staff": {
-      "intro": "Les personnes qui peuvent se connecter au tableau de bord. L'équipe gère les commandes, les paiements et les produits. Les propriétaires peuvent aussi modifier les réglages et l'équipe.",
+      "intro": "Les personnes qui peuvent se connecter au tableau de bord. L’équipe gère les commandes, les paiements et les produits. Les propriétaires peuvent aussi modifier les réglages et l’équipe.",
       "roles": {
         "staff": "Équipe",
         "owner": "Propriétaire"
       },
       "invite": {
-        "title": "Inviter quelqu'un",
+        "title": "Inviter quelqu’un",
         "text": "Vous obtenez un lien à lui envoyer, par WhatsApp ou un autre moyen privé. Il lui permet de choisir un mot de passe.",
         "fullName": "Nom complet",
         "email": "E-mail",
         "emailHint": "Cette personne se connecte avec cette adresse.",
         "role": "Rôle",
-        "submit": "Créer un lien d'invitation"
+        "submit": "Créer un lien d’invitation"
       },
       "link": {
         "title": "Envoyez ce lien à {name}",
-        "text": "Il permet à {email} de choisir un mot de passe et de se connecter. Il fonctionne une seule fois, dans les {minutes} minutes. Envoyez-le en privé : la première personne qui l'ouvre peut se connecter à sa place. S'il expire, créez un nouveau lien depuis la liste.",
+        "text": "Il permet à {email} de choisir un mot de passe et de se connecter. Il fonctionne une seule fois, dans les {minutes} minutes. Envoyez-le en privé : la première personne qui l’ouvre peut se connecter à sa place. S’il expire, créez un nouveau lien depuis la liste.",
         "what": "le lien de connexion",
         "copy": "Copier le lien",
         "whatsapp": "Envoyer sur WhatsApp",
-        "message": "Votre lien vers le tableau de bord de Kenta Beauty Clinic. Ouvrez-le pour choisir votre mot de passe. Il fonctionne une seule fois, dans l'heure : {link}",
+        "message": "Votre lien vers le tableau de bord de Kenta Beauty Clinic. Ouvrez-le pour choisir votre mot de passe. Il fonctionne une seule fois, dans l’heure : {link}",
         "done": "Terminé",
         "label": "Lien de connexion"
       },
@@ -1169,15 +1233,15 @@
         "noEmail": "Aucun e-mail trouvé",
         "newLink": "Nouveau lien de connexion",
         "newLinkLabel": "Nouveau lien de connexion pour {name}",
-        "deactivate": "Retirer l'accès",
-        "deactivateLabel": "Retirer l'accès de {name}",
-        "reactivate": "Rétablir l'accès",
-        "reactivateLabel": "Rétablir l'accès de {name}",
+        "deactivate": "Retirer l’accès",
+        "deactivateLabel": "Retirer l’accès de {name}",
+        "reactivate": "Rétablir l’accès",
+        "reactivateLabel": "Rétablir l’accès de {name}",
         "roleLabel": "Rôle de {name}",
         "ownAccount": "Un autre propriétaire modifie votre propre rôle ou accès.",
-        "confirmTitle": "Retirer l'accès de {name} ?",
-        "confirmText": "Cette personne est déconnectée à son prochain clic et ne peut plus se connecter. Son nom reste dans l'historique des commandes. Vous pourrez rétablir l'accès plus tard.",
-        "confirm": "Retirer l'accès",
+        "confirmTitle": "Retirer l’accès de {name} ?",
+        "confirmText": "Cette personne est déconnectée à son prochain clic et ne peut plus se connecter. Son nom reste dans l’historique des commandes. Vous pourrez rétablir l’accès plus tard.",
+        "confirm": "Retirer l’accès",
         "cancel": "Annuler",
         "roleSavedOwner": "{name} a maintenant le rôle Propriétaire.",
         "roleSavedStaff": "{name} a maintenant le rôle Équipe.",
@@ -1186,17 +1250,379 @@
       },
       "errors": {
         "invalid_input": "Certaines informations sont à corriger. Voir les champs signalés.",
-        "unauthorised": "Seul un propriétaire peut gérer l'équipe. Si c'est votre cas, reconnectez-vous.",
-        "not_found": "Cette personne est introuvable, ou son accès est retiré. Rétablissez-le d'abord.",
-        "already_staff": "Cet e-mail appartient déjà à un membre de l'équipe. Si son accès est retiré, rétablissez-le dans la liste.",
+        "unauthorised": "Seul un propriétaire peut gérer l’équipe. Si c’est votre cas, reconnectez-vous.",
+        "not_found": "Cette personne est introuvable, ou son accès est retiré. Rétablissez-le d’abord.",
+        "already_staff": "Cet e-mail appartient déjà à un membre de l’équipe. Si son accès est retiré, rétablissez-le dans la liste.",
         "own_account": "Demandez à un autre propriétaire de modifier votre propre rôle ou accès.",
-        "last_owner": "La clinique doit garder au moins un propriétaire actif. Nommez d'abord quelqu'un d'autre propriétaire.",
-        "server_error": "Cela n'a pas fonctionné. Vérifiez votre connexion et réessayez.",
+        "last_owner": "La clinique doit garder au moins un propriétaire actif. Nommez d’abord quelqu’un d’autre propriétaire.",
+        "server_error": "Cela n’a pas fonctionné. Vérifiez votre connexion et réessayez.",
         "required": "Remplissez ce champ.",
-        "tooLong": "C'est trop long.",
+        "tooLong": "C’est trop long.",
         "email": "Saisissez une adresse e-mail, par exemple nom@example.com.",
-        "alreadyStaff": "Déjà dans l'équipe."
+        "alreadyStaff": "Déjà dans l’équipe."
       }
+    }
+  },
+  "emails": {
+    "brand": "Kenta Beauty Clinic",
+    "place": "Buea, Cameroun",
+    "orderNumber": "Commande {number}",
+    "items": "Votre commande",
+    "setSize": "Coffret",
+    "line": "{quantity} × {name}",
+    "subtotal": "Sous-total",
+    "delivery": "Livraison à {zone}",
+    "toConfirm": "À confirmer",
+    "total": "Total",
+    "payment": "Paiement",
+    "pair": "{label} : {value}",
+    "methods": {
+      "mtn_momo": "MTN MoMo",
+      "orange_money": "Orange Money",
+      "cash_on_delivery": "Paiement à la livraison"
+    },
+    "linkFallback": "Si le bouton ne fonctionne pas, copiez cette adresse dans votre navigateur :",
+    "keepLink": "Gardez cet e-mail. Le lien vous est réservé et ramène à votre commande à tout moment.",
+    "questions": "Des questions ? Écrivez-nous sur WhatsApp au {phone}.",
+    "footerCustomer": "Vous recevez cet e-mail parce que vous avez commandé chez Kenta Beauty Clinic.",
+    "footerClinic": "Envoyé à l’adresse de commande de la clinique, définie dans le tableau de bord sous Réglages, Coordonnées de la clinique.",
+    "testSubject": "[Test] {subject}",
+    "testNotice": "E-mail de test. Sur la boutique en ligne, il part à {recipient}.",
+    "clinicAddress": "l’adresse de commande de la clinique",
+    "orderReceivedCustomer": {
+      "subject": "Nous avons reçu votre commande {number}",
+      "heading": "Merci, {name}",
+      "intro": "Nous avons reçu votre commande <num>{number}</num>. Voici la suite.",
+      "next": {
+        "new": "Nous vous appellerons pour confirmer, puis nous livrerons. Payez le livreur en espèces à la réception.",
+        "awaiting_quote": "Nous calculons les frais de livraison pour {zone} et vous enverrons le total par e-mail. Vous payez une fois le total connu.",
+        "awaiting_payment": "Payez {total} par {method}. Le numéro à utiliser figure sur la page de votre commande, où vous nous envoyez aussi la preuve."
+      },
+      "action": "Voir votre commande"
+    },
+    "orderReceivedClinic": {
+      "subject": "Nouvelle commande {number} de {name}",
+      "heading": "Nouvelle commande <num>{number}</num>",
+      "intro": "{name} a passé une commande. Paiement : {method}.",
+      "next": {
+        "new": "Appelez le client pour confirmer, puis livrez. Il paie le livreur en espèces.",
+        "awaiting_quote": "Fixez les frais de livraison dans le tableau de bord. Le client paie une fois le total connu.",
+        "awaiting_payment": "Le client paie {total} par {method} et envoie une preuve. Vous recevrez un e-mail à ce moment-là."
+      },
+      "customer": "Client",
+      "phone": "Téléphone",
+      "email": "E-mail",
+      "noEmail": "Non indiqué",
+      "deliverTo": "Livrer à",
+      "note": "Note du client",
+      "action": "Ouvrir la commande"
+    },
+    "paymentProofClinic": {
+      "subject": "Preuve de paiement à vérifier pour {number}",
+      "heading": "Une preuve de paiement à vérifier",
+      "intro": "{name} a envoyé une preuve de paiement pour la commande <num>{number}</num>.",
+      "transaction": "ID de transaction",
+      "expected": "Montant à rechercher",
+      "method": "Payé par",
+      "warning": "Une capture d’écran n’est pas une preuve. N’approuvez le paiement qu’après avoir vu {total} sur le compte {method} de la clinique.",
+      "action": "Vérifier le paiement"
+    },
+    "quoteReady": {
+      "subject": "Votre total pour la commande {number}",
+      "heading": "Votre total est prêt",
+      "intro": "La livraison à {zone} coûte {fee} : le total de votre commande <num>{number}</num> est donc de {total}.",
+      "next": "Payez {total} par {method}. Le numéro à utiliser figure sur la page de votre commande, où vous nous envoyez aussi la preuve.",
+      "action": "Payer votre commande"
+    },
+    "paymentConfirmed": {
+      "subject": "Paiement reçu pour la commande {number}",
+      "heading": "Votre paiement est confirmé",
+      "intro": "Nous avons reçu votre paiement de {total} pour la commande <num>{number}</num>. Nous préparons votre commande et vous écrirons dès son départ.",
+      "action": "Voir votre commande"
+    },
+    "paymentRejected": {
+      "subject": "Nous n’avons pas pu confirmer votre paiement pour la commande {number}",
+      "heading": "Nous n’avons pas pu confirmer votre paiement",
+      "intro": "Nous avons vérifié la preuve envoyée pour la commande <num>{number}</num> et n’avons trouvé aucun paiement correspondant sur notre compte.",
+      "reason": "Notre motif",
+      "next": "Vérifiez votre paiement, puis envoyez une nouvelle preuve sur la page de votre commande. Si vous pensez que nous nous sommes trompés, écrivez-nous sur WhatsApp.",
+      "action": "Envoyer une nouvelle preuve"
+    },
+    "orderStatus": {
+      "subject": {
+        "out_for_delivery": "Votre commande {number} est en route",
+        "delivered": "Votre commande {number} a été livrée",
+        "cancelled": "Votre commande {number} a été annulée"
+      },
+      "heading": {
+        "out_for_delivery": "Votre commande est en route",
+        "delivered": "Votre commande a été livrée",
+        "cancelled": "Votre commande a été annulée"
+      },
+      "intro": {
+        "out_for_delivery": "La commande <num>{number}</num> a quitté la clinique. Le livreur vous appellera au numéro indiqué.",
+        "delivered": "La commande <num>{number}</num> a été livrée. Merci d’avoir choisi Kenta Beauty Clinic.",
+        "cancelled": "La commande <num>{number}</num> a été annulée. Si vous avez déjà payé, ou pour toute question, écrivez-nous sur WhatsApp."
+      },
+      "action": "Voir votre commande"
+    },
+    "paymentAccountClinic": {
+      "subject": "Le compte de paiement {method} a été modifié",
+      "heading": "Un compte de paiement a été modifié",
+      "intro": "{name} a modifié le compte {method} sur lequel les clients paient, le {date}.",
+      "added": "{name} a ajouté le compte {method} sur lequel les clients paient, le {date}.",
+      "before": "Avant",
+      "after": "Après",
+      "number": "Numéro",
+      "accountName": "Nom du compte",
+      "active": "Proposé au paiement",
+      "yes": "Oui",
+      "no": "Non",
+      "warning": "Si vous n’attendiez pas ce changement, connectez-vous maintenant, vérifiez le compte dans Réglages, Comptes de paiement, et changez votre mot de passe.",
+      "action": "Vérifier les comptes de paiement"
+    }
+  },
+  "pages": {
+    "updated": "Mis à jour le {date}",
+    "whatsappQuestion": "Bonjour Kenta Beauty Clinic, j’ai une question.",
+    "about": {
+      "metaTitle": "À propos de Kenta Beauty Clinic (KT Beauty Clinic)",
+      "metaDescription": "Kenta Beauty Clinic, aussi appelée KT Beauty Clinic, est une marque de beauté camerounaise qui fabrique ses propres soins à Buea et propose des services de beauté dans sa clinique.",
+      "eyebrow": "À propos",
+      "title": "Des soins fabriqués à Buea, et une clinique à découvrir",
+      "intro": "Kenta Beauty Clinic, aussi appelée KT Beauty Clinic, est une marque camerounaise de beauté et de bien-être. Nous fabriquons et vendons nos propres soins pour la peau, et nous vous accueillons à notre clinique de Buea pour des services de beauté.",
+      "imageAlt": "Une image de synthèse de l’entrée de notre showroom : des produits Kenta Beauty Clinic sur trois podiums en marbre",
+      "lineTitle": "Notre gamme de soins",
+      "lineText": "Nous fabriquons des savons, des laits corporels, des beurres corporels, des crèmes visage, des sérums, des nettoyants visage, des gommages et des huiles éclat, pour le visage et le corps. Ils sont préparés avec des ingrédients qui prennent soin de la peau, comme le beurre de karité, le curcuma, le café et le savon noir.",
+      "lineCare": "Chaque page produit indique ce que fait le produit, comment l’utiliser et les précautions à prendre. Les produits réservés aux adultes sont clairement signalés.",
+      "servicesTitle": "Des services de beauté à la clinique",
+      "servicesText": "À la clinique, nous proposons des services de beauté : manucure et pédicure, ongles en gel, coiffure, tresses, pose et remise en forme de perruques, et dreadlocks.",
+      "missionTitle": "Ce qui compte pour nous",
+      "mission": "Notre mission : vous aider à être et à vous sentir au mieux, avec des soins et des services qui révèlent votre beauté naturelle et font du soin de soi un geste de chaque jour.",
+      "values": [
+        "Le soin du détail : chaque produit est formulé avec soin et savoir-faire.",
+        "Une attention personnelle : des services adaptés à vos besoins.",
+        "À l’intérieur comme à l’extérieur : nous prenons soin de votre bien-être autant que de votre peau.",
+        "Vous d’abord : votre satisfaction est au cœur de ce que nous faisons."
+      ],
+      "visitTitle": "Découvrez-nous",
+      "visitText": "Visitez notre showroom en ligne, parcourez la boutique, ou écrivez-nous pour un conseil sur votre routine.",
+      "showroom": "Visiter le showroom",
+      "shop": "Voir la boutique",
+      "services": "Nos services"
+    },
+    "services": {
+      "metaTitle": "Services de beauté à Buea",
+      "metaDescription": "Services de beauté chez Kenta Beauty Clinic à Buea, au Cameroun : manucure et pédicure, ongles en gel, coiffure, tresses, perruques et dreadlocks. Réservation sur WhatsApp.",
+      "eyebrow": "Services",
+      "title": "Des services de beauté dans notre clinique de Buea",
+      "intro": "Venez à la clinique pour une manucure ou une pédicure, des ongles en gel, une coiffure, des tresses, la pose ou la remise en forme d’une perruque, ou vos dreadlocks. La réservation se fait sur WhatsApp : dites-nous ce que vous souhaitez, et nous convenons d’un horaire avec vous.",
+      "menuTitle": "Soins",
+      "howTitle": "Comment réserver",
+      "steps": [
+        "Écrivez-nous sur WhatsApp en indiquant le service souhaité.",
+        "Nous vous répondons pour convenir d’un jour et d’une heure.",
+        "Venez à la clinique de Buea à l’heure convenue."
+      ],
+      "productsTitle": "Des soins à emporter",
+      "productsText": "Notre gamme de soins est en boutique, avec livraison à Buea et au-delà.",
+      "shop": "Voir la boutique"
+    },
+    "contact": {
+      "metaTitle": "Nous contacter",
+      "metaDescription": "Écrivez à Kenta Beauty Clinic sur WhatsApp, appelez-nous, ou suivez-nous sur Facebook, Instagram et TikTok. Notre clinique se trouve à Buea, au Cameroun.",
+      "eyebrow": "Contact",
+      "title": "Parlez-nous",
+      "intro": "WhatsApp est le moyen le plus rapide de nous joindre. Posez une question sur un produit ou votre routine, passez commande, ou réservez un service.",
+      "whatsappTitle": "WhatsApp",
+      "whatsappText": "Écrivez-nous et nous vous répondrons dès que possible.",
+      "whatsappButton": "Écrivez-nous sur WhatsApp",
+      "whatsappNumber": "WhatsApp {phone}",
+      "callTitle": "Appelez-nous",
+      "call": "Appeler le {phone}",
+      "findTitle": "Où nous trouver",
+      "findText": "Notre clinique se trouve à Buea, dans la région du Sud-Ouest du Cameroun. Écrivez-nous sur WhatsApp pour l’itinéraire.",
+      "followTitle": "Suivez-nous",
+      "orderTitle": "Au sujet d’une commande",
+      "orderText": "Gardez votre numéro de commande à portée de main. Il figure sur la page de votre commande et dans nos e-mails.",
+      "delivery": "Livraison, paiement et retours"
+    },
+    "delivery": {
+      "metaTitle": "Livraison et retours",
+      "metaDescription": "Livraison depuis Buea dans tout le Cameroun et à l’étranger, paiement à la livraison ou par mobile money, annulations et retours chez Kenta Beauty Clinic.",
+      "eyebrow": "Aide",
+      "title": "Livraison et retours",
+      "intro": "Nous livrons depuis notre clinique de Buea. Voici le prix de la livraison, les moyens de paiement, et que faire si quelque chose ne va pas.",
+      "zonesTitle": "Où nous livrons",
+      "fee": "Frais de livraison",
+      "cod": "Paiement à la livraison",
+      "quoted": "Indiqués avant le paiement",
+      "codYes": "Oui",
+      "codNo": "Non",
+      "zonesNote": "Ailleurs au Cameroun, par exemple à Douala, Yaoundé, Bamenda ou Kribi, et à l’étranger, nous calculons les frais de livraison après votre commande et vous indiquons le total avant le paiement.",
+      "howTitle": "Comment se passe la livraison",
+      "how": [
+        "Après votre commande, nous vous contactons au numéro indiqué pour organiser la livraison.",
+        "Nous vous indiquons quand vous serez livré. Le délai dépend de l’endroit où vous êtes.",
+        "Notre livreur vous appelle quand votre commande est en route.",
+        "La page de votre commande indique où elle en est à chaque étape."
+      ],
+      "payTitle": "Le paiement",
+      "pay": [
+        "MTN Mobile Money ou Orange Money : après votre commande, la page de votre commande affiche le numéro de la clinique et le montant exact. Envoyez l’argent, puis envoyez-nous la capture d’écran et l’identifiant de transaction sur cette même page. Nous préparons votre commande dès que le paiement apparaît sur notre compte.",
+        "Payez uniquement au numéro affiché sur la page de votre commande. Nous ne vous demanderons jamais par message de payer à un autre numéro.",
+        "Paiement à la livraison, là où il est proposé : payez le livreur en espèces à la réception.",
+        "Les prix et les frais sont en francs CFA (FCFA)."
+      ],
+      "cancelTitle": "Modifier ou annuler une commande",
+      "cancel": [
+        "Écrivez-nous sur WhatsApp avec votre numéro de commande dès que possible. Nous pouvons modifier ou annuler une commande tant qu’elle n’a pas quitté la clinique.",
+        "Si vous avez déjà payé une commande annulée, nous vous remboursons intégralement."
+      ],
+      "returnsTitle": "Retours et remboursements",
+      "returns": [
+        "Si un article arrive abîmé, ou ne correspond pas à votre commande, écrivez-nous sur WhatsApp dans les 48 heures suivant la livraison, avec votre numéro de commande et une photo. Nous le remplaçons ou vous remboursons.",
+        "Pour des raisons d’hygiène, nous ne reprenons pas les produits ouverts ou utilisés, sauf s’ils sont arrivés abîmés ou défectueux.",
+        "Les remboursements se font par mobile money, au numéro qui a servi à payer. Si vous avez payé en espèces, nous vous remboursons par mobile money au numéro de votre choix.",
+        "Si un produit irrite votre peau, arrêtez de l’utiliser et écrivez-nous."
+      ],
+      "questions": "Une question sur une commande ?",
+      "whatsappOrder": "Bonjour Kenta Beauty Clinic, j’ai une question sur la livraison."
+    },
+    "privacy": {
+      "metaTitle": "Confidentialité",
+      "metaDescription": "Ce que Kenta Beauty Clinic fait des informations données lors d’une commande : ce que nous collectons, pourquoi, qui nous aide, et comment les faire modifier ou supprimer.",
+      "eyebrow": "Aide",
+      "title": "Confidentialité",
+      "intro": "Cette page explique ce que nous faisons de vos informations quand vous visitez notre site ou commandez chez nous. Nous ne collectons que ce qui est nécessaire pour vous livrer.",
+      "sections": [
+        {
+          "title": "Qui sommes-nous",
+          "body": [
+            "Kenta Beauty Clinic, aussi appelée KT Beauty Clinic, à Buea, au Cameroun, gère ce site et est responsable de vos informations. Pour toute question à leur sujet, écrivez-nous sur WhatsApp ou appelez le numéro en bas de cette page."
+          ]
+        },
+        {
+          "title": "Ce que nous collectons lors d’une commande",
+          "list": [
+            "Votre nom et votre numéro de téléphone.",
+            "Votre adresse e-mail, si vous la donnez.",
+            "Le lieu de livraison : votre zone, votre adresse et la note éventuelle que vous ajoutez.",
+            "Ce que vous avez commandé et le moyen de paiement choisi.",
+            "Si vous payez par mobile money : la capture d’écran de votre paiement et son identifiant de transaction.",
+            "La langue utilisée, pour vous écrire dans cette langue."
+          ]
+        },
+        {
+          "title": "Pourquoi nous les utilisons",
+          "body": [
+            "Pour préparer et livrer votre commande, vous contacter à son sujet et vérifier votre paiement. Nous vous écrivons uniquement au sujet de vos commandes. Nous n’envoyons pas de publicité, et nous ne vendons jamais vos informations ni ne les partageons à des fins commerciales."
+          ]
+        },
+        {
+          "title": "Qui d’autre les voit",
+          "body": [
+            "Notre équipe, pour traiter votre commande. Notre livreur, qui reçoit votre nom, votre numéro de téléphone et votre adresse.",
+            "Les entreprises qui font fonctionner ce site pour nous : Vercel héberge le site, Supabase conserve les commandes et les captures de paiement, et Resend envoie nos e-mails. Elles n’utilisent vos informations que pour fournir ces services, et certaines les conservent hors du Cameroun.",
+            "Si vous nous écrivez sur WhatsApp, la politique de confidentialité de WhatsApp s’applique à cette conversation."
+          ]
+        },
+        {
+          "title": "Captures de paiement et liens de commande",
+          "body": [
+            "Votre capture de paiement est conservée de façon privée. Seule notre équipe peut l’ouvrir, par un lien valable une minute, pour vérifier votre paiement.",
+            "La page de votre commande a un lien privé. Toute personne qui a ce lien peut voir la commande : ne le partagez qu’avec des personnes de confiance."
+          ]
+        },
+        {
+          "title": "Sur votre appareil",
+          "body": [
+            "Nous n’utilisons ni cookies publicitaires ni cookies de mesure d’audience. Votre navigateur garde votre panier sur votre appareil, pour le retrouver à votre retour, et conserve ce que vous avez saisi lors de la commande jusqu’à la fermeture de l’onglet. Un petit cookie retient la langue choisie. L’équipe qui se connecte à notre tableau de bord reçoit aussi un cookie de connexion."
+          ]
+        },
+        {
+          "title": "Combien de temps nous les gardons",
+          "body": [
+            "Nous gardons les informations de commande aussi longtemps que nécessaire pour livrer, répondre à vos questions sur la commande et tenir notre comptabilité. Vous pouvez nous demander de supprimer celles dont nous n’avons plus besoin."
+          ]
+        },
+        {
+          "title": "Vos choix",
+          "body": [
+            "Vous pouvez demander à voir les informations que nous avons sur vous, à les corriger ou à les supprimer. Écrivez-nous sur WhatsApp. Nous pouvons devoir garder certaines traces de commande pour notre comptabilité."
+          ]
+        },
+        {
+          "title": "Modifications de cette page",
+          "body": [
+            "Si nous modifions cette page, nous mettons à jour la date en haut."
+          ]
+        }
+      ]
+    },
+    "terms": {
+      "metaTitle": "Conditions de vente",
+      "metaDescription": "Les conditions pour commander chez Kenta Beauty Clinic : prix en FCFA, mobile money ou paiement à la livraison, livraison, annulations et bon usage de nos produits.",
+      "eyebrow": "Aide",
+      "title": "Conditions de vente",
+      "intro": "Ces conditions s’appliquent quand vous commandez chez Kenta Beauty Clinic sur ce site. En passant commande, vous les acceptez.",
+      "sections": [
+        {
+          "title": "Nos produits",
+          "body": [
+            "Nos produits sont des cosmétiques pour la peau. Ce ne sont pas des médicaments et ils ne traitent aucune maladie. Si vous avez un problème de peau, demandez l’avis d’un médecin avant utilisation.",
+            "Lisez le mode d’emploi et les précautions sur la page du produit et sur l’étiquette avant utilisation. Les produits marqués « Réservé aux adultes » ne conviennent pas aux moins de 18 ans.",
+            "Les photos montrent le produit tel qu’il est vendu. L’emballage peut légèrement varier d’un lot à l’autre."
+          ]
+        },
+        {
+          "title": "Les prix",
+          "body": [
+            "Les prix sont en francs CFA (FCFA) et sont ceux affichés au moment de la commande. Nous calculons votre total à partir des prix du jour, et la page de votre commande l’affiche.",
+            "Un coffret coûte le total des produits qu’il contient. Les frais de livraison sont affichés lors de la commande ou, pour les lieux sur devis, confirmés avant le paiement."
+          ]
+        },
+        {
+          "title": "Votre commande",
+          "body": [
+            "Quand vous passez commande, vous recevez un numéro de commande et une page de commande privée. Votre commande est confirmée une fois vérifiée avec vous ou votre paiement reçu.",
+            "Nous pouvons annuler une commande si un article n’est plus disponible, si nous ne parvenons pas à vous joindre, ou si votre paiement n’arrive pas. Si vous avez déjà payé, nous vous remboursons intégralement."
+          ]
+        },
+        {
+          "title": "Le paiement",
+          "body": [
+            "Nous acceptons MTN Mobile Money, Orange Money et, dans certaines zones de livraison, le paiement à la livraison.",
+            "Pour le mobile money, envoyez le total exact au numéro affiché sur la page de votre commande, puis envoyez-nous la capture d’écran et l’identifiant de transaction sur cette page. Une capture seule ne confirme pas un paiement : votre commande est confirmée dès que nous voyons l’argent sur notre compte."
+          ]
+        },
+        {
+          "title": "Livraison et retours",
+          "body": [
+            "La livraison, les annulations, les retours et les remboursements sont expliqués sur notre page Livraison et retours."
+          ]
+        },
+        {
+          "title": "Questions et réclamations",
+          "body": [
+            "Écrivez-nous sur WhatsApp ou appelez-nous, et nous ferons de notre mieux pour arranger les choses."
+          ]
+        },
+        {
+          "title": "Le droit applicable",
+          "body": [
+            "Ces conditions sont régies par le droit camerounais. Elles ne retirent aucun des droits que la loi vous accorde."
+          ]
+        }
+      ],
+      "delivery": "Livraison et retours"
+    },
+    "notFound": {
+      "title": "Nous n’avons pas trouvé cette page",
+      "text": "L’adresse contient peut-être une faute, ou la page a changé de place. Ces liens vous mèneront au bon endroit.",
+      "home": "Aller au showroom",
+      "shop": "Voir la boutique",
+      "contact": "Nous contacter"
     }
   }
 }

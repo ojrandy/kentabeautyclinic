@@ -6,6 +6,7 @@ import { getLocale } from "next-intl/server";
 import { requireOwnerAction } from "@/features/admin/server/auth";
 import { CATALOGUE_TAG } from "@/features/catalogue/server/queries";
 import { CLINIC_TAG, PAYMENT_ACCOUNTS_TAG } from "@/lib/cache-tags";
+import { sendEmailsAfterResponse } from "@/lib/email/send";
 import { hashedClientKey } from "@/lib/orders/token";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getPublicEnv } from "@/lib/supabase/env";
@@ -94,11 +95,19 @@ export async function savePaymentAccount(
 ): Promise<SettingsResult<{ changed: boolean; updatedAt: string }>> {
   const outer = savePaymentAccountSchema.safeParse(input);
   if (!outer.success) {
-    return { ok: false, code: "invalid_input", fieldErrors: fieldErrors(outer.error) };
+    return {
+      ok: false,
+      code: "invalid_input",
+      fieldErrors: fieldErrors(outer.error),
+    };
   }
   const parsed = paymentAccountSchema.safeParse(outer.data.values);
   if (!parsed.success) {
-    return { ok: false, code: "invalid_input", fieldErrors: fieldErrors(parsed.error) };
+    return {
+      ok: false,
+      code: "invalid_input",
+      fieldErrors: fieldErrors(parsed.error),
+    };
   }
   const access = await requireOwnerAction();
   if (!access.ok) return access;
@@ -146,8 +155,12 @@ export async function savePaymentAccount(
   const row = data[0];
   if (!row) return { ok: false, code: "server_error" };
   updateTag(PAYMENT_ACCOUNTS_TAG);
+  if (row.changed) sendEmailsAfterResponse();
   refresh();
-  return { ok: true, data: { changed: row.changed, updatedAt: row.updated_at } };
+  return {
+    ok: true,
+    data: { changed: row.changed, updatedAt: row.updated_at },
+  };
 }
 
 // ------------------------------------------------------------ delivery zones
@@ -160,7 +173,11 @@ export async function saveDeliveryZone(
   if (!outer.success) return { ok: false, code: "invalid_input" };
   const parsed = zoneSchema.safeParse(outer.data.values);
   if (!parsed.success) {
-    return { ok: false, code: "invalid_input", fieldErrors: fieldErrors(parsed.error) };
+    return {
+      ok: false,
+      code: "invalid_input",
+      fieldErrors: fieldErrors(parsed.error),
+    };
   }
   const access = await requireOwnerAction();
   if (!access.ok) return access;
@@ -222,7 +239,11 @@ export async function saveClinicDetails(
   if (!outer.success) return { ok: false, code: "invalid_input" };
   const parsed = clinicSchema.safeParse(outer.data.values);
   if (!parsed.success) {
-    return { ok: false, code: "invalid_input", fieldErrors: fieldErrors(parsed.error) };
+    return {
+      ok: false,
+      code: "invalid_input",
+      fieldErrors: fieldErrors(parsed.error),
+    };
   }
   const access = await requireOwnerAction();
   if (!access.ok) return access;

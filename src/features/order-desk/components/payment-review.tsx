@@ -8,7 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { formatXaf } from "@/lib/utils/money";
-import { formatDateTime } from "../format";
+import { formatDateTime } from "@/lib/utils/format";
 import { approvePayment, getProofUrl, rejectPayment } from "../server/actions";
 import type { DeskOrder } from "../types";
 import { DeskFailure } from "./desk-failure";

@@ -272,21 +272,24 @@
       // Number of seconds before the email OTP expires (defaults to 1 hour).
       "otp_expiry": 3600,
 
-      // Use a production-ready SMTP server
+      // Resend as the sender for invitation and reset emails, once the
+      // sending domain is verified (docs/DEPLOYMENT.md, "Email"). Uncomment
+      // with the template block below, read `npx supabase config diff`, then
+      // push with RESEND_API_KEY set in the shell.
       // "smtp": {
       //   "enabled": true,
-      //   "host": "smtp.sendgrid.net",
-      //   "port": 587,
-      //   "user": "apikey",
-      //   "pass": "env(SENDGRID_API_KEY)",
-      //   "admin_email": "admin@email.com",
-      //   "sender_name": "Admin"
+      //   "host": "smtp.resend.com",
+      //   "port": 465,
+      //   "user": "resend",
+      //   "pass": "env(RESEND_API_KEY)",
+      //   "admin_email": "orders@kentabeautyclinic.com",
+      //   "sender_name": "Kenta Beauty Clinic"
       // },
 
       // Our templates link to the dashboard set-password page with a token
       // hash (docs/SECURITY.md, "Staff accounts"). Supabase refuses template
-      // changes on the free plan while its built-in sender is used, so turn
-      // this on with the custom SMTP sender (4.5):
+      // changes on the free plan while its built-in sender is used, so this
+      // goes on with the SMTP block above:
       // "template": {
       //   "invite": {
       //     "subject": "Your Kenta Beauty Clinic dashboard account / Votre compte",

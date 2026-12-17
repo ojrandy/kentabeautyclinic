@@ -2,12 +2,13 @@ import "server-only";
 import { getTranslations } from "next-intl/server";
 import { siteConfig } from "@/config/site";
 import type { Locale } from "@/i18n/routing";
+import { emailConfig } from "@/lib/email/config";
 import { orderToken } from "@/lib/orders/token";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { formatXaf } from "@/lib/utils/money";
 import { PAGE_SIZE, type ListParams } from "../schemas";
 import { statusesFor, type StatusCounts } from "../statuses";
-import type { DeskOrder, DeskProof, OrderList } from "../types";
+import type { DeskEmail, DeskOrder, DeskProof, OrderList } from "../types";
 
 // Every read here runs as the signed-in person, so row level security applies:
 // only active staff and owners see orders.
@@ -100,7 +101,9 @@ export async function getDeskOrder(number: string): Promise<DeskOrder | null> {
          unit_price_xaf, quantity, line_total_xaf),
        payment_proofs (id, method, transaction_id, transaction_key, status,
          rejection_reason, created_at, reviewed_by, reviewed_at, storage_path),
-       order_events (id, type, to_status, note, created_at, actor_id)`,
+       order_events (id, type, to_status, note, created_at, actor_id),
+       email_outbox (id, template, recipient, status, attempts, last_error,
+         sent_at, created_at)`,
     )
     .eq("number", number)
     .maybeSingle();
@@ -224,7 +227,34 @@ export async function getDeskOrder(number: string): Promise<DeskOrder | null> {
       })),
     orderLink,
     whatsappMessage,
+    emails: order.email_outbox
+      .toSorted((a, b) => b.created_at.localeCompare(a.created_at))
+      .map((email) => ({
+        id: email.id,
+        template: email.template,
+        recipient: email.recipient,
+        status: email.status,
+        attempts: email.attempts,
+        problem: emailProblem(email.last_error),
+        sentAt: email.sent_at,
+        createdAt: email.created_at,
+      })),
+    emailReady: emailConfig().ready,
   };
+}
+
+/** The sender's error codes, grouped by what staff can do about them. */
+function emailProblem(error: string | null): DeskEmail["problem"] {
+  if (!error) return null;
+  if (error === "no_clinic_address") return "no_clinic_address";
+  if (
+    /^resend:(validation_error|missing_required_field|invalid_parameter|invalid_idempotent_request)$/.test(
+      error,
+    )
+  ) {
+    return "refused";
+  }
+  return "other";
 }
 
 /** A fresh 60-second link to a proof's screenshot. */

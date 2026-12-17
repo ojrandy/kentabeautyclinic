@@ -65,11 +65,12 @@ src/
   app/api/          Route handlers, only for callers that are not our own UI
   components/ui/    Generic primitives with no business logic
   components/layout/ Header, footer, language switch
+  components/seo/   JsonLd, the structured data script
   components/catalogue/ Product pieces shared by the shop and the showroom (product details)
-  features/         showroom, catalogue, cart, checkout, orders, treatments, admin, order-desk, catalogue-editor
-  emails/           Email templates
+  features/         showroom, catalogue, cart, checkout, orders, treatments, info-pages, admin, order-desk, catalogue-editor, settings, staff
+  emails/           Email templates (React Email): render.tsx builds each one in its language, as HTML and text
   i18n/             Routing and navigation helpers
-  lib/              Supabase clients, email, validation, utilities
+  lib/              Supabase clients, email sending (lib/email: config, outbox, delivery, Resend), search metadata and structured data (lib/seo), validation, utilities
   config/           Site constants
   types/            Generated database types and shared types
   proxy.ts          Locale routing; refreshes the dashboard session on /admin paths
@@ -95,6 +96,8 @@ src/
 - `features/catalogue-editor` is the staff side of the catalogue: the list (`list.ts` filters in memory; about 50 products), the product and set editors (React Hook Form with the same Zod schemas the actions use), the status panel that says what is missing before publishing, photos and stock. Routes: `/admin/products` (products, or sets with `?view=sets`; filters in the address), `/admin/products/new`, `/admin/products/[id]`, `/admin/products/sets/new`, `/admin/products/sets/[id]`. An editor is keyed by the saved version, so after a save it reloads with new size ids. `useUnsavedGuard` asks before a link or a tab close drops unsaved changes. Shared image code is in `lib/images`: `sniff.ts` (true type from the first bytes), `prepare.ts` (browser shrinking, used by proofs and product photos) and `product-photo.ts` (the shop's 1200 × 1500 WebP, used by the seed and uploads).
 - `features/settings` is the owner's settings: schemas shared by forms and actions, the audit log's reading (`audit.ts`: which fields show per table, and what changed), reads as the owner and the actions. Routes: `/admin/settings` (payment accounts), `/admin/settings/delivery`, `/admin/settings/clinic` and `/admin/settings/activity` (`?area=` and `?page=`), under a layout with the section links. `features/staff` is `/admin/staff`: the team list, the invitation form and the one-time link dialog.
 - The site layout reads the clinic's WhatsApp numbers and announcement (`lib/clinic/contact.ts`, cached under the `clinic` tag; the flyer number in `config/site.ts` until the owner saves one) and hands them to client components through `ClinicContactProvider` (`components/layout/clinic-contact.tsx`); `useWhatsappUrl()` builds chat links. Cache tags shared by settings and public pages are in `lib/cache-tags.ts`. Phone reading and formatting are in `lib/utils/phone.ts`.
+- `features/info-pages` holds the about, services, contact, delivery and returns, privacy and terms pages, on one frame (`page-frame.tsx`). Their words are under `pages` in the messages files; policy sections are arrays read with `t.raw`. The routes pass in the clinic's numbers (`getClinicContact`), the delivery zones (from the catalogue) and, for services, the treatment list.
+- Search: every public page builds its metadata with `pageMetadata` (`lib/seo/metadata.ts`): title, description, canonical, language alternates (each locale plus `x-default`, English) and the share card. Next.js replaces `openGraph` whole instead of merging it with the layout's, which is why each page builds it all. next-intl's `Link` header alternates are off (`alternateLinks: false`) so pages declare them once. `lib/seo/structured-data.ts` builds JSON-LD typed with `schema-dts` (development only): the business and website on the home page, the business on about and contact, Product and BreadcrumbList on product and set pages. `app/sitemap.ts` lists every public page in both languages from the cached catalogue; `app/robots.ts` keeps out the dashboard, order links, cart, checkout and the development pages, and every preview deployment. The default share image is `public/images/share/showroom.jpg`, built by `npm run share-image`.
 - Files that use secrets start with `import "server-only"`.
 - Three.js code loads only on the home page, through a client-only dynamic import, and only when a product is first focused or about to be. The showroom views themselves are images and video.
 
@@ -107,4 +110,6 @@ src/
 - `/shop` keeps its filters in the address (`category`, `q`, `sort`), so it renders per request from the cached catalogue. Its search is a plain GET form that JavaScript enhances.
 - `/shop/[slug]` and `/shop/sets/[slug]` are prerendered with `generateStaticParams` and refresh every five minutes. A product added later renders on its first visit. Draft and archived products are not in the catalogue, so they return a real 404.
 - Only the shop list has a `loading.tsx`, inside the `(list)` route group. A loading boundary above the product pages would start streaming first, and `notFound()` and `redirect()` would then answer 200.
-- Server Components that get no `params` (such as `not-found.tsx`) must not call next-intl's server functions. Without `setRequestLocale` they read the headers, which makes the whole route dynamic. The shop's not-found page is a client component for this reason.
+- Server Components that get no `params` (such as `not-found.tsx`) must not call next-intl's server functions. Without `setRequestLocale` they read the headers, which makes the whole route dynamic. The shop's not-found page and the site's (`(site)/not-found.tsx`) are client components for this reason.
+- The root layout is `app/[locale]/layout.tsx`, so an address that matches no page is caught by `(site)/[...rest]`, which calls `notFound()` and gets the site's 404 page with the header and footer.
+- The about, services, contact, delivery, privacy and terms pages are prerendered and refresh every five minutes, like the site layout, for the WhatsApp numbers, announcement and zones.

@@ -5,6 +5,7 @@ import { refresh, revalidateTag } from "next/cache";
 import type { z } from "zod";
 import { requireStaffAction } from "@/features/admin/server/auth";
 import { CATALOGUE_TAG } from "@/features/catalogue/server/queries";
+import { sendEmailsAfterResponse } from "@/lib/email/send";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   advanceSchema,
@@ -14,6 +15,7 @@ import {
   proofSchema,
   quoteSchema,
   rejectSchema,
+  resendEmailSchema,
 } from "../schemas";
 import { proofScreenshotUrl } from "./queries";
 
@@ -23,6 +25,8 @@ export type DeskCode =
   | "not_found"
   | "invalid_transition"
   | "duplicate_transaction"
+  | "already_queued"
+  | "no_recipient"
   | "server_error";
 
 export type DeskResult<T = undefined> =
@@ -35,6 +39,8 @@ const DATABASE_CODES = new Set<DeskCode>([
   "not_found",
   "invalid_transition",
   "duplicate_transaction",
+  "already_queued",
+  "no_recipient",
 ]);
 
 function invalid(error: z.ZodError): DeskResult<never> {
@@ -67,6 +73,8 @@ async function run<T>(
     if (code === "invalid_transition") refresh();
     return { ok: false, code };
   }
+  // Most moves queue an email for the customer or the clinic.
+  sendEmailsAfterResponse();
   refresh();
   return { ok: true, data };
 }
@@ -136,6 +144,18 @@ export async function rejectPayment(input: unknown) {
       p_approve: false,
       p_reason: reason,
     }),
+  );
+}
+
+/**
+ * Queues a fresh copy of one of the order's emails, to the customer's
+ * current address or the clinic's current order address.
+ */
+export async function resendOrderEmail(input: unknown) {
+  const parsed = resendEmailSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  return run((db) =>
+    db.rpc("resend_order_email", { p_email_id: parsed.data.emailId }),
   );
 }
 

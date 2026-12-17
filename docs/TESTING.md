@@ -24,10 +24,12 @@ The checkout and order tests (`e2e/checkout.spec.ts`, `e2e/order.spec.ts`) write
 - Validation schemas, including Cameroon phone numbers
 - Showroom focus states, including interruption
 - Showroom levels and tour position: entering, leaving, switching halls, rejoining the tour, and interruption mid-clip
+- Emails: every template renders in both languages, as HTML and text, with no image and no missing string (`src/emails/render.test.ts`); delivery keeps a failed email for later, sends each email once when runs overlap, and sends only to the test address outside production (`src/lib/email/deliver.test.ts`)
 
 **Database, with `npm run test:db`**
 - `create_order` ignores client prices, handles stock races and respects the idempotency key
 - Row level security for visitor, staff and owner
+- The email outbox: overlapping claims never share a row, the retry waits, a run whose lease ran out cannot overwrite the next, and staff resend (`email-delivery.db.test.ts`)
 
 **End to end**
 1. Order by MoMo, upload proof, staff approve, customer sees Confirmed
@@ -41,13 +43,15 @@ The checkout and order tests (`e2e/checkout.spec.ts`, `e2e/order.spec.ts`) write
 9. A showcased product that is out of stock shows "Back soon", and a hidden one cannot be opened
 10. Both languages render with no missing strings
 
-Test data uses obviously fake names. Tests never send real email or run against production.
+Test data uses obviously fake names. Tests never send real email or run against production: unit tests use a fake sender, and browser tests run without a Resend key, so their emails stay queued.
 
 `e2e/admin.spec.ts` creates its own dashboard logins (`e2e-…@example.com`, profiles named "E2E Test …") with the secret key, and invitation links with `generateLink`, which sends no email. Each test uses fresh logins so the sign-in limit never carries over; the global teardown removes any left behind. The owner test skips until a real owner exists, because the database refuses to remove the last owner, so a test owner could not be cleaned up.
 
 ## Checked by eye
 
 Automated tests cannot judge realism. Take screenshots of the showroom view and every hall at 390px and 1440px wide, look at them, and compare them with the reference photos. Check that tap areas sit on their products, and watch every clip for jumps between the clip and the still it lands on.
+
+Emails: run `npm run emails:preview -- <folder>`, open each file at 390 px and about 1000 px, and read the `.txt` versions. Before launch, send each template once to real inboxes (Gmail on Android, iPhone Mail, Outlook) through a preview deployment with `EMAIL_TEST_TO`.
 
 ## Real devices before launch
 

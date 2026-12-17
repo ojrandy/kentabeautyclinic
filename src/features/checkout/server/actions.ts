@@ -7,6 +7,7 @@ import {
   hashOrderToken,
   orderToken,
 } from "@/lib/orders/token";
+import { sendEmailsAfterResponse } from "@/lib/email/send";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { clientAddress } from "@/lib/utils/client-address";
 import { normalisePhone } from "@/lib/utils/phone";
@@ -46,7 +47,8 @@ const ORDER_LIMIT = { count: 5, seconds: 600 };
  * Creates an order from the cart's IDs and quantities. The database prices
  * it, checks the zone and method, and returns the first order again when the
  * same idempotency key arrives twice. Emails are queued in the same
- * transaction and sent later (4.5), so a mail failure never loses an order.
+ * transaction and sent after the response, so a mail failure never loses
+ * an order.
  */
 export async function createOrder(input: unknown): Promise<CreateOrderResult> {
   const parsed = orderInputSchema.safeParse(input);
@@ -116,8 +118,11 @@ export async function createOrder(input: unknown): Promise<CreateOrderResult> {
     const created = data?.[0];
     if (!created) return { ok: false, code: "server_error" };
 
-    // Tracked stock may have changed.
-    if (created.is_new) revalidateTag(CATALOGUE_TAG, "max");
+    if (created.is_new) {
+      // Tracked stock may have changed.
+      revalidateTag(CATALOGUE_TAG, "max");
+      sendEmailsAfterResponse();
+    }
     return { ok: true, data: { number: created.order_number, token } };
   } catch {
     return { ok: false, code: "server_error" };

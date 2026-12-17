@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Kenta Beauty Clinic | Skincare made in Cameroon",
-    "description": "Soaps, body butters, creams, serums and glow oils from Kenta Beauty Clinic, with delivery in Buea and beyond."
+    "title": "Kenta Beauty Clinic | Skincare made in Buea, Cameroon",
+    "description": "Skincare from Kenta Beauty Clinic in Buea: black soaps, lotions, body butters, face care, scrubs and glow oils. Walk our 3D showroom, then order for delivery."
   },
   "navigation": {
     "label": "Main",
@@ -13,7 +13,10 @@
     "menu": "Menu",
     "openMenu": "Open menu",
     "skipToContent": "Skip to content",
-    "cart": "Cart"
+    "cart": "Cart",
+    "delivery": "Delivery and returns",
+    "privacy": "Privacy",
+    "terms": "Terms of sale"
   },
   "footer": {
     "tagline": "Skincare made in Cameroon.",
@@ -24,7 +27,8 @@
     "location": "Buea, Cameroon",
     "follow": "Follow us",
     "newTab": "opens in a new tab",
-    "rights": "© {year} Kenta Beauty Clinic"
+    "rights": "© {year} Kenta Beauty Clinic",
+    "help": "Help"
   },
   "language": {
     "label": "Language"
@@ -135,6 +139,25 @@
     "further": "Step back",
     "reset": "Back to the start"
   },
+  "walk": {
+    "open": "Walk the showroom in 3D",
+    "title": "The showroom in 3D",
+    "close": "Close the 3D showroom",
+    "loading": "Setting out the showroom…",
+    "overview": "Whole showroom",
+    "hallsLabel": "Go to a hall",
+    "hintOverviewPointer": "Drag to turn the showroom, scroll to zoom, right-drag to move it. Click a hall to walk in.",
+    "hintOverviewTouch": "Drag to turn the showroom, pinch to zoom. Tap a hall to walk in.",
+    "hintWalkPointer": "Drag to look around, click the floor or a shelf to walk there, scroll or use the arrow keys to move. Click any product to pick it up.",
+    "hintWalkTouch": "Drag to look around, tap the floor or a shelf to walk there, tap any product to pick it up.",
+    "pickUp": "Click to pick it up",
+    "controls": "Move in the showroom",
+    "turnLeft": "Turn left",
+    "turnRight": "Turn right",
+    "forward": "Step forward",
+    "back": "Step back",
+    "productsHere": "Products in this hall"
+  },
   "hallContent": {
     "sets": {
       "open": "See the four sets",
@@ -217,7 +240,7 @@
   "shop": {
     "title": "Shop",
     "intro": "Every Kenta Beauty Clinic product, with delivery from Buea.",
-    "metaDescription": "Shop soaps, body lotions, butters, face care, scrubs and glow oils from Kenta Beauty Clinic in Buea, Cameroon.",
+    "metaDescription": "Shop Kenta Beauty Clinic skincare products in Buea, Cameroon: black soaps, body lotions and butters, face care for blemish-prone skin, stretch mark cream, scrubs and glow oils.",
     "filtersLabel": "Categories",
     "all": "All products",
     "sets": "Sets",
@@ -257,7 +280,10 @@
     "viewSet": "See the {name} set",
     "showroom": "Walk through the showroom",
     "whatsappOrder": "Hello Kenta Beauty Clinic, I would like to place an order.",
-    "setAdultsOnly": "This set includes products for adults only: {names}. Not for use by anyone under 18. Read each product’s precautions before use."
+    "setAdultsOnly": "This set includes products for adults only: {names}. Not for use by anyone under 18. Read each product’s precautions before use.",
+    "categoryTitle": "{category} | Shop",
+    "productMeta": "{name} by Kenta Beauty Clinic, skincare made in Cameroon and delivered from Buea.",
+    "setMeta": "{name} by Kenta Beauty Clinic: a full routine in one order, delivered from Buea."
   },
   "cart": {
     "title": "Your cart",
@@ -741,7 +767,9 @@
         "reasonLong": "Use at most 500 characters.",
         "fee": "Enter a whole number of FCFA, from 0 to 10,000,000.",
         "note": "Write a note of at most 1,000 characters.",
-        "cancelReason": "Use at most 1,000 characters."
+        "cancelReason": "Use at most 1,000 characters.",
+        "already_queued": "A copy of this email is already waiting to be sent.",
+        "no_recipient": "The customer gave no email address."
       },
       "whatsapp": {
         "hello": "Hello {name}, this is Kenta Beauty Clinic about your order {number}.",
@@ -757,6 +785,42 @@
           "delivered": "Thank you for your order. We hope you enjoy it.",
           "cancelled": "Your order has been cancelled."
         }
+      },
+      "emails": {
+        "title": "Emails",
+        "noCustomerEmail": "The customer gave no email address, so they get no emails. Send them the order link on WhatsApp.",
+        "none": "No emails for this order.",
+        "notConfigured": "Email sending is not set up yet. These emails wait and go out once it is.",
+        "templates": {
+          "order-received-clinic": "New order, to the clinic",
+          "order-received-customer": "Order received",
+          "payment-proof-clinic": "Proof to check, to the clinic",
+          "quote-ready": "Delivery fee and total",
+          "payment-confirmed": "Payment confirmed",
+          "payment-rejected": "Payment not confirmed",
+          "order-status": "Status update",
+          "payment-account-clinic": "Payment account changed"
+        },
+        "statuses": {
+          "queued": "Waiting to send",
+          "sending": "Sending",
+          "sent": "Sent",
+          "failed": "Not sent"
+        },
+        "toClinic": "To the clinic",
+        "to": "To {recipient}",
+        "sentAt": "Sent {date}",
+        "retry": "Tried {attempts, plural, one {once} other {# times}} so far. It tries again on its own.",
+        "problems": {
+          "no_clinic_address": "No order email is set. Add one in Settings, Clinic details.",
+          "no_recipient": "There is no address to send it to.",
+          "refused": "The email service refused this message.",
+          "other": "The email service could not be reached."
+        },
+        "resend": "Send again",
+        "resending": "Sending…",
+        "queued": "Queued. It goes out in a moment.",
+        "gaveUp": "Stopped after {attempts, plural, one {one try} other {# tries}}."
       }
     },
     "catalogue": {
@@ -1010,7 +1074,7 @@
         "on": "Offered at checkout",
         "off": "Off at checkout",
         "notSet": "Not set up",
-        "notSetText": "Customers cannot choose {method} until you add the clinic's number.",
+        "notSetText": "Customers cannot choose {method} until you add the clinic’s number.",
         "number": "Number",
         "numberHint": "9 digits, as customers type it. Spaces are fine.",
         "accountName": "Account name",
@@ -1072,7 +1136,7 @@
         "addNumber": "Add a number",
         "removeNumber": "Remove WhatsApp number {n}",
         "announcement": "Announcement",
-        "announcementHint": "One line above the site's header, such as holiday hours. Leave both empty to hide it.",
+        "announcementHint": "One line above the site’s header, such as holiday hours. Leave both empty to hide it.",
         "announcementEn": "In English",
         "announcementFr": "In French",
         "count": "{count} of {max} characters",
@@ -1197,6 +1261,366 @@
         "email": "Enter an email address, such as name@example.com.",
         "alreadyStaff": "Already on the team."
       }
+    }
+  },
+  "emails": {
+    "brand": "Kenta Beauty Clinic",
+    "place": "Buea, Cameroon",
+    "orderNumber": "Order {number}",
+    "items": "What you ordered",
+    "setSize": "Set",
+    "line": "{quantity} × {name}",
+    "subtotal": "Subtotal",
+    "delivery": "Delivery to {zone}",
+    "toConfirm": "To be confirmed",
+    "total": "Total",
+    "payment": "Payment",
+    "pair": "{label}: {value}",
+    "methods": {
+      "mtn_momo": "MTN MoMo",
+      "orange_money": "Orange Money",
+      "cash_on_delivery": "Cash on delivery"
+    },
+    "linkFallback": "If the button does not work, copy this address into your browser:",
+    "keepLink": "Keep this email. The link is private to you and leads back to your order at any time.",
+    "questions": "Questions? Message us on WhatsApp at {phone}.",
+    "footerCustomer": "You are receiving this because you ordered from Kenta Beauty Clinic.",
+    "footerClinic": "Sent to the clinic’s order address, set in the dashboard under Settings, Clinic details.",
+    "testSubject": "[Test] {subject}",
+    "testNotice": "Test email. On the live shop this goes to {recipient}.",
+    "clinicAddress": "the clinic’s order address",
+    "orderReceivedCustomer": {
+      "subject": "We have your order {number}",
+      "heading": "Thank you, {name}",
+      "intro": "We have your order <num>{number}</num>. Here is what happens next.",
+      "next": {
+        "new": "We will call you to confirm, then deliver. Pay the rider in cash when your order arrives.",
+        "awaiting_quote": "We will work out the delivery fee to {zone} and email you the total. You pay once the total is known.",
+        "awaiting_payment": "Pay {total} with {method}. The number to send it to is on your order page, where you also send us the proof."
+      },
+      "action": "View your order"
+    },
+    "orderReceivedClinic": {
+      "subject": "New order {number} from {name}",
+      "heading": "New order <num>{number}</num>",
+      "intro": "{name} placed an order. Payment: {method}.",
+      "next": {
+        "new": "Call the customer to confirm, then deliver. They pay the rider in cash.",
+        "awaiting_quote": "Set the delivery fee in the dashboard. The customer pays once the total is known.",
+        "awaiting_payment": "The customer pays {total} by {method} and sends a proof. You will get an email when they do."
+      },
+      "customer": "Customer",
+      "phone": "Phone",
+      "email": "Email",
+      "noEmail": "None given",
+      "deliverTo": "Deliver to",
+      "note": "Customer’s note",
+      "action": "Open the order"
+    },
+    "paymentProofClinic": {
+      "subject": "Payment proof to check for {number}",
+      "heading": "A payment proof to check",
+      "intro": "{name} sent a proof of payment for order <num>{number}</num>.",
+      "transaction": "Transaction ID",
+      "expected": "Amount to look for",
+      "method": "Paid with",
+      "warning": "A screenshot is not proof. Approve the payment only once you see {total} in the clinic’s {method} account.",
+      "action": "Review the payment"
+    },
+    "quoteReady": {
+      "subject": "Your total for order {number}",
+      "heading": "Your total is ready",
+      "intro": "Delivery to {zone} costs {fee}, so your total for order <num>{number}</num> is {total}.",
+      "next": "Pay {total} with {method}. The number to send it to is on your order page, where you also send us the proof.",
+      "action": "Pay for your order"
+    },
+    "paymentConfirmed": {
+      "subject": "Payment received for order {number}",
+      "heading": "Your payment is confirmed",
+      "intro": "We received your payment of {total} for order <num>{number}</num>. We are preparing your order and will email you when it is on its way.",
+      "action": "View your order"
+    },
+    "paymentRejected": {
+      "subject": "We could not confirm your payment for order {number}",
+      "heading": "We could not confirm your payment",
+      "intro": "We checked the proof you sent for order <num>{number}</num> and could not match it to a payment in our account.",
+      "reason": "Our reason",
+      "next": "Please check your payment, then send a new proof on your order page. If you think we made a mistake, message us on WhatsApp.",
+      "action": "Send a new proof"
+    },
+    "orderStatus": {
+      "subject": {
+        "out_for_delivery": "Your order {number} is on its way",
+        "delivered": "Your order {number} was delivered",
+        "cancelled": "Your order {number} was cancelled"
+      },
+      "heading": {
+        "out_for_delivery": "Your order is on its way",
+        "delivered": "Your order was delivered",
+        "cancelled": "Your order was cancelled"
+      },
+      "intro": {
+        "out_for_delivery": "Order <num>{number}</num> has left the clinic. The rider will call you on the number you gave.",
+        "delivered": "Order <num>{number}</num> was delivered. Thank you for choosing Kenta Beauty Clinic.",
+        "cancelled": "Order <num>{number}</num> was cancelled. If you already paid, or if you have questions, message us on WhatsApp."
+      },
+      "action": "View your order"
+    },
+    "paymentAccountClinic": {
+      "subject": "The {method} payment account was changed",
+      "heading": "A payment account was changed",
+      "intro": "{name} changed the {method} account customers pay into on {date}.",
+      "added": "{name} added the {method} account customers pay into on {date}.",
+      "before": "Before",
+      "after": "After",
+      "number": "Number",
+      "accountName": "Account name",
+      "active": "Offered at checkout",
+      "yes": "Yes",
+      "no": "No",
+      "warning": "If you did not expect this change, sign in now, check the account in Settings, Payment accounts, and change your password.",
+      "action": "Check payment accounts"
+    }
+  },
+  "pages": {
+    "updated": "Last updated {date}",
+    "whatsappQuestion": "Hello Kenta Beauty Clinic, I have a question.",
+    "about": {
+      "metaTitle": "About Kenta Beauty Clinic (KT Beauty Clinic)",
+      "metaDescription": "Kenta Beauty Clinic, also known as KT Beauty Clinic, is a Cameroonian beauty brand that makes its own skincare in Buea and offers beauty services at its clinic.",
+      "eyebrow": "About us",
+      "title": "Skincare made in Buea, and a clinic to visit",
+      "intro": "Kenta Beauty Clinic, also known as KT Beauty Clinic, is a Cameroonian beauty and wellness brand. We make and sell our own skincare, and welcome you at our clinic in Buea for beauty services.",
+      "imageAlt": "A render of our showroom entrance: Kenta Beauty Clinic products on three marble podiums",
+      "lineTitle": "Our skincare line",
+      "lineText": "We make soaps, body lotions, body butters, face creams, serums, face washes, scrubs and glow oils, for face and body. They are made with skin-loving ingredients such as shea butter, turmeric, coffee and black soap.",
+      "lineCare": "Each product page says what the product does, how to use it and what to watch for. Products for adults only are clearly marked.",
+      "servicesTitle": "Beauty services at the clinic",
+      "servicesText": "At the clinic we offer beauty services, from manicures and pedicures to gel nails, hair styling, braiding, wig installation and revamping, and dreadlocks.",
+      "missionTitle": "What we care about",
+      "mission": "Our mission is to help you look and feel your best, with skincare and services that bring out your natural beauty and make self-care part of every day.",
+      "values": [
+        "Made with care: every product is formulated with care and expertise.",
+        "Personal attention: services suited to your own beauty needs.",
+        "Inside and out: we look after your wellbeing as well as your skin.",
+        "You come first: your satisfaction is at the heart of what we do."
+      ],
+      "visitTitle": "See it for yourself",
+      "visitText": "Walk through our showroom online, browse the shop, or message us for advice on your routine.",
+      "showroom": "Walk the showroom",
+      "shop": "Visit the shop",
+      "services": "Our services"
+    },
+    "services": {
+      "metaTitle": "Beauty services in Buea",
+      "metaDescription": "Beauty services at Kenta Beauty Clinic in Buea, Cameroon: manicures and pedicures, gel nails, hair styling, braiding, wigs and dreadlocks. Book on WhatsApp.",
+      "eyebrow": "Services",
+      "title": "Beauty services at our clinic in Buea",
+      "intro": "Come to the clinic for manicures and pedicures, gel nails, hair styling, braiding, wig installation and revamping, and dreadlocks. Booking is on WhatsApp: tell us what you would like, and we agree a time with you.",
+      "menuTitle": "Treatments",
+      "howTitle": "How booking works",
+      "steps": [
+        "Message us on WhatsApp with the service you would like.",
+        "We reply to agree a day and time with you.",
+        "Come to the clinic in Buea at the time we agreed."
+      ],
+      "productsTitle": "Care to take home",
+      "productsText": "Our skincare line is in the shop, with delivery in Buea and beyond.",
+      "shop": "Visit the shop"
+    },
+    "contact": {
+      "metaTitle": "Contact us",
+      "metaDescription": "Message Kenta Beauty Clinic on WhatsApp, call us, or follow us on Facebook, Instagram and TikTok. Our clinic is in Buea, Cameroon.",
+      "eyebrow": "Contact",
+      "title": "Talk to us",
+      "intro": "WhatsApp is the quickest way to reach us. Ask about a product or your routine, place an order, or book a service.",
+      "whatsappTitle": "WhatsApp",
+      "whatsappText": "Message us and we will reply as soon as we can.",
+      "whatsappButton": "Message us on WhatsApp",
+      "whatsappNumber": "WhatsApp {phone}",
+      "callTitle": "Call us",
+      "call": "Call {phone}",
+      "findTitle": "Where we are",
+      "findText": "Our clinic is in Buea, in Cameroon’s South-West Region. Message us on WhatsApp for directions.",
+      "followTitle": "Follow us",
+      "orderTitle": "About an order",
+      "orderText": "Have your order number ready. It is on your order page and in our emails.",
+      "delivery": "Delivery, payment and returns"
+    },
+    "delivery": {
+      "metaTitle": "Delivery and returns",
+      "metaDescription": "Delivery from Buea across Cameroon and abroad, cash on delivery, mobile money payment, cancellations and returns at Kenta Beauty Clinic.",
+      "eyebrow": "Help",
+      "title": "Delivery and returns",
+      "intro": "We deliver from our clinic in Buea. Here is what delivery costs, how to pay, and what to do if something is not right.",
+      "zonesTitle": "Where we deliver",
+      "fee": "Delivery fee",
+      "cod": "Cash on delivery",
+      "quoted": "Quoted before you pay",
+      "codYes": "Yes",
+      "codNo": "No",
+      "zonesNote": "Elsewhere in Cameroon, such as Douala, Yaoundé, Bamenda or Kribi, and abroad, we work out the delivery fee after you order and tell you the total before you pay.",
+      "howTitle": "How delivery works",
+      "how": [
+        "After you order, we contact you on the number you gave to arrange the delivery.",
+        "We tell you when to expect your order. It depends on where you are.",
+        "Our rider calls you when your order is on its way.",
+        "Your order page shows where your order is at every step."
+      ],
+      "payTitle": "Paying",
+      "pay": [
+        "MTN Mobile Money or Orange Money: after you order, your order page shows the clinic’s number and the exact amount. Send the money, then send us the screenshot and the transaction ID on the same page. We prepare your order once we see the payment in our account.",
+        "Pay only to the number shown on your order page. We never ask you by message to pay to another number.",
+        "Cash on delivery, where it is offered: pay the rider in cash when your order arrives.",
+        "Prices and fees are in CFA francs (FCFA)."
+      ],
+      "cancelTitle": "Changing or cancelling an order",
+      "cancel": [
+        "Message us on WhatsApp with your order number as soon as you can. We can change or cancel an order until it leaves the clinic.",
+        "If you already paid for an order that is cancelled, we refund you in full."
+      ],
+      "returnsTitle": "Returns and refunds",
+      "returns": [
+        "If an item arrives damaged, or is not what you ordered, message us on WhatsApp within 48 hours of delivery with your order number and a photo. We will replace it or refund you.",
+        "For hygiene reasons, we cannot take back products that have been opened or used, unless they arrived damaged or faulty.",
+        "Refunds go back by mobile money to the number you paid from. If you paid cash, we refund you by mobile money to a number you give us.",
+        "If a product irritates your skin, stop using it and message us."
+      ],
+      "questions": "Questions about an order?",
+      "whatsappOrder": "Hello Kenta Beauty Clinic, I have a question about delivery."
+    },
+    "privacy": {
+      "metaTitle": "Privacy",
+      "metaDescription": "How Kenta Beauty Clinic uses the details you give when you order: what we collect, why, who helps us, and how to ask us to change or delete them.",
+      "eyebrow": "Help",
+      "title": "Privacy",
+      "intro": "This page explains what we do with your details when you visit our site or order from us. We collect only what we need to deliver your order.",
+      "sections": [
+        {
+          "title": "Who we are",
+          "body": [
+            "Kenta Beauty Clinic, also known as KT Beauty Clinic, in Buea, Cameroon, runs this site and is responsible for your details. To ask anything about them, message us on WhatsApp or call the number at the bottom of this page."
+          ]
+        },
+        {
+          "title": "What we collect when you order",
+          "list": [
+            "Your name and phone number.",
+            "Your email address, if you give it.",
+            "Where to deliver: your area, your address and any note you add.",
+            "What you ordered and how you chose to pay.",
+            "If you pay by mobile money: the screenshot of your payment and its transaction ID.",
+            "The language you used, so we write to you in it."
+          ]
+        },
+        {
+          "title": "Why we use them",
+          "body": [
+            "To prepare and deliver your order, to contact you about it, and to check your payment. We email you only about your orders. We do not send advertising, and we never sell your details or share them for marketing."
+          ]
+        },
+        {
+          "title": "Who else sees them",
+          "body": [
+            "Our staff, to handle your order. Our delivery rider, who gets your name, phone number and address.",
+            "The companies that run this site for us: Vercel hosts the site, Supabase stores orders and payment screenshots, and Resend sends our emails. They use your details only to provide these services, and some of them keep data outside Cameroon.",
+            "If you message us on WhatsApp, WhatsApp’s own privacy policy applies to that chat."
+          ]
+        },
+        {
+          "title": "Payment screenshots and order links",
+          "body": [
+            "Your payment screenshot is stored privately. Only our staff can open it, through a link that works for one minute, to check your payment.",
+            "Your order page has a private link. Anyone who has the link can see the order, so share it only with people you trust."
+          ]
+        },
+        {
+          "title": "On your device",
+          "body": [
+            "We do not use advertising or analytics cookies. Your browser keeps your cart on your device, so it is still there when you come back, and keeps what you typed at checkout until you close the tab. A small cookie remembers the language you chose. Staff who sign in to our dashboard also get a sign-in cookie."
+          ]
+        },
+        {
+          "title": "How long we keep them",
+          "body": [
+            "We keep order details for as long as we need them to deliver, to answer questions about your order and to keep our accounts. You can ask us to delete details we no longer need."
+          ]
+        },
+        {
+          "title": "Your choices",
+          "body": [
+            "You can ask to see the details we hold about you, to correct them or to delete them. Message us on WhatsApp. We may need to keep some order records for our accounts."
+          ]
+        },
+        {
+          "title": "Changes to this page",
+          "body": ["If we change this page, we update the date at the top."]
+        }
+      ]
+    },
+    "terms": {
+      "metaTitle": "Terms of sale",
+      "metaDescription": "The terms for ordering from Kenta Beauty Clinic: prices in FCFA, mobile money or cash on delivery, delivery, cancellations and using our products safely.",
+      "eyebrow": "Help",
+      "title": "Terms of sale",
+      "intro": "These terms apply when you order from Kenta Beauty Clinic on this site. By placing an order, you accept them.",
+      "sections": [
+        {
+          "title": "Our products",
+          "body": [
+            "Our products are cosmetics for the skin. They are not medicines and do not treat medical conditions. If you have a skin condition, ask a doctor before use.",
+            "Read the usage and precautions on the product page and on the label before use. Products marked “Adults only” are not for anyone under 18.",
+            "Photos show the product as sold. Packaging can vary slightly from one batch to the next."
+          ]
+        },
+        {
+          "title": "Prices",
+          "body": [
+            "Prices are in CFA francs (FCFA) and are the ones shown when you order. We work out your total from today’s prices, and your order page shows it.",
+            "A set costs the total of the products inside it. The delivery fee is shown at checkout or, for places we quote, confirmed before you pay."
+          ]
+        },
+        {
+          "title": "Your order",
+          "body": [
+            "When you place an order, you get an order number and a private order page. Your order is confirmed once we have checked it with you or received your payment.",
+            "We may cancel an order if an item is no longer available, if we cannot reach you, or if your payment does not arrive. If you already paid, we refund you in full."
+          ]
+        },
+        {
+          "title": "Payment",
+          "body": [
+            "We accept MTN Mobile Money, Orange Money and, in some delivery areas, cash on delivery.",
+            "For mobile money, send the exact total to the number on your order page, then send us the screenshot and the transaction ID on that page. A screenshot alone does not confirm a payment: your order is confirmed once we see the money in our account."
+          ]
+        },
+        {
+          "title": "Delivery and returns",
+          "body": [
+            "Delivery, cancellations, returns and refunds are explained on our delivery and returns page."
+          ]
+        },
+        {
+          "title": "Questions and complaints",
+          "body": [
+            "Message us on WhatsApp or call us, and we will do our best to put things right."
+          ]
+        },
+        {
+          "title": "The law",
+          "body": [
+            "These terms are governed by the law of Cameroon. They do not take away any rights you have under the law."
+          ]
+        }
+      ],
+      "delivery": "Delivery and returns"
+    },
+    "notFound": {
+      "title": "We could not find that page",
+      "text": "The address may be mistyped, or the page may have moved. These will take you somewhere useful.",
+      "home": "Go to the showroom",
+      "shop": "Visit the shop",
+      "contact": "Contact us"
     }
   }
 }

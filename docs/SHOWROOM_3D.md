@@ -41,6 +41,8 @@ The showroom has three levels. "Back" always plays the movement in reverse, so t
 
 **The 3D display shelf.** Chosen by the user on 9 December 2026, because the products in a hall render were too small to read and could not be turned. From any hall with showcased products, "Hold the shelf in 3D" opens a full-screen live 3D view of the clinic's marble display unit holding that hall's products at real size. The products stand in one row at eye level, framed so each fills about 45% of the view's height. The visitor drags or swipes sideways to slide along the shelf, which stays at the same height and never turns or tilts (user's direction, 9 December); pinch or scroll comes closer, and buttons move one product left or right, zoom and return to the start. Under each product a label card on the board edge shows its name, size, price and the first sentence of its description. Tapping a product or its card lifts it towards the visitor, dims the shelf and opens the same panel as the hall, where dragging turns the product and the arrows move along the shelf. Escape closes the panel, then the shelf, and the hall and scroll are where they were. The shelf has no address of its own.
 
+**The showroom walk.** Chosen by the user on 10 December 2026 and built on 11 December, so visitors can look at every shelf and table before they pick a product. "Walk the showroom in 3D", in the showroom's top bar, opens the whole showroom in live 3D: from above with the roof off, the visitor drags to turn it, scrolls to zoom and right-drags to move it, then clicks a hall (or its label, or a hall button) to fly down into it. At eye level they drag to look around, click the floor or a shelf to walk there, and scroll, use the arrow keys or the buttons to move. Every copy on every shelf, table and counter can be hovered for its name and price and clicked to pick it up into the same panel as the hall. It opens in the hall the visitor is in, or from above. The rendered halls and the scroll tour stay as they are: the walk is opened on purpose, and it is never what a phone loads by default. See "Showroom walk, as built".
+
 The address follows the level: `?hall=<key>` for a hall and `?product=<slug>` for a product, both without a page load. Opening such a link starts at that level.
 
 ## Tour
@@ -99,7 +101,7 @@ Over a rendered hall, the live product appears exactly over its rendered copy, b
 
 ## How it is built
 
-Halls are rendered, not drawn live; the one live room is the 3D display shelf, which the visitor opens and which holds only one unit and its few products. Live 3D of a room this size would look worse than a render and run badly on the phones our customers use. The render's quality does not depend on the device, and an ordinary Android phone shows it as well as a desktop.
+Halls are rendered, not drawn live. Two live rooms are opened on purpose: the 3D display shelf, which holds one unit and its few products, and the showroom walk, which holds the whole showroom with its light baked in (see "Showroom walk, as built"). Live 3D of a room this size would look worse than a render and run badly on the phones our customers use. The render's quality does not depend on the device, and an ordinary Android phone shows it as well as a desktop.
 
 | Part | Made as |
 |---|---|
@@ -111,6 +113,7 @@ Halls are rendered, not drawn live; the one live room is the 3D display shelf, w
 | Product focus | Live Three.js over the render, using the product models |
 | Lighting on the live product | An environment map rendered from the hall, so it matches the room |
 | 3D display shelf | Live Three.js: the Blender shelf unit (`shelf.glb`, wall left out), the hall's product models and its environment map |
+| Showroom walk | Live Three.js: the whole room with baked light (`walk/room.glb`), every stock copy as instances of its product's shelf model (`walk/stock.glb`, `walk/stock.json`), and the nine environment maps |
 
 - Every image and clip exists in landscape for computers and portrait for phones, from cameras framed for each shape.
 - Clips play forward or in reverse and are not scrubbed frame by frame, so they stay small. Scrolling starts a clip and holds at its end.
@@ -442,6 +445,7 @@ Built in 3.2 on 9 December 2026.
 | Each hall, mobile | 2.5 MB: its fly-in clip and still |
 | Product focus, mobile | 1 MB: the model and environment map, after the first tap |
 | 3D display shelf, mobile | 3 MB on opening: the shelf, the environment map and the hall's models |
+| Showroom walk | 10 MB on opening, never before: the room, the stock and the nine environment maps (9.8 MB measured). Not counted in the 25 MB tour, because the visitor asks for it |
 | Lounge videos | Nothing until played; 2.1 to 2.9 MB each when played |
 | Total if every hall is visited, mobile | 25 MB, loaded only as the visitor goes |
 | Clip length | 0.8 to 1.5 seconds |
@@ -469,6 +473,33 @@ Built on 9 December 2026. Code: `src/features/showroom/shelf.ts` (layout and fra
 - **Tiers.** The shelf needs WebGL 2 only. Reduced motion and data saver still offer it, because the visitor asks for it and drives every movement. Without WebGL 2 the button is not shown.
 - **Downloads**, on opening: the shelf (1.1 MB), the hall's environment map (0.3 MB) and its product models, 1.6 to 2.5 MB a hall. Three.js and the scene load only when the button is hovered, focused or pressed.
 - **Not yet:** the marble's gold veins show stair steps close up, because the baked texture is 2048 px for the whole unit. A sharper bake of the shelf would fix it.
+
+## Showroom walk, as built
+
+Built on 11 to 13 December 2026 (task 3.7). Code: `src/features/showroom/walk.ts` (stock, picking, hall lookup, the view from above), `walk-store.ts`, `scene/walk-canvas.tsx` and `components/walk-view.tsx`. Built by `npm run walk`; `npm run walk -- bake --resume` bakes the light first.
+
+- **Opening.** "Walk the showroom in 3D" sits in the showroom's top bar beside "Skip to shop", as an icon on phones. It shows wherever the 3D shelf can (WebGL 2), loads Three.js and the scene only when hovered, focused or pressed, and opens in the hall the visitor is in, or from above. The page behind keeps its scroll.
+- **From above.** The roof and ceiling are left out, so the halls read as a dollhouse. The view is fitted to the screen's shape (`overviewPose`). Drag turns it, the wheel or a pinch zooms to the cursor, a right drag or two fingers move it. Each hall has its name over its floor as a button; the hall under the pointer glows lime, and a click on its floor, its name or a hall button at the bottom flies down to the hall's landscape render camera, at eye height (1.6 m); a narrow screen starts 1.2 m further back, because it sees only a slice of that view.
+- **At eye level.** Dragging turns the head on the spot, as if holding the room. A click on the floor walks there, shown first by a lime ring; a click on a shelf or table walks up to 1.1 m from it and faces it. The wheel, the arrow keys (left and right turn), W, A, S and D, and the four buttons move. Rays at knee and chest height stop the walk 0.35 m short of anything solid, and the walk stays inside the walls.
+- **Products.** All 8,614 copies on every shelf, table and counter are live. Under the pointer a copy gets a lime outline and a label with its name, size and price, or "Back soon"; a click lifts it beside the same panel the hall and the shelf use, over a dimmed room. A copy whose product is not for sale cannot be picked. "Products in this hall", which appears when the keyboard reaches it, lists every product the hall stocks and lifts it from its first copy.
+- **Room.** `build_showroom.py -- walk` builds the showroom, hides the roof, and bakes each hall's surfaces into one light atlas (2048 px; the shell, face care and body care 4096, the ceiling 1024) with Cycles at 32 samples: diffuse light, colour and glow together. Each material is exported as `<material>__<hall>`: black, with the atlas as its emissive texture at strength 2 (stored at half, so light up to twice white survives 8 bits), and only its roughness kept, so reflections from the hall's environment map stay live. Gold, chrome and aluminium keep their colour as metal. Glass is drawn live and never baked. The ceiling is single sided, so it shows from below and disappears from above. Floors and rugs carry `walk: floor`, which is what a click can walk onto. The pack step runs a 3-pixel median over each atlas, which takes out the white specks a short bake leaves on dark floors, and compresses to WebP and meshopt.
+- **Stock.** Blender writes every copy's place and turn, per hall and product, to `stock.json`. `stock.glb` holds each product's shelf model twice: as it is, for copies within 3.2 m of the eye, and simplified by meshoptimizer to about 12% of its triangles for the rest. Each product in each hall is one pair of instanced meshes, so a hall out of view is not drawn. Copies are picked from their boxes, not their triangles, and only within 7 m.
+- **Light on products.** Copies are lit by their own hall's environment map; the lifted product by the hall the visitor stands in.
+- **Tiers.** As the shelf: WebGL 2 only, offered with reduced motion and data saver because the visitor asks for it; reduced motion makes every flight a cut. The resolution drops when the frame rate does.
+
+| Measure, 13 December 2026 | Result |
+|---|---|
+| `room.glb` | 6.34 MB |
+| `stock.glb` and `stock.json` | 0.50 MB and 0.25 MB |
+| Environment maps (shared with the halls) | 2.7 MB |
+| Bake, 32 samples, Mac otherwise idle | 13 min the shell, 16 min body care, 31 min face care at 4096, 1 to 7 min every other part: about 75 minutes in all |
+| Frame rate, headless Chrome on this Mac | 60 fps in a hall at 390 px; 25 fps for the whole showroom from above at 1440 px |
+| Room | 622 objects, about 90,000 triangles |
+| Stock | 8,614 copies of 15 models: 386 to 3,784 triangles near, 46 to 641 far |
+
+**Lessons.** Blender's UV tools fit islands to the shape of an image in the material, and fall back to any image node when none is active; the marble's 2.24-wide print squashed every marble island and smeared the baked light, so the images come off their nodes while unwrapping. Objects built last have no world matrix until the scene is evaluated, which once put all of the counter's stock at the middle of the floor. The compressed product models store positions as normalised integers, so they are turned into floats before being moved into one space. A bake is slow when the Mac is busy or asleep: run it alone, under `caffeinate`.
+
+**Not yet:** a frame rate measured on a mid-range Android phone; joining the room's 622 objects into fewer draw calls if phones need it.
 
 ## Accessibility
 

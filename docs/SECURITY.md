@@ -33,7 +33,7 @@ The helpers are in `src/features/admin/server/auth.ts`. Every dashboard page and
 - "Forgot your password?" gives the same answer whether or not the address has an account.
 - Passwords are 10 to 72 bytes (bcrypt reads 72). Supabase Auth enforces the same minimum.
 - Invitation and reset emails link to `/[locale]/admin/set-password?token_hash=…&type=invite|recovery`. The token is checked only when the form is sent, so a mail scanner opening the link does not spend it. Our own checks run first, so a typo does not spend it either. A used or expired link gets `link_expired` and a way to ask for a new one. After the link signs someone in, a retry is sent without it: falling back to a session already in the browser could change another person's password.
-- Our templates are `supabase/templates/invite.html` and `recovery.html`, in both languages. Supabase refuses template changes on the free plan while its built-in sender is used, so they are commented out in `supabase/config.jsonc` until the custom SMTP sender exists (4.5). Until then the default reset email goes through Supabase's own page, which spends the token when opened, and arrives with a one-time `?code=`. The page accepts that too, and the code is exchanged only when the form is sent, but it works only in the browser that asked for the reset (Supabase keeps a matching secret in that browser's cookie). The `npm run owner` link does not depend on templates.
+- Our templates are `supabase/templates/invite.html` and `recovery.html`, in both languages. Supabase refuses template changes on the free plan while its built-in sender is used, so they are commented out in `supabase/config.jsonc`, with the Resend SMTP sender beside them, until the sending domain is verified (DEPLOYMENT, "Dashboard login emails"). Until then the default reset email goes through Supabase's own page, which spends the token when opened, and arrives with a one-time `?code=`. The page accepts that too, and the code is exchanged only when the form is sent, but it works only in the browser that asked for the reset (Supabase keeps a matching secret in that browser's cookie). The `npm run owner` link does not depend on templates.
 - `supabase/config.jsonc` matches the live auth settings; change them there and push with `npx supabase config push` after reading `npx supabase config diff`. The redirect allow list holds `http://localhost:3000/**` and the production domain.
 - `npm run owner -- --email … --name "…"` creates the first owner. It chooses no password and prints none: it prints a one-time link to the set-password page, valid for one hour, and refuses to run once an active owner exists.
 - Admin pages are `force-dynamic` (so `Cache-Control: no-store`), carry robots `noindex, nofollow` in their metadata, and get `X-Robots-Tag: noindex, nofollow, noarchive` and `Referrer-Policy: no-referrer` from `next.config.ts`, since set-password addresses hold a token.
@@ -41,7 +41,7 @@ The helpers are in `src/features/admin/server/auth.ts`. Every dashboard page and
 ## Payment fraud
 
 - A screenshot is a claim, not proof. Approval requires staff to confirm they saw the money in the clinic's account.
-- Changing a payment account needs the owner's password again, is written to the audit log, and queues an alert to the clinic's order address (`payment-account-clinic`, sent from 4.5). The password is checked on a separate client with no cookies, whose new session is then ended alone, so the owner's own session is untouched. Five attempts per 15 minutes per owner.
+- Changing a payment account needs the owner's password again, is written to the audit log, and queues an alert to the clinic's order address (`payment-account-clinic`, sent right after the save). The password is checked on a separate client with no cookies, whose new session is then ended alone, so the owner's own session is untouched. Five attempts per 15 minutes per owner.
 - The password check is enforced in the database too: `authenticated` cannot write `payment_accounts` at all, and `save_payment_account` runs only with the secret key, after the check. It still verifies the named person is an active owner.
 - The review screen warns about reused transaction IDs.
 - Totals are always calculated in the database.
@@ -78,6 +78,15 @@ Store a hash of the IP address, not the address: rate-limit keys are `create_ord
 - `SUPABASE_SECRET_KEY` bypasses row level security. Use it only in `server-only` files, for order functions and system jobs. Admin features use the signed-in user's session, with three exceptions, each after `requireOwner`: `save_payment_account` (after the password check), staff logins and email addresses (Supabase Auth's admin API), and the public read of WhatsApp numbers and the announcement (`lib/clinic/contact.ts`, which returns nothing else from the settings row).
 - Never print secrets, tokens or customer data in logs.
 - If a secret is ever committed, replace it at the provider. Deleting the commit is not enough.
+
+## Email
+
+- The outbox is server only. Staff can read a few columns of an order's emails (template, recipient, status, attempts, last error code, times) for the order page; not the payload or the claim, and not payment account alerts, which have no order. Visitors can read nothing.
+- `claim_emails` and `finish_email` run only with the secret key; `resend_order_email` checks for active staff.
+- `/api/cron/emails` needs `Authorization: Bearer CRON_SECRET` (at least 32 characters, compared in constant time) and is closed when the secret is missing. It returns only counts.
+- Outside production every email goes to `EMAIL_TEST_TO`, so a preview deployment on the shared database never writes to a real customer.
+- Errors are stored as codes, never as messages that could hold an address or a name.
+- Customer emails never contain the clinic's payment number; they link to the order page, which shows it only while payment is due.
 
 ## Headers and privacy
 

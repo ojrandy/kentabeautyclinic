@@ -10,6 +10,9 @@ Blender --background --python blender/scripts/build_showroom.py -- <command> [op
   masks                        one mask per hall over the showroom view, both shapes
   env [hall ...]               an environment map from inside each hall
   data                         cameras and tap areas as JSON for the website
+  walk [chunk ...]             the live walk: bake the room's light, export room.glb and
+                               stock.json to blender/renders/walk (--atlas N for quick tests;
+                               `walk stock` writes only stock.json)
 
 Options: --samples N, --scale P (percent of full size), --frames N, --exposure EV,
 --resume (keep frames and stills already rendered).
@@ -57,6 +60,7 @@ SAMPLES = option("samples", 0)
 SCALE = option("scale", 0)
 FRAMES = option("frames", 0)
 EXPOSURE = option("exposure", -0.6, float)
+ATLAS = option("atlas", 0)
 command, targets = arguments[0], arguments[1:]
 
 
@@ -729,5 +733,12 @@ elif command == "data":
     data(roof)
 elif command == "fit":
     fit(roof)
+elif command == "walk":
+    from kenta import walk  # noqa: E402
+
+    sizes = {"default": 2048, "shell": 4096, "ceiling": 1024, "body-care": 4096, "face-care": 4096}
+    if ATLAS:
+        sizes = {"default": ATLAS}
+    walk.export(roof, RENDERS / "walk", sizes, SAMPLES or 32, targets, RESUME)
 else:
     raise SystemExit(f"Unknown command {command}")

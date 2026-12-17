@@ -6,7 +6,7 @@
 |---|---|---|---|
 | App | `npm run dev` | Vercel, per branch | Vercel, `main` |
 | Database | Development project | Development project | Production project |
-| Email | Test recipient only | Test recipient only | Live |
+| Email | `EMAIL_TEST_TO` only | `EMAIL_TEST_TO` only | Live |
 
 Development and production never share a database or keys. Until launch there is one Supabase project, `kentabeautyclinic`, used for development (user's decision, 2026-12-09). Before step 3 either wipe it or create a fresh production project.
 
@@ -16,7 +16,7 @@ Open these in the client's name, or transfer them at handover.
 
 - [~] Supabase: `kentabeautyclinic` exists (free plan, West EU) and is used for development until launch
 - [ ] Vercel: a plan that allows commercial use
-- [ ] Resend: `kentabeautyclinic.com` verified as a sending domain
+- [ ] Resend: an account, an API key with sending access only, and `kentabeautyclinic.com` verified as a sending domain (see "Email")
 - [ ] Hostinger: access to DNS
 - [ ] GitHub: repository access
 
@@ -25,6 +25,8 @@ Check current plan limits and prices before choosing, and tell the client the mo
 ## Environment variables
 
 Names and notes are in `.env.example`. Set them separately for Preview and Production in Vercel.
+
+Email needs `RESEND_API_KEY`, `EMAIL_FROM` and `CRON_SECRET` in both. Set `EMAIL_TEST_TO` for Preview (and in `.env.local`) to an inbox the developer reads; production ignores it. Without a Resend key nothing is sent and emails wait in the queue, so orders still work. See [API.md](API.md#emails).
 
 `ORDER_LINK_SECRET` signs every private order link. Generate a new one for production (`openssl rand -hex 32`), never reuse the development value, and never change it after launch: every link already sent would stop working.
 
@@ -35,15 +37,52 @@ Names and notes are in `.env.example`. Set them separately for Preview and Produ
 3. Wipe every test order, proof, customer, staff account and storage file from `kentabeautyclinic` (or create a fresh production project), then push migrations and load the catalogue. Restart the order numbers with `alter sequence public.order_number_seq restart with 1`, because test orders have used numbers (KBC-000041 by 10 December). Get the user's approval before deleting anything.
 4. Check that public sign-up is off, then create the owner with `npm run owner -- --email … --name "…"` and send them the printed link privately (it lasts one hour). Push the auth settings in `supabase/config.jsonc` with `npx supabase config push` after reading `npx supabase config diff`; for production, set `site_url` to the domain, add a custom SMTP sender (Resend), because Supabase's built-in sender allows only a few emails an hour and may deliver only to the project team, and then turn on the email templates commented out in that file.
 5. Set production variables in Vercel and deploy to the temporary address.
-6. Add Resend's DNS records. Do not remove existing MX records.
-7. Schedule `POST /api/cron/emails` every five minutes.
+6. Add Resend's DNS records (see "Email" below). Do not remove existing MX records.
+7. Schedule `/api/cron/emails` every five minutes (see "Email" below). Then turn on the Supabase Auth sender and templates in `supabase/config.jsonc`.
 8. Have the owner enter the real MoMo and Orange Money accounts (Settings → Payment accounts, with their password), the order email and the WhatsApp numbers (Settings → Clinic details), and check the delivery zones and fees. `e2e/checkout.spec.ts` "a quoted zone with no payment method" and the settings payment test assume no real account exists; update them then.
 9. Complete one real order by each payment method on the temporary address.
 10. Point the domain's website records to Vercel. Leave mail records alone.
-11. Check HTTPS, the `www` redirect, both languages, the sitemap and link previews.
-12. Remove test orders, and submit the sitemap to Google Search Console.
+11. Check HTTPS, the `www` redirect, both languages, the sitemap and link previews. `NEXT_PUBLIC_SITE_URL` must be the real domain, since canonical addresses, the sitemap and structured data are built from it. Run the home page, a product, a set and the contact page through Google's Rich Results Test and validator.schema.org.
+12. Remove test orders, and submit `https://kentabeautyclinic.com/sitemap.xml` to Google Search Console.
 
 Steps 3, 6, 10 and 12 affect live systems. Get the user's approval for each.
+
+## Email
+
+### Sending domain
+
+Add `kentabeautyclinic.com` in Resend (Domains → Add domain, region Ireland `eu-west-1`, the closest to Cameroon). Resend then shows the exact records; copy their values from there, not from here. Expect three records at Hostinger, all on names Resend owns, so the clinic's own mail is untouched:
+
+| Type | Name | Value | Why |
+|---|---|---|---|
+| TXT | `resend._domainkey` | The DKIM key Resend shows (`p=MIGf…`) | Signs every email |
+| MX | `send` | `feedback-smtp.eu-west-1.amazonses.com`, priority 10 | Bounces come back to Resend |
+| TXT | `send` | `v=spf1 include:amazonses.com ~all` | Allows Resend to send for `send.kentabeautyclinic.com` |
+
+- Do not change the MX or SPF records on the bare domain: they carry the clinic's existing mail.
+- If no `_dmarc` record exists, add TXT `_dmarc` = `v=DMARC1; p=none;` so inboxes trust the domain. If one exists, leave it.
+- Click Verify in Resend once the records have spread (minutes to a few hours). `EMAIL_FROM` must use the verified domain.
+- Write down the records before and after (step 2), and get the user's approval: this is live DNS.
+
+### Scheduled job
+
+`/api/cron/emails` sends what is due and retries failures. It needs `Authorization: Bearer <CRON_SECRET>`.
+
+- **Vercel Cron (recommended; needs Vercel Pro for a five-minute schedule).** Add to `vercel.json`, which does not exist yet because Hobby projects refuse a schedule more often than daily:
+
+  ```json
+  { "crons": [{ "path": "/api/cron/emails", "schedule": "*/5 * * * *" }] }
+  ```
+
+  Vercel sends `CRON_SECRET` as the bearer token by itself when that variable is set, and calls with `GET`, which the route accepts. Crons run on production deployments only.
+- **Without Vercel Pro:** any scheduler that can send a header, such as cron-job.org, calling `POST https://kentabeautyclinic.com/api/cron/emails` with the header, every five minutes.
+- Check it: the response is `{"ok":true,"sent":…,"retrying":…,"failed":…}`, or `{"ok":false,"skipped":"no_api_key"}` when Resend is not set up. A wrong secret gets 401.
+
+Each run is capped at 50 emails and about 40 seconds (`maxDuration` 60).
+
+### Dashboard login emails
+
+Invitation and reset emails come from Supabase Auth, not the outbox. After the domain is verified, uncomment the `smtp` and `template` blocks under `auth.email` in `supabase/config.jsonc`, read `npx supabase config diff`, and push with `RESEND_API_KEY` set in the shell (`npx supabase config push`). Raise `auth.rate_limit.email_sent` from 2 as well; it applies once the custom sender is on.
 
 ## Later releases
 
