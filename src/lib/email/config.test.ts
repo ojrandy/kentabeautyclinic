@@ -45,4 +45,10 @@ describe("emailConfig", () => {
       testAddress: null,
     });
   });
+
+  it("treats APP_ENV=production as live off Vercel", () => {
+    expect(
+      emailConfig({ RESEND_API_KEY: "re_live", APP_ENV: "production" }),
+    ).toMatchObject({ ready: true, testAddress: null });
+  });
 });

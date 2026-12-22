@@ -7,9 +7,11 @@ import { siteConfig } from "@/config/site";
  * noindex). Preview deployments share the database and are kept out whole.
  */
 export default function robots(): MetadataRoute.Robots {
+  // APP_ENV=preview hides a staging copy on any host.
   const preview =
-    process.env.VERCEL_ENV !== undefined &&
-    process.env.VERCEL_ENV !== "production";
+    process.env.APP_ENV === "preview" ||
+    (process.env.VERCEL_ENV !== undefined &&
+      process.env.VERCEL_ENV !== "production");
   if (preview) return { rules: { userAgent: "*", disallow: "/" } };
   return {
     rules: {

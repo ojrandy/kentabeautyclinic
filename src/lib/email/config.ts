@@ -13,9 +13,10 @@ export type EmailConfig =
 const address = z.email();
 
 /**
- * Production (Vercel's `VERCEL_ENV`) sends to real recipients. Everything
- * else, including `next start` on a laptop and preview deployments, sends
- * only to EMAIL_TEST_TO, and sends nothing without it.
+ * Production (`APP_ENV=production`, set by hand on hosts such as Hostinger,
+ * or Vercel's `VERCEL_ENV`) sends to real recipients. Everything else,
+ * including `next start` on a laptop and preview deployments, sends only to
+ * EMAIL_TEST_TO, and sends nothing without it.
  */
 export function emailConfig(
   env: Record<string, string | undefined> = process.env,
@@ -23,7 +24,7 @@ export function emailConfig(
   const apiKey = env.RESEND_API_KEY?.trim();
   if (!apiKey) return { ready: false, reason: "no_api_key" };
 
-  const live = env.VERCEL_ENV === "production";
+  const live = env.APP_ENV === "production" || env.VERCEL_ENV === "production";
   const test = env.EMAIL_TEST_TO?.trim() ?? "";
   if (!live && !address.safeParse(test).success) {
     return { ready: false, reason: "no_test_address" };

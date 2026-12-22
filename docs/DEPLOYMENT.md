@@ -4,27 +4,46 @@
 
 | | Local | Preview | Production |
 |---|---|---|---|
-| App | `npm run dev` | Vercel, per branch | Vercel, `main` |
+| App | `npm run dev` | Hostinger staging subdomain (`APP_ENV=preview`) | Hostinger Node.js app, `main` (`APP_ENV=production`) |
 | Database | Development project | Development project | Production project |
 | Email | `EMAIL_TEST_TO` only | `EMAIL_TEST_TO` only | Live |
 
 Development and production never share a database or keys. Until launch there is one Supabase project, `kentabeautyclinic`, used for development (user's decision, 2026-12-09). Before step 3 either wipe it or create a fresh production project.
+
+Hosting moved from Vercel to Hostinger (user's decision, 2026-12-22). The app stays host-neutral: Vercel still works, since `VERCEL_ENV` is honoured too.
+
+## Hostinger setup
+
+Needs a plan that runs Node.js web apps (Business, Cloud, or a VPS). Shared PHP-only hosting cannot run this site: it has server actions, the dashboard, API routes and dynamic pages, so a static export is not possible.
+
+**Node.js web app (hPanel → Websites → Add website → Node.js app)**
+
+1. Connect the GitHub repository and choose branch `main` (or upload a zip without `node_modules`, `.next`, `brand/`, `blender/`, `test-results/`).
+2. Framework: Next.js. Node version: 22 LTS or newer (`engines` in `package.json` needs at least 20.9).
+3. Install `npm ci`, build `npm run build`, start `npm start`. `next start` listens on the `PORT` Hostinger gives it.
+4. Environment variables: every name in `.env.example`, with production values, and `APP_ENV=production` and `NEXT_PUBLIC_SITE_URL=https://kentabeautyclinic.com`. `NEXT_PUBLIC_*` values are baked in at build time, so rebuild after changing them.
+5. Attach the domain and turn on SSL in hPanel; redirect `www` to the bare domain.
+6. Schedule the email job: Hostinger's app plans have no header-sending cron, so use cron-job.org (see "Scheduled job").
+
+**VPS instead:** install Node 22 and PM2, clone, `npm ci && npm run build`, run `pm2 start npm --name kenta -- start`, `pm2 save && pm2 startup`, and put Nginx in front (proxy to port 3000, `client_max_body_size 10m` for payment screenshots) with Certbot for HTTPS. A crontab line with `curl -X POST -H "Authorization: Bearer $CRON_SECRET"` can run the email job.
+
+**Bandwidth:** `public/` is about 81 MB (showroom clips, models, textures). Check the plan's bandwidth and that static files are served with long cache headers.
 
 ## Accounts needed
 
 Open these in the client's name, or transfer them at handover.
 
 - [~] Supabase: `kentabeautyclinic` exists (free plan, West EU) and is used for development until launch
-- [ ] Vercel: a plan that allows commercial use
+- [ ] Hostinger: a plan that runs Node.js web apps (Business, Cloud or VPS)
 - [ ] Resend: an account, an API key with sending access only, and `kentabeautyclinic.com` verified as a sending domain (see "Email")
 - [ ] Hostinger: access to DNS
 - [ ] GitHub: repository access
 
-Check current plan limits and prices before choosing, and tell the client the monthly cost. Showroom clips are the largest transfer, up to 25 MB for a visitor who sees every hall, so estimate Vercel bandwidth from expected visits.
+Check current plan limits and prices before choosing, and tell the client the monthly cost. Showroom clips are the largest transfer, up to 25 MB for a visitor who sees every hall, so estimate Hostinger bandwidth from expected visits.
 
 ## Environment variables
 
-Names and notes are in `.env.example`. Set them separately for Preview and Production in Vercel.
+Names and notes are in `.env.example`. Set them separately for the staging and production apps in hPanel. Set `APP_ENV=production` on the live app only: it is what sends real emails off Vercel.
 
 Email needs `RESEND_API_KEY`, `EMAIL_FROM` and `CRON_SECRET` in both. Set `EMAIL_TEST_TO` for Preview (and in `.env.local`) to an inbox the developer reads; production ignores it. Without a Resend key nothing is sent and emails wait in the queue, so orders still work. See [API.md](API.md#emails).
 
@@ -36,12 +55,12 @@ Email needs `RESEND_API_KEY`, `EMAIL_FROM` and `CRON_SECRET` in both. Set `EMAIL
 2. Back up the current Hostinger site files, and write down every existing DNS record.
 3. Wipe every test order, proof, customer, staff account and storage file from `kentabeautyclinic` (or create a fresh production project), then push migrations and load the catalogue. Restart the order numbers with `alter sequence public.order_number_seq restart with 1`, because test orders have used numbers (KBC-000041 by 10 December). Get the user's approval before deleting anything.
 4. Check that public sign-up is off, then create the owner with `npm run owner -- --email … --name "…"` and send them the printed link privately (it lasts one hour). Push the auth settings in `supabase/config.jsonc` with `npx supabase config push` after reading `npx supabase config diff`; for production, set `site_url` to the domain, add a custom SMTP sender (Resend), because Supabase's built-in sender allows only a few emails an hour and may deliver only to the project team, and then turn on the email templates commented out in that file.
-5. Set production variables in Vercel and deploy to the temporary address.
+5. Set production variables in hPanel and deploy to Hostinger's temporary address.
 6. Add Resend's DNS records (see "Email" below). Do not remove existing MX records.
 7. Schedule `/api/cron/emails` every five minutes (see "Email" below). Then turn on the Supabase Auth sender and templates in `supabase/config.jsonc`.
 8. Have the owner enter the real MoMo and Orange Money accounts (Settings → Payment accounts, with their password), the order email and the WhatsApp numbers (Settings → Clinic details), and check the delivery zones and fees. `e2e/checkout.spec.ts` "a quoted zone with no payment method" and the settings payment test assume no real account exists; update them then.
 9. Complete one real order by each payment method on the temporary address.
-10. Point the domain's website records to Vercel. Leave mail records alone.
+10. Attach the domain to the Hostinger Node.js app. Leave mail records alone.
 11. Check HTTPS, the `www` redirect, both languages, the sitemap and link previews. `NEXT_PUBLIC_SITE_URL` must be the real domain, since canonical addresses, the sitemap and structured data are built from it. Run the home page, a product, a set and the contact page through Google's Rich Results Test and validator.schema.org.
 12. Remove test orders, and submit `https://kentabeautyclinic.com/sitemap.xml` to Google Search Console.
 
@@ -93,7 +112,7 @@ Invitation and reset emails come from Supabase Auth, not the outbox. After the d
 
 ## Going back
 
-- **App:** promote the previous deployment in Vercel.
+- **App:** redeploy the previous commit in hPanel (or `git checkout` it on the VPS and rebuild).
 - **Database:** write a new migration that reverses the change. Do not restore a backup over new orders without approval.
 - **Domain:** restore the DNS records saved in step 2.
 
