@@ -871,6 +871,20 @@ export type Database = {
         }
         Returns: Database["public"]["Enums"]["order_status"]
       }
+      best_sellers: {
+        Args: { p_from: string; p_limit?: number; p_to: string }
+        Returns: {
+          name_en: string
+          name_fr: string
+          orders: number
+          sales_xaf: number
+          set_id: string
+          size_label_en: string
+          size_label_fr: string
+          units: number
+          variant_id: string
+        }[]
+      }
       cancel_order: {
         Args: { p_order_id: string; p_reason?: string }
         Returns: Database["public"]["Enums"]["order_status"]
@@ -904,6 +918,15 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      confirmed_orders_between: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          confirmed_at: string
+          delivery_fee_xaf: number
+          order_id: string
+          subtotal_xaf: number
+        }[]
+      }
       create_order: {
         Args: {
           p_access_token_hash: string
@@ -926,6 +949,25 @@ export type Database = {
           order_status: Database["public"]["Enums"]["order_status"]
           subtotal_xaf: number
           total_xaf: number
+        }[]
+      }
+      customer_list: {
+        Args: {
+          p_limit?: number
+          p_offset?: number
+          p_phone?: string
+          p_q?: string
+        }
+        Returns: {
+          bought_orders: number
+          bought_xaf: number
+          email: string
+          first_order_at: string
+          last_order_at: string
+          name: string
+          orders: number
+          phone: string
+          total: number
         }[]
       }
       finish_email: {
@@ -951,6 +993,22 @@ export type Database = {
       review_payment_proof: {
         Args: { p_approve: boolean; p_proof_id: string; p_reason?: string }
         Returns: Database["public"]["Enums"]["order_status"]
+      }
+      sales_series: {
+        Args: { p_bucket: string; p_from: string; p_to: string }
+        Returns: {
+          bucket: string
+          orders: number
+          sales_xaf: number
+        }[]
+      }
+      sales_totals: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          delivery_xaf: number
+          orders: number
+          sales_xaf: number
+        }[]
       }
       save_delivery_zone: {
         Args: { p_zone: Json }

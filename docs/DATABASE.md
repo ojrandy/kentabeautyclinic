@@ -67,6 +67,8 @@ All                confirmed ► preparing ► out_for_delivery ► delivered
 
 Status changes only through database functions that check the caller, the current status and the allowed move, then write an `order_events` row.
 
+**Sales** are the products (`subtotal_xaf`) of orders that reached `confirmed` and are not cancelled. Each counts on the local date of its confirmation event, in Africa/Douala (UTC+1, no summer time). Delivery fees are summed apart. A sale cancelled later leaves the past totals.
+
 ## Functions
 
 | Function | Does |
@@ -84,6 +86,9 @@ Status changes only through database functions that check the caller, the curren
 | `save_product`, `save_set` | Save a product with all its sizes, or a set with its contents, in one transaction as the caller. Refuse a save over a newer one (`edited_elsewhere`, compared to the millisecond). Never change stock; never remove an ordered size |
 | `adjust_stock` | Adds or removes stock by a difference, never below 0 |
 | `order_status_counts` | Orders per status, for the order desk's tabs. Runs as the caller, so row level security decides what is counted |
+| `confirmed_orders_between` | As the caller. Orders whose first move to `confirmed` falls between two local dates in Africa/Douala, both included, and that are not cancelled now, with their products total and delivery fee. `invalid_range` when reversed, empty or over 367 days. A partial index on `order_events (created_at, order_id) where to_status = 'confirmed'` serves it |
+| `sales_totals`, `sales_series`, `best_sellers` | As the caller, built on `confirmed_orders_between`. Totals (orders, products, delivery apart); one row per hour, day or week with empty ones filled (`hour` only up to 7 days); and sizes and sets ranked by units, then money, named as on their latest order |
+| `customer_list` | As the caller. Orders grouped by phone: latest name and email, orders, confirmed orders and their products total, first and last order, and the number of matches for paging. Matches any name used or at least three phone digits; `p_phone` picks one customer |
 | `save_payment_account` | Server only (`service_role`). Takes the owner's id after the server has checked their password, checks they are an active owner, updates the method's account (or adds the first), refuses a stale save (`edited_elsewhere`), and queues `payment-account-clinic`. Saving the same values changes nothing |
 | `save_delivery_zone`, `order_delivery_zones` | As the caller, owners only. A new zone goes last; a quoted zone gets no fee and no cash on delivery. Reordering writes only rows whose place changes |
 | `save_site_settings` | As the caller, owners only, with a version check |

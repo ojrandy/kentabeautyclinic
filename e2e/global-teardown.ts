@@ -16,7 +16,8 @@ export default async function globalTeardown() {
   const { data, error } = await db
     .from("orders")
     .select("customer_name")
-    .like("customer_name", "E2E Test %");
+    // The overview test names one "=E2E Test …" to check the CSV export.
+    .or("customer_name.like.E2E Test %,customer_name.like.=E2E Test %");
   if (error) throw error;
   await deleteTestOrders([...new Set(data.map((row) => row.customer_name))]);
   // After the orders: a product an order still points at cannot be deleted.

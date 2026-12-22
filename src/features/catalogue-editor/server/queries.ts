@@ -1,6 +1,6 @@
 import "server-only";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { itemsTotal } from "../stock";
+import { itemsTotal, stockState } from "../stock";
 import type {
   AdminProductRow,
   AdminSetRow,
@@ -8,6 +8,7 @@ import type {
   Category,
   EditableProduct,
   EditableSet,
+  LowStockItem,
   VariantOption,
 } from "../types";
 
@@ -241,4 +242,42 @@ export async function listVariantOptions(): Promise<VariantOption[]> {
       priceXaf: row.price_xaf,
       productStatus: row.products.status,
     }));
+}
+
+/**
+ * Sizes of active products that are switched on and priced, whose tracked
+ * stock is at or under its warning level, or gone. Fewest left first.
+ * Untracked sizes never appear: the clinic has not given counts for them.
+ */
+export async function listLowStock(): Promise<LowStockItem[]> {
+  const { supabase } = await client();
+  const { data, error } = await supabase
+    .from("product_variants")
+    .select(
+      `${VARIANT_COLUMNS}, product_id, products!inner (name_en, name_fr, status)`,
+    )
+    .eq("track_stock", true)
+    .eq("available", true)
+    .not("price_xaf", "is", null)
+    .eq("products.status", "active");
+  if (error) fail("Low stock", error);
+
+  return data
+    .flatMap((row): LowStockItem[] => {
+      const state = stockState(toVariant(row));
+      if (state === "ok") return [];
+      return [
+        {
+          productId: row.product_id,
+          variantId: row.id,
+          name: { en: row.products.name_en, fr: row.products.name_fr },
+          size: { en: row.size_label_en, fr: row.size_label_fr },
+          stock: row.stock,
+          state,
+        },
+      ];
+    })
+    .toSorted(
+      (a, b) => a.stock - b.stock || a.name.en.localeCompare(b.name.en),
+    );
 }

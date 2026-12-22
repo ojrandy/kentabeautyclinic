@@ -93,3 +93,13 @@ export type EditableSet = {
   priceXaf: number | null;
   items: { variantId: string; quantity: number }[];
 };
+
+/** A size on sale whose tracked stock is low or gone. */
+export type LowStockItem = {
+  productId: string;
+  variantId: string;
+  name: Pair;
+  size: { en: string; fr: string };
+  stock: number;
+  state: Exclude<StockState, "ok">;
+};

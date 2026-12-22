@@ -7,14 +7,43 @@ import { orderToken } from "@/lib/orders/token";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { formatXaf } from "@/lib/utils/money";
 import { PAGE_SIZE, type ListParams } from "../schemas";
-import { statusesFor, type StatusCounts } from "../statuses";
-import type { DeskEmail, DeskOrder, DeskProof, OrderList } from "../types";
+import { statusesFor, TO_DO, type StatusCounts } from "../statuses";
+import type {
+  DeskEmail,
+  DeskOrder,
+  DeskProof,
+  OrderList,
+  OrderRow,
+} from "../types";
 
 // Every read here runs as the signed-in person, so row level security applies:
 // only active staff and owners see orders.
 
 const PROOF_BUCKET = "payment-proofs";
 const SCREENSHOT_SECONDS = 60;
+
+const LIST_COLUMNS =
+  "id, number, created_at, customer_name, customer_phone, total_xaf, payment_method, status";
+
+const toRow = (row: {
+  id: string;
+  number: string;
+  created_at: string;
+  customer_name: string;
+  customer_phone: string;
+  total_xaf: number | null;
+  payment_method: OrderRow["paymentMethod"];
+  status: OrderRow["status"];
+}): OrderRow => ({
+  id: row.id,
+  number: row.number,
+  createdAt: row.created_at,
+  customerName: row.customer_name,
+  customerPhone: row.customer_phone,
+  totalXaf: row.total_xaf,
+  paymentMethod: row.payment_method,
+  status: row.status,
+});
 
 export async function listOrders({
   tab,
@@ -26,10 +55,7 @@ export async function listOrders({
 
   let query = supabase
     .from("orders")
-    .select(
-      "id, number, created_at, customer_name, customer_phone, total_xaf, payment_method, status",
-      { count: "exact" },
-    )
+    .select(LIST_COLUMNS, { count: "exact" })
     .order("created_at", { ascending: false })
     .range(from, from + PAGE_SIZE - 1);
 
@@ -47,27 +73,50 @@ export async function listOrders({
 
   const [{ data, count, error }, counts] = await Promise.all([
     query,
-    supabase.rpc("order_status_counts"),
+    orderStatusCounts(),
   ]);
   if (error) throw new Error(`Orders: ${error.message}`);
-  if (counts.error) throw new Error(`Order counts: ${counts.error.message}`);
 
-  return {
-    rows: data.map((row) => ({
-      id: row.id,
-      number: row.number,
-      createdAt: row.created_at,
-      customerName: row.customer_name,
-      customerPhone: row.customer_phone,
-      totalXaf: row.total_xaf,
-      paymentMethod: row.payment_method,
-      status: row.status,
-    })),
-    total: count ?? 0,
-    counts: Object.fromEntries(
-      counts.data.map((row) => [row.status, Number(row.count)]),
-    ) as StatusCounts,
-  };
+  return { rows: data.map(toRow), total: count ?? 0, counts };
+}
+
+/** Orders per status, for the tabs and the dashboard home. */
+export async function orderStatusCounts(): Promise<StatusCounts> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase.rpc("order_status_counts");
+  if (error) throw new Error(`Order counts: ${error.message}`);
+  return Object.fromEntries(
+    data.map((row) => [row.status, Number(row.count)]),
+  ) as StatusCounts;
+}
+
+/** The orders that have waited longest for the clinic, oldest first. */
+export async function oldestWaitingOrders(limit = 5): Promise<OrderRow[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("orders")
+    .select(LIST_COLUMNS)
+    .in("status", [...TO_DO])
+    .order("created_at", { ascending: true })
+    .limit(limit);
+  if (error) throw new Error(`Waiting orders: ${error.message}`);
+  return data.map(toRow);
+}
+
+/** One customer's orders, newest first, up to `limit`. */
+export async function ordersForPhone(
+  phone: string,
+  limit = 100,
+): Promise<OrderRow[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("orders")
+    .select(LIST_COLUMNS)
+    .eq("customer_phone", phone)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(`Customer orders: ${error.message}`);
+  return data.map(toRow);
 }
 
 const toProof = (row: {

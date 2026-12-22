@@ -118,6 +118,7 @@ The session actions are in `features/admin/server/auth-actions.ts`. They take `F
 |---|---|---|
 | `POST /api/cron/emails` (also `GET`, which Vercel Cron uses) | Scheduled job every five minutes | `Authorization: Bearer CRON_SECRET`, compared in constant time. Without a `CRON_SECRET` of at least 32 characters every call gets 401 |
 | `GET /api/health` | Uptime monitor | None; reveals only `ok` |
+| `GET /[locale]/admin/orders/export?range=…` | Staff, from the dashboard home | `getStaffMember()` in the handler (layouts do not run for routes): 401 with an empty body otherwise. Every order placed in the period, whatever its status, read as the caller in pages of 1,000, one row each, headings and statuses in the URL's language. `private, no-store` and `X-Robots-Tag`. Cells are quoted, and text starting with `=`, `+`, `-`, `@`, a tab or a return (after spaces) gets a leading apostrophe; UTF-8 with a byte order mark |
 
 ## Emails
 

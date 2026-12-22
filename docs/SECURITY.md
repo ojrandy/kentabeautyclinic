@@ -92,6 +92,8 @@ Store a hash of the IP address, not the address: rate-limit keys are `create_ord
 
 - Set a Content Security Policy, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, and framing protection.
 - Collect only what delivery needs. Publish a privacy page in both languages.
+- The order export is for staff only and checks the session itself. A customer can type a name a spreadsheet would run (`=HYPERLINK(…)`), so every text cell that could start a formula is written with a leading apostrophe (`features/sales/csv.ts`). Phone numbers therefore show as `'+237…`.
+- A customer's page shows their number in the address but never their name in the tab title, which others may see.
 - Agree with the client how long to keep screenshots. Suggest 90 days after delivery.
 
 ## Before launch

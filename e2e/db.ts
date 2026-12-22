@@ -145,15 +145,19 @@ const sha256 = (value: string) =>
   createHash("sha256").update(value).digest("hex");
 
 /** A cash order in Buea, made by the real create_order, waiting to be confirmed. */
-export async function createCashOrder(label: string): Promise<TestOrder> {
-  const name = testName(label);
+export async function createCashOrder(
+  label: string,
+  { phone = "+237675527368", prefix = "" } = {},
+): Promise<TestOrder> {
+  // A prefix tests names a spreadsheet would read as a formula.
+  const name = `${prefix}${testName(label)}`;
   const tokenHash = sha256(randomUUID());
   const { data, error } = await db.rpc("create_order", {
     p_idempotency_key: randomUUID(),
     p_access_token_hash: tokenHash,
     p_items: [{ variant_id: GLOW_OIL, quantity: 1 }],
     p_customer_name: name,
-    p_customer_phone: "+237675527368",
+    p_customer_phone: phone,
     p_locale: "fr",
     p_zone_id: BUEA,
     p_address: "Molyko, near the junction",

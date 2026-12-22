@@ -30,6 +30,7 @@ The checkout and order tests (`e2e/checkout.spec.ts`, `e2e/order.spec.ts`) write
 - `create_order` ignores client prices, handles stock races and respects the idempotency key
 - Row level security for visitor, staff and owner
 - The email outbox: overlapping claims never share a row, the retry waits, a run whose lease ran out cannot overwrite the next, and staff resend (`email-delivery.db.test.ts`)
+- Sales against a hand calculation on known orders: one day, a week, a confirmation at 23:30 UTC landing on the next Buea day, cancelled and unconfirmed orders left out, filled hours and days, best sellers and customers grouped by phone (`sales.db.test.ts`)
 
 **End to end**
 1. Order by MoMo, upload proof, staff approve, customer sees Confirmed
@@ -42,6 +43,7 @@ The checkout and order tests (`e2e/checkout.spec.ts`, `e2e/order.spec.ts`) write
 8. The still tier, and a clip that refuses to play, can still reach every hall and buy a product
 9. A showcased product that is out of stock shows "Back soon", and a hidden one cannot be opened
 10. Both languages render with no missing strings
+11. The dashboard home shows today's sales equal to a sum made in the test from raw order rows, the export defuses a formula name, and customers group by phone (`e2e/overview.spec.ts`)
 
 Test data uses obviously fake names. Tests never send real email or run against production: unit tests use a fake sender, and browser tests run without a Resend key, so their emails stay queued.
 

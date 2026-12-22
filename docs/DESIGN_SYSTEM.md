@@ -124,6 +124,17 @@ Primitives are in `src/components/ui`: button, icon button, input, select, texta
 - Forms keep visible labels, and errors say how to fix the problem.
 - The dashboard uses the same tokens, with denser spacing and no decorative motion.
 
+## Charts
+
+The dashboard's sales chart (`features/sales/components/sales-chart.tsx`) follows these rules.
+
+- One series in `leaf`, columns at most 24 px wide with 4 px rounded tops, a 2 px gap between neighbours, and nothing drawn for zero. The hovered or focused column turns `leaf-deep` over a `mint` band.
+- Gridlines are 1 px `line`, on round values (`niceScale`); axis numbers in full under 10,000, compact above. Labels under the columns thin out to about 5 on a phone and 10 wider up.
+- One series, so no legend: the title says what is plotted ("Sales by day").
+- A tooltip on hover and on keyboard focus (arrow keys, Home, End) shows the value first, then the period and the order count, and is announced in a live region. A table with the same numbers sits under "Show the numbers as a table".
+- Best sellers are a table; a thin `leaf` bar on a `mint` track under each name shows units next to the number.
+- The dashboard's one big figure is confirmed sales, in the body font. No colour carries meaning alone: waiting work uses `warning` with an icon and words.
+
 ## Over the showroom
 
 Text and controls over renders need their own care, because the image behind them changes.

@@ -512,7 +512,6 @@
       "viewShop": "View the shop",
       "signOut": "Sign out"
     },
-    "pending": "This part of the dashboard is being built and will appear here soon.",
     "welcome": "Welcome, {name}",
     "auth": {
       "home": "Kenta Beauty Clinic, shop",
@@ -1260,6 +1259,155 @@
         "tooLong": "This is too long.",
         "email": "Enter an email address, such as name@example.com.",
         "alreadyStaff": "Already on the team."
+      }
+    },
+    "overview": {
+      "work": {
+        "title": "Waiting for you",
+        "none": "Nothing is waiting. New orders and payments to check will appear here.",
+        "clear": "Nothing waiting",
+        "payments": {
+          "label": "Payments to check",
+          "hint": "Check the money arrived, then approve or reject"
+        },
+        "confirm": {
+          "label": "Orders to confirm",
+          "hint": "Cash on delivery orders to accept"
+        },
+        "quotes": {
+          "label": "Fees to set",
+          "hint": "Customers waiting for a delivery price"
+        },
+        "lowStock": {
+          "label": "Low stock",
+          "hint": "Sizes running out or sold out"
+        }
+      },
+      "oldest": {
+        "title": "Waiting longest",
+        "all": "All orders to do"
+      },
+      "lowStock": {
+        "title": "Running low",
+        "all": "Open products running low",
+        "out": "Sold out",
+        "left": "{count, plural, =1 {1 left} other {# left}}",
+        "more": "{count, plural, =1 {And 1 more size.} other {And # more sizes.}}"
+      }
+    },
+    "sales": {
+      "title": "Sales",
+      "period": "Showing {period}, Buea time.",
+      "range": {
+        "label": "Period",
+        "today": "Today",
+        "7d": "Last 7 days",
+        "30d": "Last 30 days",
+        "custom": "Choose dates",
+        "from": "From",
+        "to": "To",
+        "show": "Show",
+        "export": "Download orders (CSV)"
+      },
+      "totals": {
+        "sales": "Confirmed sales",
+        "salesHint": "Products only, without delivery",
+        "orders": "Orders",
+        "average": "Average order",
+        "delivery": "Delivery fees",
+        "deliveryHint": "Collected on the same orders, not part of sales"
+      },
+      "chart": {
+        "title": "Sales {by}",
+        "by": {
+          "hour": "by hour",
+          "day": "by day",
+          "week": "by week"
+        },
+        "label": "Sales {by}, {period}. Use the left and right arrow keys to read each bar.",
+        "orders": "{count, plural, =0 {No orders} =1 {1 order} other {# orders}}",
+        "table": "Show the numbers as a table",
+        "weekOf": "Week of {date}",
+        "when": {
+          "hour": "Hour",
+          "day": "Day",
+          "week": "Week"
+        }
+      },
+      "empty": {
+        "title": "No confirmed sales in this period",
+        "body": "Sales appear here once an order is confirmed. Try a longer period."
+      },
+      "best": {
+        "title": "Best sellers",
+        "empty": "Products sold in confirmed orders will be ranked here.",
+        "product": "Product",
+        "units": "Sold",
+        "sales": "Sales",
+        "set": "Set"
+      },
+      "definition": "Sales are the products in orders that were confirmed and not cancelled since. Each order counts on the day it was confirmed, on the clinic’s clock in Buea (Africa/Douala). Delivery fees are counted separately. The download lists every order placed in this period, whatever its status.",
+      "export": {
+        "columns": {
+          "number": "Order",
+          "placed": "Placed (Buea time)",
+          "confirmed": "Confirmed (Buea time)",
+          "status": "Status",
+          "customer": "Customer",
+          "phone": "Phone",
+          "email": "Email",
+          "language": "Language",
+          "zone": "Delivery zone",
+          "payment": "Payment",
+          "items": "Items",
+          "subtotal": "Products (FCFA)",
+          "delivery": "Delivery (FCFA)",
+          "total": "Total (FCFA)"
+        }
+      }
+    },
+    "customers": {
+      "title": "Customers",
+      "intro": "Customers order without an account, so each phone number is one customer. Their latest name and email are shown.",
+      "search": {
+        "label": "Search customers",
+        "placeholder": "Name or phone",
+        "submit": "Search",
+        "clear": "Clear the search",
+        "results": "Results for “{q}”"
+      },
+      "list": {
+        "caption": "Customers",
+        "customer": "Customer",
+        "ordersColumn": "Orders",
+        "bought": "Bought",
+        "last": "Last order",
+        "orders": "{count, plural, =1 {1 order} other {# orders}}",
+        "confirmedCount": "{count} confirmed",
+        "showing": "{from} to {to} of {total}",
+        "pages": "Pages",
+        "previous": "Previous",
+        "next": "Next",
+        "empty": {
+          "none": "No customers yet",
+          "noneBody": "Everyone who places an order appears here, grouped by phone number.",
+          "search": "No customers match “{q}”",
+          "searchBody": "Search by any name the customer used, or by at least three digits of their phone number."
+        }
+      },
+      "detail": {
+        "metaTitle": "Customer",
+        "back": "All customers",
+        "call": "Call",
+        "whatsapp": "WhatsApp",
+        "email": "Email",
+        "orders": "Orders",
+        "confirmed": "Confirmed",
+        "bought": "Bought",
+        "first": "First order",
+        "boughtHint": "Bought counts the products in confirmed orders that were not cancelled, without delivery.",
+        "history": "Order history",
+        "latest": "Showing the latest {shown} of {total} orders."
       }
     }
   },

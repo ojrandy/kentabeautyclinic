@@ -512,7 +512,6 @@
       "viewShop": "Voir la boutique",
       "signOut": "Se déconnecter"
     },
-    "pending": "Cette partie du tableau de bord est en préparation et apparaîtra ici bientôt.",
     "welcome": "Bienvenue, {name}",
     "auth": {
       "home": "Kenta Beauty Clinic, boutique",
@@ -1260,6 +1259,155 @@
         "tooLong": "C’est trop long.",
         "email": "Saisissez une adresse e-mail, par exemple nom@example.com.",
         "alreadyStaff": "Déjà dans l’équipe."
+      }
+    },
+    "overview": {
+      "work": {
+        "title": "En attente",
+        "none": "Rien n’attend. Les nouvelles commandes et les paiements à vérifier apparaîtront ici.",
+        "clear": "Rien en attente",
+        "payments": {
+          "label": "Paiements à vérifier",
+          "hint": "Vérifiez que l’argent est arrivé, puis acceptez ou refusez"
+        },
+        "confirm": {
+          "label": "Commandes à confirmer",
+          "hint": "Commandes payées à la livraison à accepter"
+        },
+        "quotes": {
+          "label": "Frais à fixer",
+          "hint": "Des clients attendent un prix de livraison"
+        },
+        "lowStock": {
+          "label": "Stock bas",
+          "hint": "Formats presque épuisés ou épuisés"
+        }
+      },
+      "oldest": {
+        "title": "En attente depuis le plus longtemps",
+        "all": "Toutes les commandes à traiter"
+      },
+      "lowStock": {
+        "title": "Bientôt épuisés",
+        "all": "Ouvrir les produits en stock bas",
+        "out": "Épuisé",
+        "left": "{count, plural, =1 {Plus que 1} other {Plus que #}}",
+        "more": "{count, plural, =1 {Et 1 autre format.} other {Et # autres formats.}}"
+      }
+    },
+    "sales": {
+      "title": "Ventes",
+      "period": "Période : {period}, heure de Buea.",
+      "range": {
+        "label": "Période",
+        "today": "Aujourd’hui",
+        "7d": "7 derniers jours",
+        "30d": "30 derniers jours",
+        "custom": "Choisir des dates",
+        "from": "Du",
+        "to": "Au",
+        "show": "Afficher",
+        "export": "Télécharger les commandes (CSV)"
+      },
+      "totals": {
+        "sales": "Ventes confirmées",
+        "salesHint": "Produits seuls, sans la livraison",
+        "orders": "Commandes",
+        "average": "Commande moyenne",
+        "delivery": "Frais de livraison",
+        "deliveryHint": "Perçus sur ces commandes, hors ventes"
+      },
+      "chart": {
+        "title": "Ventes {by}",
+        "by": {
+          "hour": "par heure",
+          "day": "par jour",
+          "week": "par semaine"
+        },
+        "label": "Ventes {by}, {period}. Utilisez les flèches gauche et droite pour lire chaque barre.",
+        "orders": "{count, plural, =0 {Aucune commande} =1 {1 commande} other {# commandes}}",
+        "table": "Voir les chiffres sous forme de tableau",
+        "weekOf": "Semaine du {date}",
+        "when": {
+          "hour": "Heure",
+          "day": "Jour",
+          "week": "Semaine"
+        }
+      },
+      "empty": {
+        "title": "Aucune vente confirmée sur cette période",
+        "body": "Les ventes apparaissent ici dès qu’une commande est confirmée. Essayez une période plus longue."
+      },
+      "best": {
+        "title": "Meilleures ventes",
+        "empty": "Les produits vendus dans les commandes confirmées seront classés ici.",
+        "product": "Produit",
+        "units": "Vendus",
+        "sales": "Ventes",
+        "set": "Coffret"
+      },
+      "definition": "Les ventes sont les produits des commandes confirmées et non annulées depuis. Chaque commande compte le jour de sa confirmation, à l’heure de la clinique à Buea (Africa/Douala). Les frais de livraison sont comptés à part. Le téléchargement liste toutes les commandes passées sur cette période, quel que soit leur statut.",
+      "export": {
+        "columns": {
+          "number": "Commande",
+          "placed": "Passée le (heure de Buea)",
+          "confirmed": "Confirmée le (heure de Buea)",
+          "status": "Statut",
+          "customer": "Client",
+          "phone": "Téléphone",
+          "email": "E-mail",
+          "language": "Langue",
+          "zone": "Zone de livraison",
+          "payment": "Paiement",
+          "items": "Articles",
+          "subtotal": "Produits (FCFA)",
+          "delivery": "Livraison (FCFA)",
+          "total": "Total (FCFA)"
+        }
+      }
+    },
+    "customers": {
+      "title": "Clients",
+      "intro": "Les clients commandent sans compte : chaque numéro de téléphone correspond à un client. Leur dernier nom et leur dernier e-mail sont affichés.",
+      "search": {
+        "label": "Rechercher des clients",
+        "placeholder": "Nom ou téléphone",
+        "submit": "Rechercher",
+        "clear": "Effacer la recherche",
+        "results": "Résultats pour « {q} »"
+      },
+      "list": {
+        "caption": "Clients",
+        "customer": "Client",
+        "ordersColumn": "Commandes",
+        "bought": "Achats",
+        "last": "Dernière commande",
+        "orders": "{count, plural, =1 {1 commande} other {# commandes}}",
+        "confirmedCount": "{count, plural, =1 {1 confirmée} other {# confirmées}}",
+        "showing": "{from} à {to} sur {total}",
+        "pages": "Pages",
+        "previous": "Précédente",
+        "next": "Suivante",
+        "empty": {
+          "none": "Aucun client pour l’instant",
+          "noneBody": "Toute personne qui passe commande apparaît ici, regroupée par numéro de téléphone.",
+          "search": "Aucun client ne correspond à « {q} »",
+          "searchBody": "Cherchez par n’importe quel nom utilisé par le client, ou par au moins trois chiffres de son numéro."
+        }
+      },
+      "detail": {
+        "metaTitle": "Client",
+        "back": "Tous les clients",
+        "call": "Appeler",
+        "whatsapp": "WhatsApp",
+        "email": "E-mail",
+        "orders": "Commandes",
+        "confirmed": "Confirmées",
+        "bought": "Achats",
+        "first": "Première commande",
+        "boughtHint": "Les achats comptent les produits des commandes confirmées et non annulées, sans la livraison.",
+        "history": "Historique des commandes",
+        "latest": "Les {shown} dernières commandes sur {total}."
       }
     }
   },

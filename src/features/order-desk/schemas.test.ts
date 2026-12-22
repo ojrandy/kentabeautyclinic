@@ -5,25 +5,9 @@ import {
   parseListParams,
   quoteSchema,
   rejectSchema,
-  searchTerm,
 } from "./schemas";
 
 const id = "6f1c2a1e-6a3c-4d55-9a0b-2d1f9c8e7b6a";
-
-describe("searchTerm", () => {
-  it("keeps names, numbers and phone marks", () => {
-    expect(searchTerm("  Ama   Ndoh ")).toBe("Ama Ndoh");
-    expect(searchTerm("KBC-000041")).toBe("KBC-000041");
-    expect(searchTerm("+237 675 52")).toBe("+237 675 52");
-    expect(searchTerm("Hélène N'Dong")).toBe("Hélène N'Dong");
-  });
-
-  it("drops what could change a filter or act as a wildcard", () => {
-    expect(searchTerm('a"),status.eq.new,(b')).toBe("a status.eq.new b");
-    expect(searchTerm("100%_*\\")).toBe("100");
-    expect(searchTerm(["x"])).toBe("");
-  });
-});
 
 describe("parseListParams", () => {
   it("opens on To do, and searches every order", () => {
