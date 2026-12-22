@@ -168,11 +168,19 @@ export function CheckoutForm({
 
   if (!view.loaded || placed) {
     return (
-      <div aria-busy className="grid gap-4">
+      // The form's own shape and about its height, so the footer starts below
+      // the screen and does not jump when the form arrives.
+      <div
+        aria-busy
+        className="grid items-start gap-8 lg:grid-cols-[1fr_24rem]"
+      >
         <span className="sr-only">{t("loading")}</span>
-        <Skeleton className="h-12 w-2/3" />
-        <Skeleton className="h-40" />
-        <Skeleton className="h-40" />
+        <div className="grid gap-8">
+          <Skeleton className="h-80" />
+          <Skeleton className="h-[30rem]" />
+          <Skeleton className="h-40" />
+        </div>
+        <Skeleton className="hidden h-72 lg:block" />
       </div>
     );
   }

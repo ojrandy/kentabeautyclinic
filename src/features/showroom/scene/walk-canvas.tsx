@@ -43,7 +43,12 @@ import {
 } from "../walk";
 import { useWalk } from "../walk-store";
 import { focusFrame } from "./focused-product";
-import { productUrl, useModel } from "./models";
+import {
+  productUrl,
+  ReleaseCached,
+  useCachedTextures,
+  useModel,
+} from "./models";
 import { Ready } from "./ready";
 
 const { ACTION } = CameraControlsImpl;
@@ -90,6 +95,7 @@ function envKey(chunk: string): HallKey {
 function useEnvMaps() {
   const urls = useMemo(() => HALL_KEYS.map((key) => renderUrls.env(key)), []);
   const textures = useLoader(HDRLoader, urls);
+  useCachedTextures(textures);
   return useMemo(() => {
     const byHall = new Map<HallKey, THREE.Texture>();
     textures.forEach((texture, index) => {
@@ -1227,6 +1233,7 @@ export default function WalkCanvas({
         bounds={(rate) => (rate > 100 ? [45, 90] : [26, 50])}
         onDecline={() => setDpr((value) => Math.max(1, value - 0.5))}
       />
+      <ReleaseCached />
       <Suspense fallback={null}>
         <Scene
           world={world}

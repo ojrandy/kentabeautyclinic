@@ -15,6 +15,7 @@ import {
   type Shape,
 } from "../renders";
 import { FocusedProduct } from "./focused-product";
+import { ReleaseCached } from "./models";
 
 export { preloadProduct } from "./models";
 
@@ -123,6 +124,7 @@ export default function FocusCanvas({
           });
         }}
       />
+      <ReleaseCached />
       <RenderCamera hall={hall} shape={shape} frame={frame} stage={stage} />
       <Suspense fallback={null}>
         <Environment

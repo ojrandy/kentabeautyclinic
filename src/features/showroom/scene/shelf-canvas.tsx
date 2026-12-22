@@ -37,7 +37,7 @@ import {
 import { useShelfFocus } from "../shelf-store";
 import type { LocalisedProduct } from "../types";
 import { focusFrame } from "./focused-product";
-import { productUrl, useModel } from "./models";
+import { productUrl, ReleaseCached, useModel } from "./models";
 
 const SHELF_URL = "/models/showroom/shelf.glb";
 const FOV = 35;
@@ -617,6 +617,7 @@ export default function ShelfCanvas({
         bounds={(rate) => (rate > 100 ? [45, 90] : [26, 50])}
         onDecline={() => setDpr((value) => Math.max(1, value - 0.5))}
       />
+      <ReleaseCached />
       <Suspense fallback={null}>
         <Environment files={renderUrls.env(hall)} />
         <ShelfUnit />

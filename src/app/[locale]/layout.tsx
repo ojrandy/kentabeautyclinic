@@ -8,14 +8,19 @@ import { routing } from "@/i18n/routing";
 import { SHARE_IMAGE } from "@/lib/seo/metadata";
 import "../globals.css";
 
+// `subsets` lists the files that are preloaded. English and French need only
+// latin (é, ç and œ included). Latin-ext is still declared with its unicode
+// range, so the browser fetches it only for a name that uses it.
 const montserrat = Montserrat({
-  subsets: ["latin", "latin-ext"],
+  subsets: ["latin"],
   variable: "--font-montserrat",
 });
 
+// Every display heading is semibold. Each extra weight was two more font
+// files competing with the first paint on a phone.
 const montserratAlternates = Montserrat_Alternates({
-  subsets: ["latin", "latin-ext"],
-  weight: ["500", "600", "700"],
+  subsets: ["latin"],
+  weight: "600",
   variable: "--font-montserrat-alternates",
 });
 

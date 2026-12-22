@@ -23,7 +23,8 @@
     "owner": "tsx scripts/create-owner.mts",
     "walk": "tsx scripts/build-walk.mts",
     "emails:preview": "tsx scripts/preview-emails.mts",
-    "share-image": "tsx scripts/build-share-image.mts"
+    "share-image": "tsx scripts/build-share-image.mts",
+    "perf": "tsx scripts/measure-performance.mts"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
