@@ -20,7 +20,7 @@ Needs a plan that runs Node.js web apps (Business, Cloud, or a VPS). Shared PHP-
 
 1. Connect the GitHub repository and choose branch `main` (or upload a zip without `node_modules`, `.next`, `brand/`, `blender/`, `test-results/`).
 2. Framework: Next.js. Node version: 22 LTS or newer (`engines` in `package.json` needs at least 20.9).
-3. Install `npm ci`, build `npm run build`, start `npm start`. `next start` listens on the `PORT` Hostinger gives it.
+3. Install `npm ci`, build `npm run build`, start `npm start`. Hostinger's build servers block loopback connections, so `next.config.ts` runs Turbopack's loaders in worker threads (`experimental.turbopackPluginRuntimeStrategy`); without it the build fails on `globals.css` with `ECONNREFUSED 127.0.0.1`. `next start` listens on the `PORT` Hostinger gives it.
 4. Environment variables: every name in `.env.example`, with production values, and `APP_ENV=production` and `NEXT_PUBLIC_SITE_URL=https://kentabeautyclinic.com`. `NEXT_PUBLIC_*` values are baked in at build time, so rebuild after changing them.
 5. Attach the domain and turn on SSL in hPanel; redirect `www` to the bare domain.
 6. Schedule the email job: Hostinger's app plans have no header-sending cron, so use cron-job.org (see "Scheduled job").

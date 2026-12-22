@@ -36,6 +36,11 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  // Hostinger's build servers block loopback TCP, which Turbopack's default
+  // child-process loader runtime needs (Tailwind failed with ECONNREFUSED).
+  experimental: {
+    turbopackPluginRuntimeStrategy: "workerThreads",
+  },
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },
