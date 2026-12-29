@@ -1,0 +1,65 @@
+{
+  "exposure": 1,
+  "toneMapping": "AgX",
+  "cameras": {
+    "landscape": {
+      "position": [-0.25, 0.5, 1.9],
+      "quaternion": [-0.044603, 0, 0, 0.999005],
+      "fov": 22.8952,
+      "aspect": 1.777778,
+      "near": 0.05,
+      "far": 30
+    },
+    "portrait": {
+      "position": [0, 0.78, 1.5],
+      "quaternion": [-0.026638, 0, 0, 0.999645],
+      "fov": 61.9275,
+      "aspect": 0.5625,
+      "near": 0.05,
+      "far": 30
+    }
+  },
+  "env": {
+    "position": [0, 0.36, 0]
+  },
+  "leaf": {
+    "position": [0, 0.36, 0],
+    "height": 0.3
+  },
+  "products": ["radiant-glow-oil", "whitening-black-soap", "mango-body-butter"],
+  "nodes": [
+    "hero__glass",
+    "hero__gold",
+    "hero__leaf",
+    "product__radiant-glow-oil",
+    "product__whitening-black-soap",
+    "product__mango-body-butter"
+  ],
+  "measured": {
+    "glbBytes": 535240,
+    "envBytes": 56700,
+    "triangles": 113568,
+    "images": {
+      "still": {
+        "landscape": {
+          "avif": 18088,
+          "webp": 28786
+        },
+        "portrait": {
+          "avif": 14297,
+          "webp": 22910
+        }
+      },
+      "plate": {
+        "landscape": {
+          "avif": 4317,
+          "webp": 10450
+        },
+        "portrait": {
+          "avif": 4503,
+          "webp": 10128
+        }
+      }
+    }
+  }
+}

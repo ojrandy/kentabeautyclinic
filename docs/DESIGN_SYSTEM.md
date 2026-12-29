@@ -61,6 +61,7 @@ Files are in `public/images/logo`. Use the `Logo` component for the full logo.
 - The side-by-side arrangement and its spacing come from the flyers.
 - The dark version matches the logo on the live site (`kentabeautyclinic.com/images/logo.png`), which is only 252px wide. The light version follows the product labels.
 - The cut-outs are transparent. Do not recolour, stretch or add effects.
+- One exception, decided with the user on 29 December 2026: the home page hero is a 3D sculpture of `symbol.svg`, the exact outline extruded in frosted glass tinted with the logo's lime, with a gold edge ([HOME.md](HOME.md#3d-hero)). It is never stretched or redrawn. The client approves it with the hero still.
 - After changing `symbol.svg`, run `npx tsx scripts/build-icons.mts` to rebuild the favicon and app icons.
 
 ## Type

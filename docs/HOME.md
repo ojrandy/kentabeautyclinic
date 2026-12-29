@@ -41,6 +41,40 @@ Top to bottom. Every section is real HTML; the 3D hero is the only canvas.
 - **Movement:** it tilts gently towards the pointer, or with the phone's tilt where the visitor allows it. While the hero and "What we do" are on screen, scroll turns the leaf and moves the products into place for each chapter. Past "What we do" the canvas stops drawing and frees its renderer.
 - **Code:** loaded with a client-only dynamic import from `features/home`, never by other pages. The scene shares nothing with the showroom code except the product models and helpers already in `lib`.
 
+## 3D hero, as built (H.3)
+
+`npm run hero` rebuilds every hero file from nothing: `blender/scripts/build_hero.py` builds and renders the scene in Blender, then `scripts/build-hero.mts` encodes, compresses, measures and makes the contact sheet (`blender/renders/hero-contact.jpg`). `npm run hero -- encode` publishes what is already rendered. Raw renders stay in `blender/renders/hero`, which is not served.
+
+| File | Holds |
+|---|---|
+| `public/images/home/hero/landscape.avif`, `.webp`; `portrait.*` | The still: the page's first image and its Largest Contentful Paint |
+| `public/images/home/hero/plate-landscape.*`, `plate-portrait.*` | The same frame without the leaf and products, which still cast their shadows. The live scene draws them over it |
+| `public/models/hero/hero.glb` | The leaf (`hero__leaf`, holding `hero__glass` and `hero__gold`) and the three products (`product__<slug>`), placed as rendered. Meshopt, WebP textures at 1024 px |
+| `public/models/hero/env.hdr` | 256 × 128 equirectangular map from the leaf's centre, the leaf and products hidden: what they reflect |
+| `src/features/home/generated/hero.json` | Both cameras, exposure, tone mapping, the map's position, the node names and the measured sizes, in Three.js axes (Y up) |
+
+**Scene.** The leaf is `symbol.svg` imported as a curve, centred and scaled to 30 cm, never stretched: the glass is the filled outline extruded 2 cm with a rounded 3 mm edge, in frosted glass tinted with the logo's lime (roughness 0.1, IOR 1.45); the gold is the same outline as a band round every edge, outside and inside the cut-outs. It stands 36 cm above the floor, turned 18° so the gold shows. Below it a 22 cm marble plinth in the clinic's drawer-front print (`kenta/marble.py`) with a gold lip. Radiant Glow Oil, Whitening Black Soap and Mango Body Butter float around it at real size, built by the same code as their product models. A seamless paper-white sweep, leaning to the brand's mint, fills the background.
+
+**Light.** A bright studio surround and three emissive panels: a large key above left, a warm fill right, and a rim strip behind the leaf seen only in reflections, which draws the gold edge. Three dark cards out of frame, also seen only in reflections, give the gold its dark bands. The backdrop has a faint glow of its own, so it stays near the page's paper white without overexposing the leaf and labels. AgX Medium High Contrast with exposure +1.0, as recorded in `hero.json` for the live scene.
+
+**Framing.** The text goes left of the hero on wide screens and above it on phones. The page anchors the landscape image to its right edge (`object-position: right`) and the portrait image to its bottom, so a narrower or taller screen crops the text side, never the hero. The contact sheet shows both at 1440 × 900 and 390 × 844 with the text area marked. The live camera must crop the same way (H.5).
+
+**Measured on 29 December 2026.** A full render takes about 7 minutes on the 2019 MacBook Pro (CPU, 128 samples).
+
+| Measure | Measured | Budget |
+|---|---|---|
+| Portrait still, the first image on a phone | 14 KB AVIF, 22 KB WebP | Part of the 600 KB first download |
+| Landscape still | 18 KB AVIF, 28 KB WebP | |
+| Live hero files on a phone: model, map and portrait plate | 582 KB (523 + 55 + 4) | 1 MB with the 3D code, which H.5 measures |
+| Triangles | 113,568 | 150,000 |
+
+The model is mostly the products' geometry: Whitening Black Soap alone is 42,640 triangles. If the 3D code pushes the live hero past 1 MB, use a lighter third product before lowering the leaf's detail.
+
+**Changes from the plan above.**
+- The backdrop and plinth never move, so they are not in the GLB with baked light: they are the plate, rendered exactly by Cycles. Only what moves is live. This matches better, and the GLB carries no baked textures.
+- The products are built into `hero.glb` at 1024 px textures instead of loading their showroom files. The three showroom files alone are 700 KB with 2048 px labels; on screen here the products are a third of their showroom size.
+- The leaf and products cast their resting shadows into the plate. When the live scene moves them, those shadows stay; with objects floating 5 to 40 cm above the floor in soft light they are faint.
+
 ## Budgets
 
 | Measure | Budget |

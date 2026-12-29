@@ -38,6 +38,7 @@ npm run seed         # load the catalogue, photos and zones (only adds rows)
 npm run owner        # create the first owner; prints a one-time set-password link
 npm run models       # rebuild product labels and 3D models
 npm run walk         # pack the 3D showroom walk (`-- bake --resume` bakes its light first)
+npm run hero         # render and publish the home page hero (`-- encode` publishes what is rendered)
 /Applications/Blender.app/Contents/MacOS/Blender --background --python blender/scripts/<file>.py
 ```
 

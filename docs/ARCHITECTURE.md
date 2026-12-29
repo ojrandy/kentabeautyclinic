@@ -55,6 +55,7 @@ messages/           en.json and fr.json
 public/             Optimised, served files only
   models/ textures/ images/ videos/
   showroom/         Rendered stills, masks, clips and environment maps of the halls
+  images/home/hero/ The home page hero's stills and plates; its model and map are in models/hero (HOME.md)
   images/products/  Product stills rendered in Blender
 scripts/            Node asset and maintenance scripts
 supabase/           Config, migrations and seed data
