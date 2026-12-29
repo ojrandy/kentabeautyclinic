@@ -16,6 +16,7 @@ Run them in order unless **Needs** shows otherwise. Progress is tracked in [docs
 | [PRD](docs/PRD.md) | What we are building |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | Stack, folders, boundaries |
 | [DESIGN_SYSTEM](docs/DESIGN_SYSTEM.md) | Colour, type, motion, components |
+| [HOME](docs/HOME.md) | The home page, its 3D hero, service pages and services data |
 | [SHOWROOM_3D](docs/SHOWROOM_3D.md) | The 3D clinic, pipeline, budgets |
 | [DATABASE](docs/DATABASE.md) | Tables, statuses, functions, access |
 | [API](docs/API.md) | Actions, routes, emails, errors |
@@ -606,6 +607,138 @@ Hand the site over to the client.
 **Done when**
 - Someone who has never seen the dashboard can follow the guide.
 - The docs match the live product.
+
+---
+
+# Home page and services
+
+Added on 29 December 2026 at the user's request: the showroom moves to `/showroom`, and a new home page presents the clinic's skincare and services with a live 3D hero. Specified in [docs/HOME.md](docs/HOME.md). The site is live, so the new home page is built at a preview address and switched only in H.7.
+
+### Prompt H.1: Plan the home page and services
+
+**Needs:** nothing · **Read:** PRD, SHOWROOM_3D, CONTENT · **Update:** PRD, HOME, SHOWROOM_3D, CONTENT, ARCHITECTURE, CLAUDE.md
+
+```text
+Write the agreed plan into the docs. No code.
+```
+
+**Done when**
+- HOME.md specifies the sections, the hero, budgets, tiers, service pages and services data.
+- The open questions for the client's service menu, photos and reviews are listed.
+
+### Prompt H.2: Services in the database and dashboard
+
+**Needs:** H.1 · **Read:** HOME, DATABASE, SECURITY, CONTENT, API · **Update:** DATABASE, API, CONTENT, ARCHITECTURE
+
+```text
+Move services into the database and let staff manage them.
+
+1. Add a services table as specified in HOME.md "Services data", with paired English and French columns, row level security (public reads published rows, staff write), audit, and a new migration. Ask before pushing it.
+2. Seed the services listed in CONTENT "Services", names only and price on request. Seed only adds rows.
+3. Build /admin/services: a list by category, and an editor with the same patterns as the product editor (photos, draft and publish, unsaved guard). Revalidate a `services` cache tag on save.
+4. Read published services with the cookie-free client, cached under that tag.
+5. Point the services page and the showroom's treatment suite at the new reads, with "Book on WhatsApp" naming the service. Remove src/config/treatments.ts.
+```
+
+**Done when**
+- Database tests cover the policies: visitors read only published services, staff write, nobody else.
+- A service edited in the dashboard shows on /services within one request.
+
+### Prompt H.3: Hero model and still
+
+**Needs:** H.1 · **Read:** HOME, SHOWROOM_3D · **Update:** HOME
+
+```text
+Build the home page's hero scene in Blender, as described in HOME.md "3D hero".
+
+1. Write blender/scripts/build_hero.py: the extruded leaf symbol in frosted glass with a gold edge, the marble plinth, and the existing product models.
+2. Render the hero still in Cycles, landscape and portrait, and the camera data the live scene needs to match it.
+3. Export one compressed GLB with baked light and an environment map. Measure it against the budgets.
+4. Produce a contact sheet for the user to approve.
+```
+
+**Done when**
+- The script rebuilds every hero file from nothing.
+- Sizes and triangles are within the HOME.md budgets, measured.
+- **Gate:** the user approves the hero still.
+
+### Prompt H.4: Home page sections
+
+**Needs:** H.2 · **Read:** HOME, DESIGN_SYSTEM, CONTENT · **Update:** HOME, ARCHITECTURE
+
+```text
+Build the home page's sections in features/home, at the preview address /[locale]/preview/home (development and staging only, 404 in production, kept out of search).
+
+1. Build sections 1 to 10 of HOME.md "Sections" with the hero still in place of the live scene.
+2. Read best sellers, sets and services from the cached catalogue and service reads.
+3. Add the reveals, the progress rail and "Pause motion", with the still tier for reduced motion.
+4. Write every string in both languages. Leave out any section whose facts the client has not given, as HOME.md says.
+```
+
+**Done when**
+- The page works in full with JavaScript turned off, apart from motion.
+- It passes at 390 px and 1440 px in both languages, checked on screenshots.
+
+### Prompt H.5: Live 3D hero and scroll story
+
+**Needs:** H.3, H.4 · **Read:** HOME, SHOWROOM_3D · **Update:** HOME
+
+```text
+Bring the hero to life.
+
+1. Load the hero scene with a client-only dynamic import after the still has painted, placed to match the still exactly, and fade it in.
+2. Add the pointer and phone tilt, and the scroll-driven turns for each "What we do" chapter.
+3. Stop drawing and free the renderer when the hero is off screen or the visitor leaves the page.
+4. Choose the tier as HOME.md "Quality tiers" says, and step down when the frame rate stays low.
+```
+
+**Done when**
+- Every HOME.md budget is measured and met, in a table.
+- Visiting and leaving the page ten times does not keep increasing memory.
+- The still tier downloads no 3D code.
+
+### Prompt H.6: Service pages
+
+**Needs:** H.2 · **Read:** HOME, CONTENT · **Update:** CONTENT
+
+```text
+Build the service category pages in HOME.md "Service pages".
+
+1. Add /services/[category] for makeup, spa-massage, hair and nails, prerendered and refreshed with the services cache tag. A category with no published service returns 404.
+2. Rework /services as the overview with links to each category.
+3. Add titles, descriptions, canonicals, language alternates, sitemap entries and Service and BreadcrumbList structured data with only facts shown on the page.
+```
+
+**Done when**
+- Structured data validates, and every page has its English and French alternate.
+
+### Prompt H.7: Move the showroom and switch the home page
+
+**Needs:** H.4, H.5, H.6 · **Read:** HOME, SHOWROOM_3D, ARCHITECTURE · **Update:** SHOWROOM_3D, ARCHITECTURE, DEPLOYMENT
+
+```text
+Move the showroom to /showroom and put the new home page at /.
+
+1. Move the showroom route to /[locale]/showroom unchanged, with its own title, description, share image and structured data.
+2. Redirect old links with ?hall= or ?product= on the home page permanently to the same place under /showroom.
+3. Add "Showroom" to the header and footer. Make the hall links, the sitemap and the tests use the new address.
+4. Put the new home page at /[locale] and remove the preview address.
+```
+
+**Done when**
+- Every showroom test passes at its new address, and an old hall link lands on the same hall.
+- **Gate:** the user approves the preview before the switch is deployed.
+
+### Prompt H.8: Speed, accessibility and tests
+
+**Needs:** H.7 · **Read:** HOME, SHOWROOM_3D, TESTING · **Update:** TESTING, HOME, SHOWROOM_3D
+
+```text
+Run 5.2, 5.3 and 5.4 over the whole site as it now stands, with the home page and service pages included, instead of running them twice.
+```
+
+**Done when**
+- Everything under "Done when" in 5.2, 5.3 and 5.4 holds for the new pages as well.
 
 ---
 

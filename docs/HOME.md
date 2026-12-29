@@ -1,0 +1,91 @@
+# Home page and services
+
+The home page introduces Kenta Beauty Clinic as a whole: the skincare it makes and the services it offers at the clinic. It is a scroll-driven story with a live 3D hero. The flagship showroom moves to its own page, `/showroom`, and the home page invites visitors into it. Decided with the user on 29 December 2026; see the decisions in [PROGRESS.md](PROGRESS.md).
+
+## Reference
+
+The user pointed to tanexsarl.com. Rendered on 29 December 2026, it has no WebGL at all: it is a chaptered scroll story built from a photo hero, small animated brand drawings (a globe, a bike riding a road between service cards), a progress rail with a moving marker, a dark map section, contact, questions, and a one-word closing line ("Delivered."), with a "Pause motion" control. We take its discipline: one idea per section, steady pacing, a progress rail, brand drawings, a closing line and a pause control. We do not copy its look, words or drawings.
+
+What we add is a live 3D hero built in Blender from the brand's own mark and real product models.
+
+## Art direction
+
+Skincare lab meets spa. Warm white marble, the forest and leaf greens, fine gold lines, slow light. It uses the tokens and type in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md), so the home page, the showroom and the shop read as one brand. The logo's leaf is the hero, and the thin gold curve from the flyers draws the progress rail and the "how it works" steps.
+
+## Sections
+
+Top to bottom. Every section is real HTML; the 3D hero is the only canvas.
+
+| # | Section | Content | Motion |
+|---|---|---|---|
+| 1 | Hero | Headline, one line, "Shop skincare" (main), "Book a service" (WhatsApp), "Enter the 3D showroom" | The 3D hero; headline revealed line by line |
+| 2 | Brand statement | One sentence from the brand story: skincare made by the clinic, care at the clinic | Words light up as they scroll past |
+| 3 | What we do | Pinned chapters: Skincare, Makeup, Spa and massage, Hair, Nails. Each has an image, two lines and a link to its shop category or service page | A leaf marker rides a gold progress rail; the hero object turns for each chapter |
+| 4 | Best sellers | Products and sets from the live catalogue, with prices and quick add | Cards rise in; the existing photo flight to the cart |
+| 5 | Service menu | A tab per service category: each service's name, price and duration when the client has given them, and "Book on WhatsApp" | Tab change only |
+| 6 | Showroom teaser | The rendered open showroom, the hall names and "Enter the 3D showroom" | The render grows to full width as it scrolls in; the button opens `/showroom` |
+| 7 | How it works | Two rows of three steps. Order: cart, pay by mobile money or cash, delivery. Book: WhatsApp, staff confirm, visit | A gold line draws through the steps |
+| 8 | Visit the clinic | Buea, WhatsApp, and the address and opening hours once the client gives them (open question 24); a static map image, not an embedded map | None |
+| 9 | Questions | Short answers drawn from the existing policy pages, with FAQ structured data | Accordion |
+| 10 | Closing line | One short line in the brand's voice, then the footer | Fade in |
+
+- No reviews, testimonials or figures until the client supplies them with consent (open questions 14 and 28).
+- "Pause motion" sits in the bottom corner from the hero onward. It stops the hero, the rail and every reveal, and is remembered for the visit.
+- "Skip to shop" stays in the header as on every page.
+
+## 3D hero
+
+- **Object:** the Kenta leaf symbol (`public/images/logo/symbol.svg`), extruded as frosted glass with a gold edge, floating over a marble plinth made from the clinic's own drawer-front marble. Three or four real product models from the showroom float around it: Radiant Glow Oil, Whitening Black Soap and Mango Body Butter, or the client's best sellers once open question 16 is answered.
+- **Built in Blender** by `blender/scripts/build_hero.py`, exported as one compressed GLB with baked light, reusing the product models in `public/models`.
+- **Still first:** the same scene is rendered in Cycles as the hero image, in landscape and portrait. It is the Largest Contentful Paint. The live scene fades in over it only after the page has loaded, and is placed to match it exactly, as the live product matches the hall renders.
+- **Movement:** it tilts gently towards the pointer, or with the phone's tilt where the visitor allows it. While the hero and "What we do" are on screen, scroll turns the leaf and moves the products into place for each chapter. Past "What we do" the canvas stops drawing and frees its renderer.
+- **Code:** loaded with a client-only dynamic import from `features/home`, never by other pages. The scene shares nothing with the showroom code except the product models and helpers already in `lib`.
+
+## Budgets
+
+| Measure | Budget |
+|---|---|
+| Largest Contentful Paint, mid-range Android on 4G | 2.5 s, met by the hero still |
+| First download before the 3D starts, mobile | 600 KB: HTML, CSS, fonts and the portrait hero still |
+| Live hero, mobile | 1 MB more: the GLB, its environment map and the 3D code, after load |
+| Whole home page, mobile, scrolled to the end | 3 MB, with chapter images lazy-loaded |
+| Hero triangles | 150,000 |
+| Frame rate | 60 fps desktop, 30 or better on mid-range Android |
+| Device pixel ratio cap | 2 desktop, 1.5 mobile |
+| Total blocking time | 200 ms on a mid-range Android |
+
+## Quality tiers
+
+| Tier | For | Differences |
+|---|---|---|
+| Full | Most devices | Live hero, scroll-driven chapters, reveals |
+| Still | No WebGL 2, data saver, reduced motion, "Pause motion", or a hero that stays under 26 fps at its lowest resolution | The hero still, no 3D code downloaded, chapters change by short fades, nothing moves on its own |
+
+Both tiers show every section, link and price.
+
+## Service pages
+
+- `/services` stays as the overview: every category with its services, and the services from the brand story.
+- One page per category: `/services/makeup`, `/services/spa-massage`, `/services/hair`, `/services/nails`, the same address in both languages. Each has an image header, the category's services, "Book on WhatsApp", short questions and answers, and its own title, description and structured data (`Service` and `BreadcrumbList`, with only facts shown on the page).
+- A category with no published service is left out of the menus and its page returns 404.
+- No 3D on these pages.
+
+## Services data
+
+Services move from `src/config/treatments.ts` and the messages files into the database, so staff can edit them in the dashboard like products.
+
+- Categories: makeup, spa and massage, hair, nails. The list is fixed in code, with names in both languages in the messages files.
+- A service has names and descriptions in English and French, a category, a price or "price on request", an optional "from" flag, an optional duration in minutes, an optional photo, a sort order and a status (draft, published, archived).
+- Booking stays on WhatsApp: "Book on WhatsApp" names the service in the visitor's language. There is no booking table, calendar or deposit.
+- The showroom's treatment suite and the services pages read the same published services.
+- The seed adds the services named in the brand story, and makeup, spa and massage from the user's 29 December statement, with names only and price on request, as published. Descriptions, prices, durations and photos come from the client (open questions 13, 26 and 27).
+
+## Content rules
+
+- Every service name, price, duration, description and photo comes from the client or the user. Never invent one, and never use stock photos without the user's written approval.
+- Until a category has real photos, its chapter and page header use a 3D still from the hero scene or a gold line drawing in the brand's style, never a photo of someone else's work.
+- Claims follow [CONTENT.md](CONTENT.md#claims). Service descriptions say what happens, not what it cures.
+
+## Approval
+
+The user approves the hero still and the home page at the preview address before the switch. The preview runs in development and on the staging copy (`APP_ENV=preview`) only, and returns 404 in production.

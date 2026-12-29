@@ -1,6 +1,6 @@
 # 3D showroom
 
-The home page is the Kenta flagship showroom: a large, professional product showroom that visitors fly into, hall by hall, down to a single product in their hands. This is the centrepiece of the project.
+The Kenta flagship showroom: a large, professional product showroom that visitors fly into, hall by hall, down to a single product in their hands. It was the home page until 29 December 2026; it now lives at `/showroom` (`/en/showroom`, `/fr/showroom`), and the home page described in [HOME.md](HOME.md) leads into it. Old links to `/?hall=` and `/?product=` redirect permanently to the same place under `/showroom`. Everything below is unchanged by the move except the address.
 
 ## Reference
 
@@ -81,9 +81,9 @@ Chosen in 2.1 from every photo in `brand/photos`. These 15 models are all the pr
 
 ## Treatments
 
-The treatment suite shows each treatment on a glass card with its name, duration, price, what it does, and "Request a booking". That button opens WhatsApp with the treatment named in the message. Staff confirm on WhatsApp. There is no booking table, calendar or deposit. The services page in the shop lists the same treatments.
+The treatment suite shows each published service from the database (see "Services data" in [HOME.md](HOME.md)) on a glass card with its name, and its duration, price and description where the client has given them, and "Book on WhatsApp". That button opens WhatsApp with the treatment named in the message. Staff confirm on WhatsApp. There is no booking table, calendar or deposit. The services page in the shop lists the same treatments.
 
-The treatment list comes later from the client (open question 13 in [CONTENT.md](CONTENT.md#open-questions)). Until then the suite shows "Treatments coming soon" with a WhatsApp link. Never invent a treatment, price or duration.
+Service details come from the client (open questions 13, 26 and 27 in [CONTENT.md](CONTENT.md#open-questions)). A service without a price shows "Ask on WhatsApp". Never invent a service, price or duration.
 
 ## Product focus
 

@@ -4,7 +4,7 @@ The look, the tokens and the rules for using them. Tokens are implemented in `sr
 
 ## Character
 
-A bright flagship showroom built from the real clinic: white marble, gold trim, fresh green, healthy skin. Premium and warm, never clinical-cold and never a generic template.
+A bright flagship showroom built from the real clinic: white marble, gold trim, fresh green, healthy skin. Premium and warm, never clinical-cold and never a generic template. The home page's art direction, "skincare lab meets spa", is in [HOME.md](HOME.md#art-direction) and uses these same tokens.
 
 ## Colour
 

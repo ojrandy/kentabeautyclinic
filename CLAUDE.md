@@ -1,6 +1,6 @@
 # Kenta Beauty Clinic
 
-A bilingual (English and French) skincare shop in Buea, Cameroon. The home page is a flagship showroom built from the real clinic: visitors fly from the whole showroom into its halls and down to a single product in 3D. An admin dashboard runs products, orders and manual payment checks. It is a premium client build on a five-day schedule.
+A bilingual (English and French) skincare shop and beauty clinic in Buea, Cameroon. The home page tells the clinic's story in a scroll-driven page with a live 3D hero: its own skincare and its services (makeup, spa and massage, hair, nails), booked on WhatsApp. The flagship showroom at `/showroom` is built from the real clinic: visitors fly from the whole showroom into its halls and down to a single product in 3D. An admin dashboard runs products, services, orders and manual payment checks. It is a premium client build.
 
 @AGENTS.md
 
@@ -15,7 +15,7 @@ A bilingual (English and French) skincare shop in Buea, Cameroon. The home page 
 |---|---|
 | Any feature | `docs/PRD.md`, `docs/ARCHITECTURE.md` |
 | Interface | `docs/DESIGN_SYSTEM.md` |
-| 3D, Blender, home page | `docs/SHOWROOM_3D.md` |
+| 3D, Blender, home page, showroom | `docs/SHOWROOM_3D.md`, `docs/HOME.md` |
 | Tables, policies, SQL | `docs/DATABASE.md`, `docs/SECURITY.md` |
 | Server actions, routes, emails | `docs/API.md`, `docs/SECURITY.md` |
 | Product data, copy, translation | `docs/CONTENT.md` |
@@ -59,8 +59,9 @@ npm run walk         # pack the 3D showroom walk (`-- bake --resume` bakes its l
 - Put every visible string in both `messages/en.json` and `messages/fr.json`, or in the paired database columns.
 
 **3D**
-- Load Three.js only on the home page. Shop, cart, checkout and admin must work without it.
-- Halls are Blender renders and clips. Live 3D is only the focused product, the hall's 3D display shelf and the showroom walk, each of which the visitor opens.
+- Load Three.js only on the home page (its hero) and the showroom page. Shop, services, cart, checkout and admin must work without it.
+- Halls are Blender renders and clips. Live 3D is only the home hero, the focused product, the hall's 3D display shelf and the showroom walk. Only the home hero starts on its own, and only after its still image has loaded.
+- Never invent services, service prices, durations, photos or reviews. A service without client details shows its name and "Ask on WhatsApp".
 - Stay inside the budgets in `docs/SHOWROOM_3D.md`.
 - Build models with scripts in `blender/scripts`, so they can be rebuilt.
 

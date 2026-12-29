@@ -10,7 +10,7 @@ Exact versions are in `package.json`.
 |---|---|---|
 | App | Next.js 16 App Router, React 19, TypeScript | Public site, admin and server code in one deployment |
 | Styling | Tailwind CSS 4 | Tokens live in `src/app/globals.css` |
-| 3D | Three.js, React Three Fiber, drei, postprocessing | The live focused product over the rendered halls, sharing state with the UI |
+| 3D | Three.js, React Three Fiber, drei, postprocessing | The home page's hero, and the live focused product over the rendered halls, sharing state with the UI |
 | Motion | GSAP ScrollTrigger, Lenis, HTML video | One scroll timeline drives the tour; rendered clips play the moves between views |
 | State | Zustand | Cart and showroom state |
 | Forms | React Hook Form, Zod | The same schema validates on client and server |
@@ -19,7 +19,7 @@ Exact versions are in `package.json`.
 | Email | Resend, react-email | Templates in code |
 | Charts | Recharts | Sales overview |
 | 3D authoring | Blender 4.5, headless | Repeatable scripts, not hand edits |
-| Hosting | Vercel, with the existing domain | |
+| Hosting | Hostinger Node.js app, with the existing domain | User's decision, 22 December |
 
 ## Request flow
 
@@ -100,7 +100,8 @@ src/
 - `features/info-pages` holds the about, services, contact, delivery and returns, privacy and terms pages, on one frame (`page-frame.tsx`). Their words are under `pages` in the messages files; policy sections are arrays read with `t.raw`. The routes pass in the clinic's numbers (`getClinicContact`), the delivery zones (from the catalogue) and, for services, the treatment list.
 - Search: every public page builds its metadata with `pageMetadata` (`lib/seo/metadata.ts`): title, description, canonical, language alternates (each locale plus `x-default`, English) and the share card. Next.js replaces `openGraph` whole instead of merging it with the layout's, which is why each page builds it all. next-intl's `Link` header alternates are off (`alternateLinks: false`) so pages declare them once. `lib/seo/structured-data.ts` builds JSON-LD typed with `schema-dts` (development only): the business and website on the home page, the business on about and contact, Product and BreadcrumbList on product and set pages. `app/sitemap.ts` lists every public page in both languages from the cached catalogue; `app/robots.ts` keeps out the dashboard, order links, cart, checkout and the development pages, and every preview deployment. The default share image is `public/images/share/showroom.jpg`, built by `npm run share-image`.
 - Files that use secrets start with `import "server-only"`.
-- Three.js code loads only on the home page, through a client-only dynamic import, and only when a product is first focused or about to be. The showroom views themselves are images and video.
+- Three.js code loads only on the home page and `/showroom`, through client-only dynamic imports. On `/showroom` it loads only when a product is first focused or about to be; the showroom views themselves are images and video. On the home page it loads after the hero still has painted, and never on the still tier (HOME.md).
+- Planned from 29 December (HOME.md): `features/home` holds the home page's sections and its hero scene, and receives catalogue and service data as props like the showroom. `features/services` holds the service reads, the public category pages' pieces and the dashboard editor at `/admin/services`. The showroom route moves to `app/[locale]/(site)/showroom` unchanged; `app/[locale]/(site)/page.tsx` composes the new home page.
 
 ## Rendering and caching
 
