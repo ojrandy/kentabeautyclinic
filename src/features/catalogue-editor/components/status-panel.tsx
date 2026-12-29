@@ -7,11 +7,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { useRouter } from "@/i18n/navigation";
-import type { ProductProblem, SetProblem } from "../schemas";
+import type { ProductProblem, ServiceProblem, SetProblem } from "../schemas";
 import {
   deleteProduct,
+  deleteService,
   deleteSet,
   setProductStatus,
+  setServiceStatus,
   setSetStatus,
 } from "../server/actions";
 import { statusTone } from "../status-tone";
@@ -20,7 +22,7 @@ import { CatalogueFailure } from "./catalogue-failure";
 import { useCatalogueAction } from "./use-catalogue-action";
 
 type Props = {
-  kind: "product" | "set";
+  kind: "product" | "set" | "service";
   id: string;
   name: string;
   status: PublishStatus;
@@ -28,8 +30,26 @@ type Props = {
   /** Status changes wait for a save, so nothing unsaved is published by surprise. */
   dirty: boolean;
   /** What the saved version still needs before it can go on sale. */
-  problems: (ProductProblem | SetProblem)[];
+  problems: (ProductProblem | SetProblem | ServiceProblem)[];
 };
+
+const ACTIONS = {
+  product: {
+    status: setProductStatus,
+    remove: deleteProduct,
+    list: "/admin/products",
+  },
+  set: {
+    status: setSetStatus,
+    remove: deleteSet,
+    list: "/admin/products?view=sets",
+  },
+  service: {
+    status: setServiceStatus,
+    remove: deleteService,
+    list: "/admin/services",
+  },
+} as const;
 
 export function StatusPanel({
   kind,
@@ -40,17 +60,19 @@ export function StatusPanel({
   dirty,
   problems,
 }: Props) {
-  const t = useTranslations("admin.catalogue");
+  const catalogue = useTranslations("admin.catalogue");
+  const services = useTranslations("admin.services");
+  // Services are published, not put on sale, so they have their own words.
+  // Only keys both namespaces hold can be asked for.
+  const t = (
+    key: Parameters<typeof catalogue>[0] & Parameters<typeof services>[0],
+    values?: Record<string, string>,
+  ) => (kind === "service" ? services(key, values) : catalogue(key, values));
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
-  const change = useCatalogueAction(
-    kind === "product" ? setProductStatus : setSetStatus,
-  );
-  const remove = useCatalogueAction(
-    kind === "product" ? deleteProduct : deleteSet,
-  );
-  const list =
-    kind === "product" ? "/admin/products" : "/admin/products?view=sets";
+  const change = useCatalogueAction(ACTIONS[kind].status);
+  const remove = useCatalogueAction(ACTIONS[kind].remove);
+  const list = ACTIONS[kind].list;
 
   const move = (to: PublishStatus, success: string) =>
     change.run({ id, status: to }, { success });
@@ -81,7 +103,7 @@ export function StatusPanel({
             {problems.map((problem) => (
               <li key={problem} className="flex gap-2 text-warning">
                 <CircleDashed aria-hidden className="mt-0.5 size-4 shrink-0" />
-                {t(`status.problems.${problem}`)}
+                {catalogue(`status.problems.${problem}`)}
               </li>
             ))}
           </ul>

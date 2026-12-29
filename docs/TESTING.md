@@ -30,6 +30,7 @@ The checkout and order tests (`e2e/checkout.spec.ts`, `e2e/order.spec.ts`) write
 - `create_order` ignores client prices, handles stock races and respects the idempotency key
 - Row level security for visitor, staff and owner
 - The email outbox: overlapping claims never share a row, the retry waits, a run whose lease ran out cannot overwrite the next, and staff resend (`email-delivery.db.test.ts`)
+- Services: visitors read published ones only, staff write, strangers and former staff cannot; `save_service` refuses a stale save and bad values, and never touches the photo or status (`services.db.test.ts`)
 - Sales against a hand calculation on known orders: one day, a week, a confirmation at 23:30 UTC landing on the next Buea day, cancelled and unconfirmed orders left out, filled hours and days, best sellers and customers grouped by phone (`sales.db.test.ts`)
 
 **End to end**
@@ -44,6 +45,7 @@ The checkout and order tests (`e2e/checkout.spec.ts`, `e2e/order.spec.ts`) write
 9. A showcased product that is out of stock shows "Back soon", and a hidden one cannot be opened
 10. Both languages render with no missing strings
 11. The dashboard home shows today's sales equal to a sum made in the test from raw order rows, the export defuses a formula name, and customers group by phone (`e2e/overview.spec.ts`)
+12. A service made, priced and published in the dashboard shows on `/services` in both languages on the next request, a price change too, and archiving takes it off (`e2e/services.spec.ts`)
 
 Test data uses obviously fake names. Tests never send real email or run against production: unit tests use a fake sender, and browser tests run without a Resend key, so their emails stay queued.
 

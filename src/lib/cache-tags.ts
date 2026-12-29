@@ -7,3 +7,6 @@ export const PAYMENT_ACCOUNTS_TAG = "payment-accounts";
 
 /** The clinic's WhatsApp numbers and announcement. */
 export const CLINIC_TAG = "clinic";
+
+/** The published services, read by the services page and the showroom. */
+export const SERVICES_TAG = "services";

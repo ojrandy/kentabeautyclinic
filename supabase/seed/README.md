@@ -1,6 +1,6 @@
 # Catalogue seed
 
-Loads the launch catalogue into the linked Supabase project: 4 categories, 28 products with 33 sizes, 14 product photos, 4 sets and 3 delivery zones. Payment accounts are not seeded; the owner enters them.
+Loads the launch catalogue into the linked Supabase project: 4 categories, 28 products with 33 sizes, 14 product photos, 4 sets, 3 delivery zones and 9 services (names only, published, price on request; see docs/CONTENT.md, Services). Payment accounts are not seeded; the owner enters them.
 
 ```bash
 npm run seed                   # upload photos, then load the catalogue (the CLI asks first)

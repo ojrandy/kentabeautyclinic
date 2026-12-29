@@ -95,6 +95,7 @@ test("only the intended functions can be called through the API", async () => {
     "sales_totals",
     "save_delivery_zone",
     "save_product",
+    "save_service",
     "save_set",
     "save_site_settings",
     "set_delivery_quote",

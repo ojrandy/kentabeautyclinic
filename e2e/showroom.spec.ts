@@ -315,11 +315,12 @@ test.describe("hall content", () => {
   }) => {
     await openShowroom(page, "/fr?hall=treatments");
     await settledOn(page, "treatments");
-    await pressHallButton(page, "Réserver un soin");
-    const soins = page.getByRole("dialog", { name: "Soins" });
-    await expect(soins).toContainText("Les soins arrivent bientôt");
+    await pressHallButton(page, "Réserver un service");
+    const services = page.getByRole("dialog", { name: "Services" });
+    // The published services from the dashboard, each booked on WhatsApp.
+    await expect(services).toContainText("Ongles");
     await expect(
-      soins.getByRole("link", { name: "Écrivez-nous sur WhatsApp" }),
+      services.getByRole("link", { name: /^Réserver sur WhatsApp/ }).first(),
     ).toHaveAttribute("href", /^https:\/\/wa\.me\/237675527368\?text=Bonjour/);
     await page.keyboard.press("Escape");
 

@@ -144,7 +144,8 @@ function subjectOf(
 ): AuditEntry["subject"] {
   switch (entity) {
     case "delivery_zones":
-    case "sets": {
+    case "sets":
+    case "services": {
       const en = textOf(row, "name_en");
       return en ? { en, fr: textOf(row, "name_fr") ?? en } : null;
     }

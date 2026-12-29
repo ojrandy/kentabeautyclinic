@@ -6,16 +6,20 @@ import { updateTag } from "next/cache";
 import { z } from "zod";
 import { requireStaffAction } from "@/features/admin/server/auth";
 import { CATALOGUE_TAG } from "@/features/catalogue/server/queries";
+import { SERVICES_TAG } from "@/lib/cache-tags";
 import { renderProductPhoto } from "@/lib/images/product-photo";
 import { sniffImage } from "@/lib/images/sniff";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import {
   productFormSchema,
   productProblems,
+  serviceFormSchema,
+  serviceProblems,
   setFormSchema,
   setProblems,
   slugify,
   type ProductProblem,
+  type ServiceProblem,
   type SetProblem,
 } from "../schemas";
 import { IMAGE_BUCKET } from "./queries";
@@ -41,7 +45,7 @@ export type CatalogueResult<T = undefined> =
       /** Message keys by field path, such as `sizes.0.price`. */
       fieldErrors?: Record<string, string>;
       /** What stops publishing, when code is cannot_publish. */
-      problems?: (ProductProblem | SetProblem)[];
+      problems?: (ProductProblem | SetProblem | ServiceProblem)[];
     };
 
 const KNOWN = new Set<string>([
@@ -298,17 +302,33 @@ const STAGING_HOURS = 1;
  * A photo stays in staging if its page closed between the upload and this
  * action. Each upload clears those older than an hour; best effort.
  */
-async function removeAbandonedStaging(
-  bucket: ReturnType<
-    Awaited<ReturnType<typeof createSupabaseServerClient>>["storage"]["from"]
-  >,
-) {
+async function removeAbandonedStaging(bucket: Bucket) {
   const { data } = await bucket.list("staging", { limit: 100 });
   const cutoff = Date.now() - STAGING_HOURS * 60 * 60 * 1000;
   const old = (data ?? [])
     .filter((file) => file.created_at && Date.parse(file.created_at) < cutoff)
     .map((file) => `staging/${file.name}`);
   if (old.length) await bucket.remove(old);
+}
+
+type Bucket = ReturnType<
+  Awaited<ReturnType<typeof createSupabaseServerClient>>["storage"]["from"]
+>;
+
+/**
+ * The shop's 1200 × 1500 WebP made from a photo the browser staged, or null
+ * when the file is too large or not a photo. Its bytes decide, not its name.
+ */
+async function renderStagedPhoto(bucket: Bucket, stagingPath: string) {
+  const { data: file } = await bucket.download(stagingPath);
+  if (!file || file.size > MAX_UPLOAD_BYTES) return null;
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  if (!sniffImage(bytes)) return null;
+  try {
+    return await renderProductPhoto(Buffer.from(bytes));
+  } catch {
+    return null;
+  }
 }
 
 const altText = z.string().trim().min(1, "required").max(200, "tooLong");
@@ -346,19 +366,8 @@ export async function addProductImage(
       .maybeSingle();
     if (!product) return { ok: false, code: "not_found" };
 
-    const { data: file } = await bucket.download(stagingPath);
-    if (!file || file.size > MAX_UPLOAD_BYTES) {
-      return { ok: false, code: "invalid_file" };
-    }
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    if (!sniffImage(bytes)) return { ok: false, code: "invalid_file" };
-
-    let photo: Buffer;
-    try {
-      photo = await renderProductPhoto(Buffer.from(bytes));
-    } catch {
-      return { ok: false, code: "invalid_file" };
-    }
+    const photo = await renderStagedPhoto(bucket, stagingPath);
+    if (!photo) return { ok: false, code: "invalid_file" };
     const path = `products/${product.slug}/${randomUUID()}.webp`;
     const { error: uploadError } = await bucket.upload(path, photo, {
       contentType: "image/webp",
@@ -542,5 +551,214 @@ export async function deleteSet(input: unknown): Promise<CatalogueResult> {
   if (error) return failure(error);
   if (!data.length) return { ok: false, code: "not_found" };
   published();
+  return { ok: true, data: undefined };
+}
+
+// ---------------------------------------------------------------- services
+
+/** The site's service menus are cached; expire them so they show this at once. */
+function servicesChanged() {
+  updateTag(SERVICES_TAG);
+}
+
+/** Saves a service's words, price and length. A new service starts as a draft. */
+export async function saveService(
+  input: unknown,
+): Promise<CatalogueResult<{ id: string; updatedAt: string }>> {
+  const outer = saveProductInput.safeParse(input);
+  if (!outer.success) return { ok: false, code: "invalid_input" };
+  const parsed = serviceFormSchema.safeParse(outer.data.values);
+  if (!parsed.success) return invalid(parsed.error);
+  const access = await requireStaffAction();
+  if (!access.ok) return access;
+
+  const values = parsed.data;
+  const service = {
+    id: outer.data.id ?? "",
+    updated_at: outer.data.updatedAt ?? "",
+    category: values.category,
+    name_en: values.nameEn,
+    name_fr: nullable(values.nameFr),
+    description_en: nullable(values.descriptionEn),
+    description_fr: nullable(values.descriptionFr),
+    price_xaf: values.price,
+    price_from: values.priceFrom,
+    duration_minutes: values.duration,
+  };
+  const supabase = await createSupabaseServerClient();
+  const base = slugify(values.nameEn);
+  for (let attempt = 1; attempt <= 9; attempt += 1) {
+    const { data, error } = await supabase.rpc("save_service", {
+      p_service: {
+        ...service,
+        slug: attempt === 1 ? base : `${base}-${attempt}`,
+      },
+    });
+    if (error?.message === "duplicate_slug" && !outer.data.id) continue;
+    if (error) return failure(error);
+    const saved = data[0];
+    if (!saved) return { ok: false, code: "server_error" };
+    servicesChanged();
+    return { ok: true, data: { id: saved.id, updatedAt: saved.updated_at } };
+  }
+  return { ok: false, code: "server_error" };
+}
+
+export async function setServiceStatus(
+  input: unknown,
+): Promise<CatalogueResult> {
+  const parsed = statusInput.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const access = await requireStaffAction();
+  if (!access.ok) return access;
+  const supabase = await createSupabaseServerClient();
+  const { id: serviceId, status } = parsed.data;
+
+  if (status === "active") {
+    const { data, error } = await supabase
+      .from("services")
+      .select("name_fr")
+      .eq("id", serviceId)
+      .maybeSingle();
+    if (error) return failure(error);
+    if (!data) return { ok: false, code: "not_found" };
+    const problems = serviceProblems({ nameFr: data.name_fr });
+    if (problems.length) return { ok: false, code: "cannot_publish", problems };
+  }
+  const { data, error } = await supabase
+    .from("services")
+    .update({ status })
+    .eq("id", serviceId)
+    .select("id");
+  if (error) return failure(error);
+  if (!data.length) return { ok: false, code: "not_found" };
+  servicesChanged();
+  return { ok: true, data: undefined };
+}
+
+/** Services are never ordered, so any of them can be deleted, photo and all. */
+export async function deleteService(input: unknown): Promise<CatalogueResult> {
+  const parsed = z.object({ id }).safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const access = await requireStaffAction();
+  if (!access.ok) return access;
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("services")
+    .delete()
+    .eq("id", parsed.data.id)
+    .select("photo_path");
+  if (error) return failure(error);
+  const row = data[0];
+  if (!row) return { ok: false, code: "not_found" };
+  if (row.photo_path) {
+    await supabase.storage.from(IMAGE_BUCKET).remove([row.photo_path]);
+  }
+  servicesChanged();
+  return { ok: true, data: undefined };
+}
+
+/**
+ * Makes the service's one photo from a staged upload, replacing any earlier
+ * one. It is described by the service's names until staff say more.
+ */
+export async function setServicePhoto(
+  input: unknown,
+): Promise<CatalogueResult> {
+  const parsed = z
+    .object({ serviceId: id, stagingPath: z.string().regex(STAGING) })
+    .safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const access = await requireStaffAction();
+  if (!access.ok) return access;
+  const supabase = await createSupabaseServerClient();
+  const { serviceId, stagingPath } = parsed.data;
+  const bucket = supabase.storage.from(IMAGE_BUCKET);
+
+  try {
+    const { data: service } = await supabase
+      .from("services")
+      .select("slug, name_en, name_fr, photo_path")
+      .eq("id", serviceId)
+      .maybeSingle();
+    if (!service) return { ok: false, code: "not_found" };
+
+    const photo = await renderStagedPhoto(bucket, stagingPath);
+    if (!photo) return { ok: false, code: "invalid_file" };
+    const path = `services/${service.slug}/${randomUUID()}.webp`;
+    const { error: uploadError } = await bucket.upload(path, photo, {
+      contentType: "image/webp",
+      cacheControl: "31536000",
+    });
+    if (uploadError) return { ok: false, code: "server_error" };
+
+    const { error } = await supabase
+      .from("services")
+      .update({
+        photo_path: path,
+        // A new photo starts described by the name, not by the old photo.
+        photo_alt_en: service.name_en,
+        photo_alt_fr: service.name_fr ?? service.name_en,
+      })
+      .eq("id", serviceId);
+    if (error) {
+      await bucket.remove([path]);
+      return failure(error);
+    }
+    if (service.photo_path) await bucket.remove([service.photo_path]);
+    servicesChanged();
+    return { ok: true, data: undefined };
+  } finally {
+    await bucket.remove([stagingPath]);
+    await removeAbandonedStaging(bucket);
+  }
+}
+
+export async function updateServicePhotoAlt(
+  input: unknown,
+): Promise<CatalogueResult> {
+  const parsed = z
+    .object({ id, altEn: altText, altFr: altText })
+    .safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const access = await requireStaffAction();
+  if (!access.ok) return access;
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("services")
+    .update({
+      photo_alt_en: parsed.data.altEn,
+      photo_alt_fr: parsed.data.altFr,
+    })
+    .eq("id", parsed.data.id)
+    .not("photo_path", "is", null)
+    .select("id");
+  if (error) return failure(error);
+  if (!data.length) return { ok: false, code: "not_found" };
+  servicesChanged();
+  return { ok: true, data: undefined };
+}
+
+export async function removeServicePhoto(
+  input: unknown,
+): Promise<CatalogueResult> {
+  const parsed = z.object({ id }).safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const access = await requireStaffAction();
+  if (!access.ok) return access;
+  const supabase = await createSupabaseServerClient();
+  const { data: before } = await supabase
+    .from("services")
+    .select("photo_path")
+    .eq("id", parsed.data.id)
+    .maybeSingle();
+  if (!before?.photo_path) return { ok: false, code: "not_found" };
+  const { error } = await supabase
+    .from("services")
+    .update({ photo_path: null, photo_alt_en: null, photo_alt_fr: null })
+    .eq("id", parsed.data.id);
+  if (error) return failure(error);
+  await supabase.storage.from(IMAGE_BUCKET).remove([before.photo_path]);
+  servicesChanged();
   return { ok: true, data: undefined };
 }

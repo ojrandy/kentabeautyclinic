@@ -4,7 +4,13 @@ import { isCurrent, navFor } from "./nav";
 describe("navFor", () => {
   it("leaves the owner sections out of a staff member's menu", () => {
     const sections = navFor("staff").map((item) => item.section);
-    expect(sections).toEqual(["overview", "orders", "products", "customers"]);
+    expect(sections).toEqual([
+      "overview",
+      "orders",
+      "products",
+      "services",
+      "customers",
+    ]);
   });
 
   it("gives the owner every section", () => {

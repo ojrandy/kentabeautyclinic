@@ -24,10 +24,13 @@ Supabase Postgres. The migrations in `supabase/migrations` are the truth, and th
 | `product_images` | `product_id`, `path`, `alt_en`, `alt_fr`, `sort_order` |
 | `sets` | `slug`, names and descriptions, `price_xaf`, `status`, `sort_order` |
 | `set_items` | `set_id`, `variant_id`, `quantity` |
+| `services` | `slug`, `category` (`makeup`, `spa-massage`, `hair`, `nails`), names and descriptions in both languages, `price_xaf` (null is "price on request"), `price_from`, `duration_minutes` (5 to 720), `photo_path` with `photo_alt_en` and `photo_alt_fr`, `status`, `sort_order` |
 
 `benefits_en` and `benefits_fr` hold one benefit per line. `ingredients` is one column, because ingredient names are printed in one language.
 
 `showroom_key` is set only on products shown in the showroom renders. It matches the product's name in the hall layout and tap areas. Which hall a product sits in comes from the showroom layout in code, so categories have no showroom column. A product without a key appears only in the shop.
+
+A service is booked on WhatsApp and never ordered, so nothing points at it. It cannot be `active` without its French name; `price_from` needs a price, and a photo needs a description in both languages. Its category list is the `service_category` type, matched by `SERVICE_CATEGORIES` in `src/config/services.ts`.
 
 A product cannot become or stay `active` without at least one priced variant and both names. A set needs a price, both names and contents. Products, sizes and sets that were ordered cannot be deleted; archive them. Stock starts untracked, because the client has not supplied counts; `available` then works as a simple on/off switch.
 
@@ -83,6 +86,7 @@ Status changes only through database functions that check the caller, the curren
 | `check_rate_limit` | Counts an attempt and says whether it is allowed |
 | `is_staff`, `is_owner` | Used by security policies |
 | `staff_names` | Ids to names, for the order history. Only active staff and owners get rows, because staff may read only their own profile |
+| `save_service` | As the caller, staff only. Saves a service's category, names, descriptions, price, `price_from` and duration. A new one is a draft placed last in its category. Never changes the photo or status. `edited_elsewhere` as for sets, `duplicate_slug`, `invalid_input` |
 | `save_product`, `save_set` | Save a product with all its sizes, or a set with its contents, in one transaction as the caller. Refuse a save over a newer one (`edited_elsewhere`, compared to the millisecond). Never change stock; never remove an ordered size |
 | `adjust_stock` | Adds or removes stock by a difference, never below 0 |
 | `order_status_counts` | Orders per status, for the order desk's tabs. Runs as the caller, so row level security decides what is counted |
@@ -100,7 +104,7 @@ Status changes only through database functions that check the caller, the curren
 - Transaction IDs are normalised before comparison. A reused one raises a warning during review, and the same ID cannot be approved twice for one method.
 - Functions raise the codes in [API.md](API.md) as their error message. The detail may name the field or the item.
 - The database also refuses to remove the last owner (`last_owner`), the last price of an active product (`active_product_needs_price`) and the contents of an active set (`active_set_needs_items`).
-- Changes to payment accounts, zones, settings, profiles and prices are written to `audit_log` automatically. The actor is the signed-in user, or for `save_payment_account` the owner it names (in the transaction setting `kenta.actor_id`).
+- Changes to payment accounts, zones, settings, profiles and prices (sizes, sets and services) are written to `audit_log` automatically. The actor is the signed-in user, or for `save_payment_account` the owner it names (in the transaction setting `kenta.actor_id`).
 - Nobody writes `payment_accounts` directly, owners included: a stolen session must not be able to change where customers send money.
 - `site_settings` holds up to 5 WhatsApp numbers in E.164, and the announcement in both languages or neither, up to 160 characters each.
 - Orders copy the zone's fee when placed, so a new fee applies to new orders only.
@@ -110,7 +114,7 @@ Status changes only through database functions that check the caller, the curren
 
 | Data | Visitor | Staff | Owner |
 |---|---|---|---|
-| Active catalogue, active zones | Read | Read and write catalogue, read zones | All |
+| Active catalogue, active zones, active services | Read | Read and write catalogue and services, read zones | All |
 | Payment accounts | None; the server shows them on the order page | Read | Read; change only through the server (`save_payment_account`) |
 | Orders, proofs, customers | None; the server checks the order token | Read, change through functions | Same |
 | Profiles, settings | None | Read own profile and settings; colleagues' names through `staff_names` | All |

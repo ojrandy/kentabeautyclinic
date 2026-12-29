@@ -9,7 +9,7 @@ export const AUDIT_AREAS = {
   delivery: ["delivery_zones"],
   clinic: ["site_settings"],
   staff: ["profiles"],
-  prices: ["product_variants", "sets"],
+  prices: ["product_variants", "sets", "services"],
 } as const;
 export type AuditArea = keyof typeof AUDIT_AREAS;
 export type AuditEntity = (typeof AUDIT_AREAS)[AuditArea][number];
@@ -39,6 +39,7 @@ export const AUDIT_FIELDS: Record<AuditEntity, readonly string[]> = {
   profiles: ["full_name", "role", "active"],
   product_variants: ["price_xaf"],
   sets: ["price_xaf"],
+  services: ["price_xaf"],
 };
 
 export function isAuditEntity(value: string): value is AuditEntity {

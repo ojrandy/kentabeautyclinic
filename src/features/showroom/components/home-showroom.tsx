@@ -13,7 +13,7 @@ type Props = {
   sets: LocalisedSet[];
   zones: LocalisedZone[];
   hallCounts: Partial<Record<HallKey, number>>;
-  /** The treatment list, shown in the treatment suite and the editorial page. */
+  /** The service menu, shown in the treatment suite and the editorial page. */
   treatments: ReactNode;
 };
 

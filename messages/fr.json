@@ -167,14 +167,8 @@
       "add": "Ajouter le coffret au panier"
     },
     "treatments": {
-      "open": "Réserver un soin",
-      "title": "Soins",
-      "comingSoon": "Les soins arrivent bientôt",
-      "comingSoonText": "Notre carte des soins arrive bientôt. Écrivez-nous sur WhatsApp pour vous renseigner sur un soin dès aujourd’hui.",
-      "request": "Demander une réservation",
-      "duration": "{minutes} min",
-      "bookingMessage": "Bonjour Kenta Beauty Clinic, je souhaite réserver ce soin : {treatment}.",
-      "askMessage": "Bonjour Kenta Beauty Clinic, je souhaite me renseigner sur vos soins."
+      "open": "Réserver un service",
+      "title": "Services"
     },
     "lounge": {
       "open": "Notre histoire",
@@ -198,12 +192,29 @@
     "whatsapp": "Écrivez-nous sur WhatsApp",
     "shop": "Voir la boutique"
   },
+  "services": {
+    "categories": {
+      "makeup": "Maquillage",
+      "spa-massage": "Spa et massage",
+      "hair": "Coiffure",
+      "nails": "Ongles"
+    },
+    "priceOnRequest": "Prix sur demande",
+    "from": "À partir de {price}",
+    "duration": "{minutes} min",
+    "book": "Réserver sur WhatsApp",
+    "bookingMessage": "Bonjour Kenta Beauty Clinic, je souhaite réserver ce service : {service}.",
+    "comingSoon": "Notre carte des services arrive bientôt",
+    "comingSoonText": "Écrivez-nous sur WhatsApp pour vous renseigner sur un service dès aujourd’hui.",
+    "ask": "Écrivez-nous sur WhatsApp",
+    "askMessage": "Bonjour Kenta Beauty Clinic, je souhaite me renseigner sur vos services."
+  },
   "editorial": {
     "title": "Kenta Beauty Clinic, depuis Buea",
     "storyTitle": "Notre histoire",
     "setsTitle": "Quatre routines prêtes à l’emploi",
     "setsIntro": "Chaque coffret réunit les produits d’une routine. Son prix est le total de ce qu’il contient.",
-    "treatmentsTitle": "Les soins à la clinique",
+    "treatmentsTitle": "Les services à la clinique",
     "deliveryTitle": "Livré depuis Buea",
     "deliveryBuea": "Livraison à {zone} : {fee}, et vous pouvez payer en espèces à la réception.",
     "deliveryQuoted": "Partout ailleurs, au Cameroun ou à l’étranger, nous indiquons le prix de la livraison avant le paiement.",
@@ -495,6 +506,7 @@
       "overview": "Vue d’ensemble",
       "orders": "Commandes",
       "products": "Produits",
+      "services": "Services",
       "customers": "Clients",
       "settings": "Réglages",
       "staff": "Équipe"
@@ -1033,7 +1045,71 @@
         "duplicateSize": "Un autre format porte ce nom.",
         "duplicateItem": "Ce format est déjà dans le coffret.",
         "tooMany": "C’est le maximum possible.",
-        "delta": "Saisissez un nombre différent de 0, comme 12 ou -2."
+        "delta": "Saisissez un nombre différent de 0, comme 12 ou -2.",
+        "duration": "Indiquez la durée en minutes, de 5 à 720, ou laissez vide.",
+        "priceFrom": "Un prix de départ a besoin d’un prix. Indiquez-en un, ou décochez cette case."
+      }
+    },
+    "services": {
+      "intro": "Ce que les clients réservent sur WhatsApp. Les services publiés apparaissent sur la page des services et dans la salle de soins du showroom.",
+      "new": "Nouveau service",
+      "empty": "Aucun service pour l’instant",
+      "emptyBody": "Ajoutez le premier service, puis publiez-le une fois son nom français saisi.",
+      "categoryEmpty": "Aucun service dans cette catégorie pour l’instant.",
+      "caption": "Services par catégorie",
+      "priceOnRequest": "Prix sur demande",
+      "from": "À partir de {price}",
+      "duration": "{minutes} min",
+      "noPhoto": "Pas de photo",
+      "statuses": {
+        "draft": "Brouillon",
+        "active": "Publié",
+        "archived": "Archivé"
+      },
+      "status": {
+        "title": "Statut",
+        "publish": "Publier",
+        "unpublish": "Dépublier",
+        "archive": "Archiver",
+        "restore": "Remettre en brouillon",
+        "delete": "Supprimer",
+        "deleteTitle": "Supprimer {name} ?",
+        "deleteBody": "Il disparaît du tableau de bord et du site, avec sa photo. C’est définitif.",
+        "deleteConfirm": "Supprimer définitivement",
+        "keep": "Le garder",
+        "deleted": "Supprimé.",
+        "ordered": "Les services ne se commandent pas en ligne, cela ne s’applique donc pas.",
+        "saveFirst": "Enregistrez d’abord vos modifications.",
+        "missing": "Avant de pouvoir le publier :",
+        "problems": {
+          "ready": "Prêt à être publié."
+        },
+        "published": "Publié. Il apparaît sur le site.",
+        "unpublished": "Dépublié. C’est de nouveau un brouillon.",
+        "archivedDone": "Archivé. Il n’apparaît plus sur le site.",
+        "restored": "Remis en brouillon."
+      },
+      "editor": {
+        "back": "Tous les services",
+        "newTitle": "Nouveau service",
+        "category": "Catégorie",
+        "chooseCategory": "Choisissez une catégorie",
+        "details": "Prix et durée",
+        "price": "Prix en FCFA",
+        "priceHint": "Laissez vide pour afficher « Prix sur demande ».",
+        "priceFrom": "L’afficher comme prix de départ",
+        "priceFromHint": "Pour les services dont le prix dépend de la longueur ou du style : « À partir de 5 000 FCFA ».",
+        "duration": "Durée en minutes",
+        "durationHint": "Facultatif. Affiché comme « 90 min ».",
+        "photo": "Photo",
+        "photoHint": "Une photo du service ou de la salle, prise à la clinique. Jamais la photo du travail de quelqu’un d’autre.",
+        "photoAfterSave": "Enregistrez d’abord le service, puis ajoutez sa photo.",
+        "addPhoto": "Ajouter une photo",
+        "replacePhoto": "Remplacer la photo",
+        "removePhoto": "Retirer la photo",
+        "photoRemoved": "Photo retirée.",
+        "uploaded": "Photo ajoutée.",
+        "claims": "Dites ce qui se passe pendant le service. Pas de résultats, de guérison ni de mots médicaux."
       }
     },
     "settings": {
@@ -1544,7 +1620,7 @@
       "lineText": "Nous fabriquons des savons, des laits corporels, des beurres corporels, des crèmes visage, des sérums, des nettoyants visage, des gommages et des huiles éclat, pour le visage et le corps. Ils sont préparés avec des ingrédients qui prennent soin de la peau, comme le beurre de karité, le curcuma, le café et le savon noir.",
       "lineCare": "Chaque page produit indique ce que fait le produit, comment l’utiliser et les précautions à prendre. Les produits réservés aux adultes sont clairement signalés.",
       "servicesTitle": "Des services de beauté à la clinique",
-      "servicesText": "À la clinique, nous proposons des services de beauté : manucure et pédicure, ongles en gel, coiffure, tresses, pose et remise en forme de perruques, et dreadlocks.",
+      "servicesText": "À la clinique, nous proposons des services de beauté : maquillage, spa et massage, coiffure, tresses, pose et remise en forme de perruques, dreadlocks, ongles en gel, manucure et pédicure.",
       "missionTitle": "Ce qui compte pour nous",
       "mission": "Notre mission : vous aider à être et à vous sentir au mieux, avec des soins et des services qui révèlent votre beauté naturelle et font du soin de soi un geste de chaque jour.",
       "values": [
@@ -1561,11 +1637,11 @@
     },
     "services": {
       "metaTitle": "Services de beauté à Buea",
-      "metaDescription": "Services de beauté chez Kenta Beauty Clinic à Buea, au Cameroun : manucure et pédicure, ongles en gel, coiffure, tresses, perruques et dreadlocks. Réservation sur WhatsApp.",
+      "metaDescription": "Services de beauté chez Kenta Beauty Clinic à Buea, au Cameroun : maquillage, spa et massage, coiffure, tresses, perruques, dreadlocks, ongles en gel, manucure et pédicure. Réservation sur WhatsApp.",
       "eyebrow": "Services",
       "title": "Des services de beauté dans notre clinique de Buea",
-      "intro": "Venez à la clinique pour une manucure ou une pédicure, des ongles en gel, une coiffure, des tresses, la pose ou la remise en forme d’une perruque, ou vos dreadlocks. La réservation se fait sur WhatsApp : dites-nous ce que vous souhaitez, et nous convenons d’un horaire avec vous.",
-      "menuTitle": "Soins",
+      "intro": "Venez à la clinique pour un maquillage, un spa ou un massage, une coiffure, des tresses, la pose ou la remise en forme d’une perruque, vos dreadlocks, des ongles en gel, une manucure ou une pédicure. La réservation se fait sur WhatsApp : dites-nous ce que vous souhaitez, et nous convenons d’un horaire avec vous.",
+      "menuTitle": "Nos services",
       "howTitle": "Comment réserver",
       "steps": [
         "Écrivez-nous sur WhatsApp en indiquant le service souhaité.",

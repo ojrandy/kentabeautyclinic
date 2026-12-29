@@ -13,6 +13,8 @@ const KEYS = [
   "duplicateItem",
   "tooMany",
   "delta",
+  "duration",
+  "priceFrom",
 ] as const;
 type Key = (typeof KEYS)[number];
 

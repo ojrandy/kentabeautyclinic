@@ -75,9 +75,10 @@ Both tiers show every section, link and price.
 Services move from `src/config/treatments.ts` and the messages files into the database, so staff can edit them in the dashboard like products.
 
 - Categories: makeup, spa and massage, hair, nails. The list is fixed in code, with names in both languages in the messages files.
-- A service has names and descriptions in English and French, a category, a price or "price on request", an optional "from" flag, an optional duration in minutes, an optional photo, a sort order and a status (draft, published, archived).
+- A service has names and descriptions in English and French, a category, a price or "price on request", an optional "from" flag, an optional duration in minutes, an optional photo, a sort order and a status (draft, active, archived; the dashboard calls active "Published").
 - Booking stays on WhatsApp: "Book on WhatsApp" names the service in the visitor's language. There is no booking table, calendar or deposit.
 - The showroom's treatment suite and the services pages read the same published services.
+- Built in H.2: the `services` table ([DATABASE.md](DATABASE.md)), the public read `getServices` in `features/services` (cached under the `services` tag), `ServiceList` (the menu shown on `/services` and in the treatment suite), and the editor at `/admin/services` inside `features/catalogue-editor`, beside products and sets, so it shares their status panel, photo staging and unsaved-changes guard.
 - The seed adds the services named in the brand story, and makeup, spa and massage from the user's 29 December statement, with names only and price on request, as published. Descriptions, prices, durations and photos come from the client (open questions 13, 26 and 27).
 
 ## Content rules

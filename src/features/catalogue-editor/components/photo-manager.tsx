@@ -8,9 +8,6 @@ import { Button, IconButton } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { showToast } from "@/components/ui/toast";
-import { prepareImage } from "@/lib/images/prepare";
-import { IMAGE_EXTENSION } from "@/lib/images/sniff";
-import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import {
   addProductImage,
   deleteImage,
@@ -19,15 +16,8 @@ import {
 } from "../server/actions";
 import type { AdminImage } from "../types";
 import { CatalogueFailure } from "./catalogue-failure";
+import { stagePhoto } from "./stage-photo";
 import { useCatalogueAction } from "./use-catalogue-action";
-
-// The bucket takes 5 MB. A phone photo is shrunk below that before it leaves
-// the device; the server then makes the shop's 1200 × 1500 WebP from it.
-const LIMITS = {
-  maxSide: 3000,
-  targetBytes: 4 * 1024 * 1024,
-  maxBytes: 5 * 1024 * 1024,
-};
 
 function PhotoRow({
   image,
@@ -151,19 +141,12 @@ export function PhotoManager({
   function upload(file: File) {
     setProblem(null);
     startUpload(async () => {
-      const prepared = await prepareImage(file, LIMITS);
-      if ("error" in prepared) {
-        setProblem(t(`errors.${prepared.error}`));
+      const staged = await stagePhoto(file);
+      if ("error" in staged) {
+        setProblem(t(`errors.${staged.error}`));
         return;
       }
-      const path = `staging/${crypto.randomUUID()}.${IMAGE_EXTENSION[prepared.type]}`;
-      const { error } = await createSupabaseBrowserClient()
-        .storage.from("product-images")
-        .upload(path, prepared.blob, { contentType: prepared.type });
-      if (error) {
-        setProblem(t("errors.upload"));
-        return;
-      }
+      const path = staged.path;
       // Each photo starts described by the product's name; staff can say more.
       let result: Awaited<ReturnType<typeof addProductImage>>;
       try {

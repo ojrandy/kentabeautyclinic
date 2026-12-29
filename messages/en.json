@@ -167,14 +167,8 @@
       "add": "Add the set to cart"
     },
     "treatments": {
-      "open": "Book a treatment",
-      "title": "Treatments",
-      "comingSoon": "Treatments coming soon",
-      "comingSoonText": "Our treatment menu is on its way. Message us on WhatsApp to ask about a treatment today.",
-      "request": "Request a booking",
-      "duration": "{minutes} min",
-      "bookingMessage": "Hello Kenta Beauty Clinic, I would like to book this treatment: {treatment}.",
-      "askMessage": "Hello Kenta Beauty Clinic, I would like to ask about your treatments."
+      "open": "Book a service",
+      "title": "Services"
     },
     "lounge": {
       "open": "Our story",
@@ -198,12 +192,29 @@
     "whatsapp": "Message us on WhatsApp",
     "shop": "Visit the shop"
   },
+  "services": {
+    "categories": {
+      "makeup": "Makeup",
+      "spa-massage": "Spa and massage",
+      "hair": "Hair",
+      "nails": "Nails"
+    },
+    "priceOnRequest": "Ask for the price",
+    "from": "From {price}",
+    "duration": "{minutes} min",
+    "book": "Book on WhatsApp",
+    "bookingMessage": "Hello Kenta Beauty Clinic, I would like to book this service: {service}.",
+    "comingSoon": "Our service menu is on its way",
+    "comingSoonText": "Message us on WhatsApp to ask about a service today.",
+    "ask": "Message us on WhatsApp",
+    "askMessage": "Hello Kenta Beauty Clinic, I would like to ask about your services."
+  },
   "editorial": {
     "title": "Kenta Beauty Clinic, from Buea",
     "storyTitle": "Our story",
     "setsTitle": "Four routines, ready to go",
     "setsIntro": "Each set brings together the products of one routine. Its price is the total of what is inside.",
-    "treatmentsTitle": "Treatments at the clinic",
+    "treatmentsTitle": "Services at the clinic",
     "deliveryTitle": "Delivered from Buea",
     "deliveryBuea": "Delivery in {zone}: {fee}, and you can pay cash when it arrives.",
     "deliveryQuoted": "Everywhere else, in Cameroon or abroad, we quote the delivery before you pay.",
@@ -495,6 +506,7 @@
       "overview": "Overview",
       "orders": "Orders",
       "products": "Products",
+      "services": "Services",
       "customers": "Customers",
       "settings": "Settings",
       "staff": "Staff"
@@ -1033,7 +1045,71 @@
         "duplicateSize": "Another size has this name.",
         "duplicateItem": "This size is already in the set.",
         "tooMany": "That is the most this allows.",
-        "delta": "Enter a number other than 0, such as 12 or -2."
+        "delta": "Enter a number other than 0, such as 12 or -2.",
+        "duration": "Enter the length in minutes, from 5 to 720, or leave it empty.",
+        "priceFrom": "A starting price needs a price. Enter one, or untick this."
+      }
+    },
+    "services": {
+      "intro": "What clients book on WhatsApp. Published services show on the services page and in the showroom's treatment suite.",
+      "new": "New service",
+      "empty": "No services yet",
+      "emptyBody": "Add the first service, then publish it when its French name is in.",
+      "categoryEmpty": "No services in this category yet.",
+      "caption": "Services by category",
+      "priceOnRequest": "Price on request",
+      "from": "From {price}",
+      "duration": "{minutes} min",
+      "noPhoto": "No photo",
+      "statuses": {
+        "draft": "Draft",
+        "active": "Published",
+        "archived": "Archived"
+      },
+      "status": {
+        "title": "Status",
+        "publish": "Publish",
+        "unpublish": "Unpublish",
+        "archive": "Archive",
+        "restore": "Bring back as a draft",
+        "delete": "Delete",
+        "deleteTitle": "Delete {name}?",
+        "deleteBody": "It disappears from the dashboard and the site, with its photo. This cannot be undone.",
+        "deleteConfirm": "Delete for good",
+        "keep": "Keep it",
+        "deleted": "Deleted.",
+        "ordered": "Services are never ordered online, so this does not apply.",
+        "saveFirst": "Save your changes first.",
+        "missing": "Before it can be published:",
+        "problems": {
+          "ready": "Ready to publish."
+        },
+        "published": "Published. It shows on the site.",
+        "unpublished": "Unpublished. It is a draft again.",
+        "archivedDone": "Archived. It no longer shows on the site.",
+        "restored": "Back as a draft."
+      },
+      "editor": {
+        "back": "All services",
+        "newTitle": "New service",
+        "category": "Category",
+        "chooseCategory": "Choose a category",
+        "details": "Price and length",
+        "price": "Price in FCFA",
+        "priceHint": "Leave it empty to show “Ask for the price”.",
+        "priceFrom": "Show it as a starting price",
+        "priceFromHint": "For services priced by length or style: “From 5,000 FCFA”.",
+        "duration": "Length in minutes",
+        "durationHint": "Optional. Shown as “90 min”.",
+        "photo": "Photo",
+        "photoHint": "One photo of the service or the room, from the clinic. Never a photo of someone else's work.",
+        "photoAfterSave": "Save the service first, then add its photo.",
+        "addPhoto": "Add a photo",
+        "replacePhoto": "Replace the photo",
+        "removePhoto": "Remove the photo",
+        "photoRemoved": "Photo removed.",
+        "uploaded": "Photo added.",
+        "claims": "Say what happens during the service. No results, cures or medical words."
       }
     },
     "settings": {
@@ -1544,7 +1620,7 @@
       "lineText": "We make soaps, body lotions, body butters, face creams, serums, face washes, scrubs and glow oils, for face and body. They are made with skin-loving ingredients such as shea butter, turmeric, coffee and black soap.",
       "lineCare": "Each product page says what the product does, how to use it and what to watch for. Products for adults only are clearly marked.",
       "servicesTitle": "Beauty services at the clinic",
-      "servicesText": "At the clinic we offer beauty services, from manicures and pedicures to gel nails, hair styling, braiding, wig installation and revamping, and dreadlocks.",
+      "servicesText": "At the clinic we offer beauty services: makeup, spa and massage, hair styling, braiding, wig installation and revamping, dreadlocks, gel nails, manicures and pedicures.",
       "missionTitle": "What we care about",
       "mission": "Our mission is to help you look and feel your best, with skincare and services that bring out your natural beauty and make self-care part of every day.",
       "values": [
@@ -1561,11 +1637,11 @@
     },
     "services": {
       "metaTitle": "Beauty services in Buea",
-      "metaDescription": "Beauty services at Kenta Beauty Clinic in Buea, Cameroon: manicures and pedicures, gel nails, hair styling, braiding, wigs and dreadlocks. Book on WhatsApp.",
+      "metaDescription": "Beauty services at Kenta Beauty Clinic in Buea, Cameroon: makeup, spa and massage, hair styling, braiding, wigs, dreadlocks, gel nails, manicures and pedicures. Book on WhatsApp.",
       "eyebrow": "Services",
       "title": "Beauty services at our clinic in Buea",
-      "intro": "Come to the clinic for manicures and pedicures, gel nails, hair styling, braiding, wig installation and revamping, and dreadlocks. Booking is on WhatsApp: tell us what you would like, and we agree a time with you.",
-      "menuTitle": "Treatments",
+      "intro": "Come to the clinic for makeup, spa and massage, hair styling, braiding, wig installation and revamping, dreadlocks, gel nails, manicures and pedicures. Booking is on WhatsApp: tell us what you would like, and we agree a time with you.",
+      "menuTitle": "Our services",
       "howTitle": "How booking works",
       "steps": [
         "Message us on WhatsApp with the service you would like.",

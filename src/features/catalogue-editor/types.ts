@@ -1,3 +1,4 @@
+import type { ServiceCategory } from "@/config/services";
 import type { Database } from "@/types/database";
 
 export type PublishStatus = Database["public"]["Enums"]["publish_status"];
@@ -102,4 +103,32 @@ export type LowStockItem = {
   size: { en: string; fr: string };
   stock: number;
   state: Exclude<StockState, "ok">;
+};
+
+export type AdminServiceRow = {
+  id: string;
+  slug: string;
+  category: ServiceCategory;
+  name: Pair;
+  status: PublishStatus;
+  priceXaf: number | null;
+  priceFrom: boolean;
+  durationMinutes: number | null;
+  hasPhoto: boolean;
+};
+
+export type EditableService = {
+  id: string;
+  slug: string;
+  updatedAt: string;
+  status: PublishStatus;
+  category: ServiceCategory;
+  nameEn: string;
+  nameFr: string;
+  descriptionEn: string;
+  descriptionFr: string;
+  priceXaf: number | null;
+  priceFrom: boolean;
+  durationMinutes: number | null;
+  photo: AdminImage | null;
 };

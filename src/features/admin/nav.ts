@@ -1,7 +1,13 @@
 import type { StaffRole } from "./types";
 
 export type AdminSection =
-  "overview" | "orders" | "products" | "customers" | "settings" | "staff";
+  | "overview"
+  | "orders"
+  | "products"
+  | "services"
+  | "customers"
+  | "settings"
+  | "staff";
 
 type NavItem = { section: AdminSection; href: string; role: StaffRole };
 
@@ -11,6 +17,7 @@ export const ADMIN_NAV: readonly NavItem[] = [
   { section: "overview", href: "/admin", role: "staff" },
   { section: "orders", href: "/admin/orders", role: "staff" },
   { section: "products", href: "/admin/products", role: "staff" },
+  { section: "services", href: "/admin/services", role: "staff" },
   { section: "customers", href: "/admin/customers", role: "staff" },
   { section: "settings", href: "/admin/settings", role: "owner" },
   { section: "staff", href: "/admin/staff", role: "owner" },

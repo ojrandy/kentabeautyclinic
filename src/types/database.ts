@@ -709,6 +709,67 @@ export type Database = {
         }
         Relationships: []
       }
+      services: {
+        Row: {
+          category: Database["public"]["Enums"]["service_category"]
+          created_at: string
+          description_en: string | null
+          description_fr: string | null
+          duration_minutes: number | null
+          id: string
+          name_en: string
+          name_fr: string | null
+          photo_alt_en: string | null
+          photo_alt_fr: string | null
+          photo_path: string | null
+          price_from: boolean
+          price_xaf: number | null
+          slug: string
+          sort_order: number
+          status: Database["public"]["Enums"]["publish_status"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: Database["public"]["Enums"]["service_category"]
+          created_at?: string
+          description_en?: string | null
+          description_fr?: string | null
+          duration_minutes?: number | null
+          id?: string
+          name_en: string
+          name_fr?: string | null
+          photo_alt_en?: string | null
+          photo_alt_fr?: string | null
+          photo_path?: string | null
+          price_from?: boolean
+          price_xaf?: number | null
+          slug: string
+          sort_order?: number
+          status?: Database["public"]["Enums"]["publish_status"]
+          updated_at?: string
+        }
+        Update: {
+          category?: Database["public"]["Enums"]["service_category"]
+          created_at?: string
+          description_en?: string | null
+          description_fr?: string | null
+          duration_minutes?: number | null
+          id?: string
+          name_en?: string
+          name_fr?: string | null
+          photo_alt_en?: string | null
+          photo_alt_fr?: string | null
+          photo_path?: string | null
+          price_from?: boolean
+          price_xaf?: number | null
+          slug?: string
+          sort_order?: number
+          status?: Database["public"]["Enums"]["publish_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       set_items: {
         Row: {
           id: string
@@ -1040,6 +1101,13 @@ export type Database = {
           updated_at: string
         }[]
       }
+      save_service: {
+        Args: { p_service: Json }
+        Returns: {
+          id: string
+          updated_at: string
+        }[]
+      }
       save_set: {
         Args: { p_items: Json; p_set: Json }
         Returns: {
@@ -1111,6 +1179,7 @@ export type Database = {
       payment_method: "mtn_momo" | "orange_money" | "cash_on_delivery"
       proof_status: "pending" | "approved" | "rejected"
       publish_status: "draft" | "active" | "archived"
+      service_category: "makeup" | "spa-massage" | "hair" | "nails"
       staff_role: "owner" | "staff"
     }
     CompositeTypes: {
@@ -1278,6 +1347,7 @@ export const Constants = {
       payment_method: ["mtn_momo", "orange_money", "cash_on_delivery"],
       proof_status: ["pending", "approved", "rejected"],
       publish_status: ["draft", "active", "archived"],
+      service_category: ["makeup", "spa-massage", "hair", "nails"],
       staff_role: ["owner", "staff"],
     },
   },

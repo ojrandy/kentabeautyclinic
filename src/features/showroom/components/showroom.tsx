@@ -163,7 +163,7 @@ type Props = {
   products: LocalisedProduct[];
   sets: LocalisedSet[];
   zones: LocalisedZone[];
-  /** The treatment list, from the treatments feature. */
+  /** The service menu, from the services feature. */
   treatments: ReactNode;
   onAddToCart: AddToCart;
   /** Product count per hall for its "See all" card, the same as the shop's. */

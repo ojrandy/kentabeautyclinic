@@ -8,7 +8,8 @@ import { filterCounts } from "@/features/catalogue/shop";
 import { showroomProducts } from "@/features/showroom/catalogue";
 import { HomeShowroom } from "@/features/showroom/components/home-showroom";
 import { HALL_KEYS, HALL_LINKS, type HallKey } from "@/features/showroom/halls";
-import { TreatmentList } from "@/features/treatments/components/treatment-list";
+import { ServiceList } from "@/features/services/components/service-list";
+import { getServices } from "@/features/services/server/queries";
 import { routing } from "@/i18n/routing";
 import { getClinicContact } from "@/lib/clinic/contact";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -38,8 +39,9 @@ export default async function HomePage({ params }: Props) {
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
 
-  const [catalogue, contact, t] = await Promise.all([
+  const [catalogue, services, contact, t] = await Promise.all([
     getCatalogue(),
+    getServices(),
     getClinicContact(),
     getTranslations({ locale, namespace: "meta" }),
   ]);
@@ -87,7 +89,7 @@ export default async function HomePage({ params }: Props) {
           codAllowed: zone.codAllowed,
         }))}
         hallCounts={hallCounts}
-        treatments={<TreatmentList />}
+        treatments={<ServiceList services={services} />}
       />
     </main>
   );

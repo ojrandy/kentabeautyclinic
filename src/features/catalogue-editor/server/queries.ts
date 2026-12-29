@@ -3,10 +3,12 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { itemsTotal, stockState } from "../stock";
 import type {
   AdminProductRow,
+  AdminServiceRow,
   AdminSetRow,
   AdminVariant,
   Category,
   EditableProduct,
+  EditableService,
   EditableSet,
   LowStockItem,
   VariantOption,
@@ -280,4 +282,63 @@ export async function listLowStock(): Promise<LowStockItem[]> {
     .toSorted(
       (a, b) => a.stock - b.stock || a.name.en.localeCompare(b.name.en),
     );
+}
+
+// ---------------------------------------------------------------- services
+
+/** Every service, drafts and archived ones included, in each category's order. */
+export async function listAdminServices(): Promise<AdminServiceRow[]> {
+  const { supabase } = await client();
+  const { data, error } = await supabase
+    .from("services")
+    .select(
+      "id, slug, category, name_en, name_fr, status, price_xaf, price_from, duration_minutes, photo_path, sort_order",
+    )
+    .order("sort_order");
+  if (error) fail("Services", error);
+  return data.map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    category: row.category,
+    name: { en: row.name_en, fr: row.name_fr },
+    status: row.status,
+    priceXaf: row.price_xaf,
+    priceFrom: row.price_from,
+    durationMinutes: row.duration_minutes,
+    hasPhoto: row.photo_path !== null,
+  }));
+}
+
+export async function getEditableService(
+  id: string,
+): Promise<EditableService | null> {
+  const { supabase, imageUrl } = await client();
+  const { data: row, error } = await supabase
+    .from("services")
+    .select("*")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) fail("Service", error);
+  if (!row) return null;
+  return {
+    id: row.id,
+    slug: row.slug,
+    updatedAt: row.updated_at,
+    status: row.status,
+    category: row.category,
+    nameEn: row.name_en,
+    nameFr: row.name_fr ?? "",
+    descriptionEn: row.description_en ?? "",
+    descriptionFr: row.description_fr ?? "",
+    priceXaf: row.price_xaf,
+    priceFrom: row.price_from,
+    durationMinutes: row.duration_minutes,
+    photo: row.photo_path
+      ? {
+          id: row.id,
+          url: imageUrl(row.photo_path),
+          alt: { en: row.photo_alt_en ?? "", fr: row.photo_alt_fr ?? "" },
+        }
+      : null,
+  };
 }

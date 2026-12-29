@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { products, sets, zones } from "../seed/catalogue";
+import { products, services, sets, zones } from "../seed/catalogue";
 import { readPriceList } from "../seed/price-list";
 import { catalogueSql, ids } from "../seed/sql";
 import { createTestDatabase, visitor, type TestDatabase } from "./helpers";
@@ -73,6 +73,7 @@ describe("seed", () => {
       "sets",
       "set_items",
       "delivery_zones",
+      "services",
     ];
     const rows: Record<string, unknown[]> = {};
     for (const table of tables) {
@@ -133,6 +134,22 @@ describe("seed", () => {
         ),
       ),
     ).toBe(3);
+    // Published with names only: no price, duration or description invented.
+    const seededServices = await db.sql(
+      `select status, price_xaf, duration_minutes, description_en from services where ${seeded(
+        "id",
+        services.map((s) => ids.service(s.slug)),
+      )}`,
+    );
+    expect(seededServices).toHaveLength(services.length);
+    for (const row of seededServices) {
+      expect(row).toEqual({
+        status: "active",
+        price_xaf: null,
+        duration_minutes: null,
+        description_en: null,
+      });
+    }
   });
 
   it("running it again changes nothing", async () => {

@@ -247,6 +247,23 @@ export async function orderStatus(id: string) {
  * Removes test products and sets ("E2E Test …") with their photos, and any
  * photo left in staging. Orders that used them must be deleted first.
  */
+/**
+ * Deletes the named test services and their photos. By name, not by the
+ * "E2E Test" prefix, so it never removes another spec's rows mid-run.
+ */
+export async function deleteTestServices(names: string[]) {
+  if (names.length === 0) return;
+  const { data } = await db
+    .from("services")
+    .select("photo_path")
+    .in("name_en", names);
+  const photos = (data ?? []).flatMap((row) =>
+    row.photo_path ? [row.photo_path] : [],
+  );
+  if (photos.length) await db.storage.from("product-images").remove(photos);
+  await db.from("services").delete().in("name_en", names);
+}
+
 export async function deleteTestCatalogue() {
   await db.from("sets").delete().like("name_en", "E2E Test %");
   const { data: products } = await db

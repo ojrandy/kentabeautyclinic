@@ -90,7 +90,7 @@ Hall names, stories and the content panels' words are in the messages files (`ha
 
 ## Services
 
-Services are shown on the home page, on `/services` and its category pages, and in the showroom's treatment suite, and booked through WhatsApp only. They are not sold online, so they are not catalogue rows: they have their own table and dashboard section from H.2 (see [HOME.md](HOME.md#services-data)). Until H.2 is built, the old empty list in `src/config/treatments.ts` stands.
+Services are shown on the home page, on `/services` and its category pages, and in the showroom's treatment suite, and booked through WhatsApp only. They are not sold online, so they are not catalogue rows: they have their own table (`services`) and dashboard section, Services (`/admin/services`), where staff add, price, describe, photograph, publish and archive them (see [HOME.md](HOME.md#services-data)). The seed (`supabase/seed/catalogue.ts`, `services`) adds the list below.
 
 | Category | Services | Source |
 |---|---|---|
@@ -183,7 +183,7 @@ The showroom shows a curated selection of products, chosen in Prompt 2.1 from pr
 | 10 | Stock counts | Stock untracked |
 | 12 | Whitening Black Soap lists "kojic dip" and "soap whitening powder". What exactly are they? | Shown as printed on the flyer |
 | 11 | The labels say "Restore's your skin's" and "moisturizesand". Correct them on the 3D models? | Copied exactly as printed |
-| 13 | Treatment list: names, prices, durations and what each involves. A photo of the treatment room would help. Now part of question 26 | Treatment suite shows "Treatments coming soon" with a WhatsApp link until H.2 |
+| 13 | Treatment list: names, prices, durations and what each involves. A photo of the treatment room would help. Now part of question 26 | See question 26 |
 | 14 | Figures for the editorial page, such as years open and clients served | The row of figures is left out |
 | 15 | Which packaging is current? Acne & Pimples Face Cream has pink, black and gold lids; Mango Body Butter has a gold-band and a black lid; the body lotion has white, pink pump, square gold pump and large pink bottles | Modelled from the clearest photo of each, listed in SHOWROOM_3D |
 | 16 | Which three products sell best, for the entrance podium? | Whitening Black Soap, Radiant Glow Oil and Stretch Mark Repair Cream, the three seen most in the client's photos |
@@ -196,6 +196,6 @@ The showroom shows a curated selection of products, chosen in Prompt 2.1 from pr
 | 23 | Scans or photos of the clinic's certificates to show in the lounge | The lounge shows the story and videos; its rendered frames stay generic |
 | 24 | The clinic's street address, opening hours and a public email address | Contact page and structured data say Buea only, with WhatsApp for directions |
 | 25 | The policies P1 to P12 in "Policies the client must confirm" | Published as written there |
-| 26 | The full service menu: which makeup, spa and massage, hair and nail services, each with price (or "from" price), duration and what it involves. Are there skin treatments or facials too? | Names only, "Ask on WhatsApp" |
+| 26 | The full service menu: which makeup, spa and massage, hair and nail services, each with price (or "from" price), duration and what it involves. Are there skin treatments or facials too? Staff can enter the answers themselves in Services | Names only, "Ask for the price" |
 | 27 | Photos of the service rooms and of the clinic's own work (makeup, nails, braids, wigs), with the consent of anyone shown | Category images are 3D stills or gold line drawings |
 | 28 | Client reviews the clinic may quote on the home page, with each person's consent | No reviews section |

@@ -40,6 +40,7 @@ Server actions are for our own UI. Route handlers are for other callers. This is
 | Orders | `advanceOrder`, `cancelOrder`, `setDeliveryQuote`, `addOrderNote`, `resendOrderEmail` | Staff |
 | Payments | `approvePayment`, `rejectPayment`, `getProofUrl` | Staff |
 | Catalogue | `saveProduct`, `setProductStatus`, `deleteProduct`, `adjustStock`, `setVariantAvailable`, `addProductImage`, `updateImageAlt`, `reorderImages`, `deleteImage`, `saveSet`, `setSetStatus`, `deleteSet` | Staff |
+| Services | `saveService`, `setServiceStatus`, `deleteService`, `setServicePhoto`, `updateServicePhotoAlt`, `removeServicePhoto` | Staff |
 | Delivery | `saveDeliveryZone`, `orderDeliveryZones` | Owner |
 | Payment accounts | `savePaymentAccount` | Owner |
 | Settings and staff | `saveClinicDetails`, `inviteStaff`, `makeSignInLink`, `setStaffRole`, `setStaffActive` | Owner |
@@ -77,6 +78,8 @@ Every desk action that succeeds also calls `sendEmailsAfterResponse()`, so an em
 | `addProductImage` | `productId`, `stagingPath` (`staging/<uuid>.<jpg|png|webp>`), `altEn`, `altFr` | The browser shrinks the photo below 5 MB and uploads it to `product-images/staging/` with the staff session. The server checks its first bytes, makes the 1200 × 1500 WebP (`lib/images/product-photo.ts`, the seed's treatment), stores it at `products/<slug>/<uuid>.webp`, lists it last, and always deletes the staged file, along with any staged file older than an hour (a page that closed mid-upload). `invalid_file` otherwise |
 | `updateImageAlt`, `reorderImages`, `deleteImage` | photo id and descriptions; `productId` and every photo id in order; photo id | Descriptions are required in both languages; deleting removes the file too |
 | `saveSet`, `setSetStatus`, `deleteSet` | as for products; a set's `values` are names, descriptions, price and items (size id and quantity, 1 to 20) | `save_set` replaces the contents whole. Publishing needs `nameFr`, a price and items |
+| `saveService`, `setServiceStatus`, `deleteService` | as for sets; a service's `values` are category, names, descriptions, price (empty for "price on request"), `priceFrom` and duration (5 to 720 minutes, or empty) | In `features/catalogue-editor`, beside products and sets. `save_service` saves the words, price and duration only, never the photo or status. Publishing needs `nameFr`. Services are never ordered, so any of them can be deleted, with its photo. Each expires the `services` cache tag, so `/services` and the showroom show the change on the next request |
+| `setServicePhoto`, `updateServicePhotoAlt`, `removeServicePhoto` | `serviceId` and `stagingPath`; `id`, `altEn`, `altFr`; `id` | One photo per service, staged and processed like a product photo, stored at `services/<slug>/<uuid>.webp` in `product-images`. A new photo replaces the old one, whose file is deleted, and is described by the service's names. Each saves the service's row, which reloads the editor, so the editor holds them until its own changes are saved |
 
 Field errors come back as `fieldErrors` keyed by path, such as `sizes.0.price`, with keys from `admin.catalogue.errors`.
 
@@ -163,4 +166,4 @@ Session only: `invalid_credentials`, `link_expired`, `weak_password`, `same_pass
 
 Settings only: `wrong_password`. Staff only: `already_staff`, `own_account`, `last_owner`.
 
-Catalogue only: `edited_elsewhere`, `duplicate_slug` (handled inside the action), `duplicate_size`, `duplicate_item`, `size_in_use`, `in_use`, `cannot_publish`.
+Catalogue and services only: `edited_elsewhere`, `duplicate_slug` (handled inside the action), `duplicate_size`, `duplicate_item`, `size_in_use`, `in_use`, `cannot_publish`.

@@ -1076,3 +1076,61 @@ export const zones: SeedZone[] = [
     codAllowed: false,
   },
 ];
+
+export type SeedService = {
+  /** Stable; part of the row's fixed ID and the service's address. */
+  slug: string;
+  category: "makeup" | "spa-massage" | "hair" | "nails";
+  name: Text;
+};
+
+// Names only, published with "price on request" (docs/CONTENT.md, Services).
+// Hair and nails are from brand/copy/brand-story.txt; makeup, spa and massage
+// from the user on 29 December 2026. Prices, durations, descriptions and photos
+// wait for the client (open questions 13, 26 and 27).
+export const services: SeedService[] = [
+  {
+    slug: "makeup",
+    category: "makeup",
+    name: { en: "Makeup", fr: "Maquillage" },
+  },
+  { slug: "spa", category: "spa-massage", name: { en: "Spa", fr: "Spa" } },
+  {
+    slug: "massage",
+    category: "spa-massage",
+    name: { en: "Massage", fr: "Massage" },
+  },
+  {
+    slug: "hair-styling",
+    category: "hair",
+    name: { en: "Hair styling", fr: "Coiffure" },
+  },
+  {
+    slug: "braiding",
+    category: "hair",
+    name: { en: "Braiding", fr: "Tresses" },
+  },
+  {
+    slug: "wig-installation-and-revamping",
+    category: "hair",
+    name: {
+      en: "Wig installation and revamping",
+      fr: "Pose et remise en forme de perruques",
+    },
+  },
+  {
+    slug: "dreadlocks",
+    category: "hair",
+    name: { en: "Dreadlocks", fr: "Dreadlocks" },
+  },
+  {
+    slug: "gel-nails",
+    category: "nails",
+    name: { en: "Gel nails", fr: "Ongles en gel" },
+  },
+  {
+    slug: "manicure-and-pedicure",
+    category: "nails",
+    name: { en: "Manicure and pedicure", fr: "Manucure et pédicure" },
+  },
+];

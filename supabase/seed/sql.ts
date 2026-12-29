@@ -3,7 +3,7 @@
 // Every row gets a fixed ID made from its key, and every insert ends with
 // `on conflict do nothing`. A second run therefore skips everything that is
 // already there, and never touches a row the dashboard has changed. A seeded
-// category, product, set or zone that is deleted comes back on the next run,
+// category, product, set, zone or service that is deleted comes back on the next run,
 // so the dashboard archives products and switches zones off instead. Sizes,
 // photos and set contents are added only with a new product or set, so ones
 // the dashboard removed stay removed.
@@ -11,6 +11,7 @@ import { createHash } from "node:crypto";
 import {
   categories,
   products,
+  services,
   sets,
   zones,
   type SeedProduct,
@@ -44,6 +45,7 @@ export const ids = {
   setItem: (set: string, product: string, variant: string) =>
     seedId(`set-item:${set}:${product}:${variant}`),
   zone: (key: string) => seedId(`zone:${key}`),
+  service: (slug: string) => seedId(`service:${slug}`),
 };
 
 /** Where an image is stored in the `product-images` bucket. */
@@ -211,6 +213,18 @@ export function catalogueSql(): string {
         mode: zone.mode,
         fee_xaf: zone.feeXaf,
         cod_allowed: zone.codAllowed,
+        sort_order: (index + 1) * 10,
+      })),
+    ),
+    insert(
+      "services",
+      services.map((service, index) => ({
+        id: ids.service(service.slug),
+        slug: service.slug,
+        category: service.category,
+        name_en: service.name.en,
+        name_fr: service.name.fr,
+        status: "active",
         sort_order: (index + 1) * 10,
       })),
     ),

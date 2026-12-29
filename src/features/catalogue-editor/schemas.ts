@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SERVICE_CATEGORIES, type ServiceCategory } from "@/config/services";
 
 export const MAX_SIZES = 10;
 export const MAX_SET_ITEMS = 20;
@@ -114,9 +115,50 @@ export const setFormSchema = z
 export type SetFormInput = z.input<typeof setFormSchema>;
 export type SetFormValues = z.output<typeof setFormSchema>;
 
+export const serviceFormSchema = z
+  .object({
+    category: z
+      .string()
+      .refine(
+        (value): value is ServiceCategory =>
+          (SERVICE_CATEGORIES as readonly string[]).includes(value),
+        "category",
+      ),
+    nameEn: required(120),
+    nameFr: text(120),
+    descriptionEn: text(2000),
+    descriptionFr: text(2000),
+    /** Empty is "price on request". */
+    price,
+    priceFrom: z.boolean(),
+    duration: z
+      .string()
+      .trim()
+      .refine((value) => value === "" || /^\d{1,3}$/.test(value), "duration")
+      .transform((value) => (value === "" ? null : Number(value)))
+      .refine(
+        (value) => value === null || (value >= 5 && value <= 720),
+        "duration",
+      ),
+  })
+  .superRefine((value, context) => {
+    if (value.priceFrom && value.price === null) {
+      context.addIssue({
+        code: "custom",
+        message: "priceFrom",
+        path: ["priceFrom"],
+      });
+    }
+  });
+
+export type ServiceFormInput = z.input<typeof serviceFormSchema>;
+export type ServiceFormValues = z.output<typeof serviceFormSchema>;
+
 /** What a product still needs before it can go on sale. */
 export type ProductProblem = "nameFr" | "price";
 export type SetProblem = "nameFr" | "price" | "items";
+/** A service needs only its French name; a price is optional. */
+export type ServiceProblem = "nameFr";
 
 const blank = (value: string | null | undefined) => !value?.trim();
 
@@ -140,6 +182,12 @@ export function setProblems(set: {
   if (set.price === null) problems.push("price");
   if (set.itemCount === 0) problems.push("items");
   return problems;
+}
+
+export function serviceProblems(service: {
+  nameFr: string | null;
+}): ServiceProblem[] {
+  return blank(service.nameFr) ? ["nameFr"] : [];
 }
 
 /** "Crème éclat 2" → "creme-eclat-2". The database accepts the same shape. */

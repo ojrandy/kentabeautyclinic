@@ -268,7 +268,7 @@ type SheetProps = {
   onClose: () => void;
   sets: LocalisedSet[];
   zones: LocalisedZone[];
-  /** The treatment list, from the treatments feature. */
+  /** The service menu, from the services feature. */
   treatments: ReactNode;
   onAddToCart: AddToCart;
 };

@@ -7,7 +7,7 @@ The assets that matter most are the payment account numbers, customers' personal
 | Can | Staff | Owner |
 |---|---|---|
 | Handle orders and verify payments | Yes | Yes |
-| Edit products, sets and stock | Yes | Yes |
+| Edit products, sets, stock and services | Yes | Yes |
 | Change payment accounts, delivery fees, settings or staff | No | Yes |
 | Read the audit log | No | Yes |
 
