@@ -3,7 +3,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ServicesPage } from "@/features/info-pages/components/services";
-import { ServiceList } from "@/features/services/components/service-list";
+import { CategoryCards } from "@/features/services/components/category-cards";
 import { getServices } from "@/features/services/server/queries";
 import { routing } from "@/i18n/routing";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -30,6 +30,10 @@ export default async function Services({ params }: Props) {
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   return (
-    <ServicesPage services={<ServiceList services={await getServices()} />} />
+    <ServicesPage
+      categories={
+        <CategoryCards services={await getServices()} locale={locale} />
+      }
+    />
   );
 }

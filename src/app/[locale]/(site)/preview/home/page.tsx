@@ -76,6 +76,7 @@ export default async function HomePreviewPage({ params }: Props) {
           <ServiceList
             services={services}
             className="md:grid-cols-2 md:gap-x-6"
+            linkCategories
           />
         }
         products={picks.map((product) => (

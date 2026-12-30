@@ -207,7 +207,58 @@
     "comingSoon": "Our service menu is on its way",
     "comingSoonText": "Message us on WhatsApp to ask about a service today.",
     "ask": "Message us on WhatsApp",
-    "askMessage": "Hello Kenta Beauty Clinic, I would like to ask about your services."
+    "askMessage": "Hello Kenta Beauty Clinic, I would like to ask about your services.",
+    "page": {
+      "categoriesTitle": "Choose a service",
+      "count": "{count, plural, one {# service} other {# services}}",
+      "see": "See {category}",
+      "menuTitle": "At the clinic",
+      "questionsTitle": "Good to know",
+      "questions": [
+        {
+          "q": "How do I book?",
+          "a": "Message us on WhatsApp with the service you would like. We reply to agree a day and time, and you come to the clinic in Buea at that time."
+        },
+        {
+          "q": "How much does it cost?",
+          "a": "Where we give a price, it is next to the service. Where a service says “Ask for the price”, message us on WhatsApp and we tell you before you book."
+        },
+        {
+          "q": "How long does it take?",
+          "a": "Where we give a length, it is next to the service. Otherwise ask us on WhatsApp when you book."
+        },
+        {
+          "q": "Where is the clinic?",
+          "a": "In Buea, Cameroon. Message us on WhatsApp for directions."
+        }
+      ],
+      "categories": {
+        "makeup": {
+          "metaTitle": "Makeup in Buea",
+          "metaDescription": "Makeup at Kenta Beauty Clinic in Buea, Cameroon, booked on WhatsApp.",
+          "title": "Makeup at our clinic in Buea",
+          "intro": "Come to the clinic for your makeup. Tell us on WhatsApp what it is for and when, and we agree a time with you."
+        },
+        "spa-massage": {
+          "metaTitle": "Spa and massage in Buea",
+          "metaDescription": "Spa and massage at Kenta Beauty Clinic in Buea, Cameroon, booked on WhatsApp.",
+          "title": "Spa and massage at our clinic in Buea",
+          "intro": "Take time to rest at the clinic with spa care and massage. Message us on WhatsApp to agree a day and time."
+        },
+        "hair": {
+          "metaTitle": "Hair styling, braids, wigs and dreadlocks in Buea",
+          "metaDescription": "Hair styling, braiding, wig installation and revamping, and dreadlocks at Kenta Beauty Clinic in Buea, Cameroon, booked on WhatsApp.",
+          "title": "Hair at our clinic in Buea",
+          "intro": "Hair styling, braiding, wig installation and revamping, and dreadlocks at the clinic. Book on WhatsApp."
+        },
+        "nails": {
+          "metaTitle": "Gel nails, manicures and pedicures in Buea",
+          "metaDescription": "Gel nails, manicures and pedicures at Kenta Beauty Clinic in Buea, Cameroon, booked on WhatsApp.",
+          "title": "Nails at our clinic in Buea",
+          "intro": "Gel nails, manicures and pedicures at the clinic. Book on WhatsApp."
+        }
+      }
+    }
   },
   "home": {
     "meta": {
@@ -283,7 +334,7 @@
     "visit": {
       "eyebrow": "Visit us",
       "title": "Our clinic in Buea",
-      "text": "Come to the clinic for a service, or ask us anything on WhatsApp. We send directions when you book.",
+      "text": "Come to the clinic for a service, or ask us anything on WhatsApp, including directions.",
       "whatsapp": "Message us on WhatsApp",
       "call": "Call {phone}",
       "delivery": "Delivery in {zone}: {fee}",
@@ -1755,7 +1806,6 @@
       "eyebrow": "Services",
       "title": "Beauty services at our clinic in Buea",
       "intro": "Come to the clinic for makeup, spa and massage, hair styling, braiding, wig installation and revamping, dreadlocks, gel nails, manicures and pedicures. Booking is on WhatsApp: tell us what you would like, and we agree a time with you.",
-      "menuTitle": "Our services",
       "howTitle": "How booking works",
       "steps": [
         "Message us on WhatsApp with the service you would like.",

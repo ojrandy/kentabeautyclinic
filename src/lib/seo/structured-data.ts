@@ -5,6 +5,7 @@ import type {
   HealthAndBeautyBusiness,
   Offer,
   Product,
+  Service,
   Thing,
   WebSite,
 } from "schema-dts";
@@ -193,5 +194,50 @@ export function faqData(items: { q: string; a: string }[]): FAQPage {
       name: item.q,
       acceptedAnswer: { "@type": "Answer", text: item.a },
     })),
+  };
+}
+
+/**
+ * A service as its page shows it: name, description if given, the clinic as
+ * provider in Buea, and an offer only when the page shows a price ("from" as
+ * a minimum price). No duration: schema.org has no plain property for it.
+ */
+export function serviceData(
+  service: {
+    slug: string;
+    name: string;
+    description?: string;
+    priceXaf: number | null;
+    priceFrom: boolean;
+  },
+  category: string,
+  locale: Locale,
+  path: string,
+): Service {
+  const url = `${absoluteUrl(locale, path)}#${service.slug}`;
+  return {
+    "@type": "Service",
+    "@id": url,
+    name: service.name,
+    serviceType: category,
+    ...(service.description && { description: service.description }),
+    provider: { "@id": BUSINESS_ID },
+    areaServed: { "@type": "City", name: "Buea" },
+    url,
+    ...(service.priceXaf !== null && {
+      offers: {
+        "@type": "Offer",
+        priceCurrency: "XAF",
+        ...(service.priceFrom
+          ? {
+              priceSpecification: {
+                "@type": "PriceSpecification",
+                minPrice: service.priceXaf,
+                priceCurrency: "XAF",
+              },
+            }
+          : { price: service.priceXaf }),
+      },
+    }),
   };
 }

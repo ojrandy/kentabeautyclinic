@@ -207,7 +207,58 @@
     "comingSoon": "Notre carte des services arrive bientôt",
     "comingSoonText": "Écrivez-nous sur WhatsApp pour vous renseigner sur un service dès aujourd’hui.",
     "ask": "Écrivez-nous sur WhatsApp",
-    "askMessage": "Bonjour Kenta Beauty Clinic, je souhaite me renseigner sur vos services."
+    "askMessage": "Bonjour Kenta Beauty Clinic, je souhaite me renseigner sur vos services.",
+    "page": {
+      "categoriesTitle": "Choisissez un service",
+      "count": "{count, plural, one {# service} other {# services}}",
+      "see": "Voir : {category}",
+      "menuTitle": "À la clinique",
+      "questionsTitle": "Bon à savoir",
+      "questions": [
+        {
+          "q": "Comment réserver ?",
+          "a": "Écrivez-nous sur WhatsApp en indiquant le service souhaité. Nous vous répondons pour convenir d’un jour et d’une heure, et vous venez à la clinique de Buea à l’heure convenue."
+        },
+        {
+          "q": "Combien ça coûte ?",
+          "a": "Quand nous indiquons un prix, il figure à côté du service. Quand un service affiche « Prix sur demande », écrivez-nous sur WhatsApp et nous vous l’indiquons avant la réservation."
+        },
+        {
+          "q": "Combien de temps ça dure ?",
+          "a": "Quand nous indiquons une durée, elle figure à côté du service. Sinon, demandez-nous sur WhatsApp au moment de réserver."
+        },
+        {
+          "q": "Où est la clinique ?",
+          "a": "À Buea, au Cameroun. Écrivez-nous sur WhatsApp pour l’itinéraire."
+        }
+      ],
+      "categories": {
+        "makeup": {
+          "metaTitle": "Maquillage à Buea",
+          "metaDescription": "Le maquillage chez Kenta Beauty Clinic à Buea, au Cameroun, sur réservation WhatsApp.",
+          "title": "Le maquillage dans notre clinique de Buea",
+          "intro": "Venez à la clinique pour votre maquillage. Dites-nous sur WhatsApp pour quelle occasion et quand, et nous convenons d’un horaire avec vous."
+        },
+        "spa-massage": {
+          "metaTitle": "Spa et massage à Buea",
+          "metaDescription": "Spa et massage chez Kenta Beauty Clinic à Buea, au Cameroun, sur réservation WhatsApp.",
+          "title": "Spa et massage dans notre clinique de Buea",
+          "intro": "Prenez un moment de repos à la clinique avec des soins spa et un massage. Écrivez-nous sur WhatsApp pour convenir d’un jour et d’une heure."
+        },
+        "hair": {
+          "metaTitle": "Coiffure, tresses, perruques et dreadlocks à Buea",
+          "metaDescription": "Coiffure, tresses, pose et remise en forme de perruques, et dreadlocks chez Kenta Beauty Clinic à Buea, au Cameroun, sur réservation WhatsApp.",
+          "title": "La coiffure dans notre clinique de Buea",
+          "intro": "Coiffure, tresses, pose et remise en forme de perruques, et dreadlocks à la clinique. Réservation sur WhatsApp."
+        },
+        "nails": {
+          "metaTitle": "Ongles en gel, manucure et pédicure à Buea",
+          "metaDescription": "Ongles en gel, manucure et pédicure chez Kenta Beauty Clinic à Buea, au Cameroun, sur réservation WhatsApp.",
+          "title": "Les ongles dans notre clinique de Buea",
+          "intro": "Ongles en gel, manucure et pédicure à la clinique. Réservation sur WhatsApp."
+        }
+      }
+    }
   },
   "home": {
     "meta": {
@@ -283,7 +334,7 @@
     "visit": {
       "eyebrow": "Venez nous voir",
       "title": "Notre clinique à Buea",
-      "text": "Venez à la clinique pour un service, ou posez-nous vos questions sur WhatsApp. Nous vous envoyons l’itinéraire à la réservation.",
+      "text": "Venez à la clinique pour un service, ou posez-nous vos questions sur WhatsApp, y compris pour l’itinéraire.",
       "whatsapp": "Écrivez-nous sur WhatsApp",
       "call": "Appeler le {phone}",
       "delivery": "Livraison à {zone} : {fee}",
@@ -1755,7 +1806,6 @@
       "eyebrow": "Services",
       "title": "Des services de beauté dans notre clinique de Buea",
       "intro": "Venez à la clinique pour un maquillage, un spa ou un massage, une coiffure, des tresses, la pose ou la remise en forme d’une perruque, vos dreadlocks, des ongles en gel, une manucure ou une pédicure. La réservation se fait sur WhatsApp : dites-nous ce que vous souhaitez, et nous convenons d’un horaire avec vous.",
-      "menuTitle": "Nos services",
       "howTitle": "Comment réserver",
       "steps": [
         "Écrivez-nous sur WhatsApp en indiquant le service souhaité.",

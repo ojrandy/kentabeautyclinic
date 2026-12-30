@@ -89,7 +89,7 @@ test("a service made in the dashboard shows on the services page at once, and le
 
   // On the services page with the next request, booked on WhatsApp.
   const editor = page.url();
-  await page.goto("/en/services");
+  await page.goto("/en/services/nails");
   const card = page.locator("[data-service]", { hasText: name });
   await expect(card).toContainText("From 6,000 FCFA");
   await expect(card).toContainText("60 min");
@@ -99,7 +99,7 @@ test("a service made in the dashboard shows on the services page at once, and le
     "href",
     new RegExp(`^https://wa\\.me/\\d+\\?text=.*${encodeURIComponent(name)}`),
   );
-  await page.goto("/fr/services");
+  await page.goto("/fr/services/nails");
   await expect(
     page.locator("[data-service]", { hasText: `${name} FR` }),
   ).toContainText("À partir de 6 000 FCFA");
@@ -109,7 +109,7 @@ test("a service made in the dashboard shows on the services page at once, and le
   await page.getByLabel("Price in FCFA").fill("7000");
   await page.getByLabel("Show it as a starting price").uncheck();
   await save(page);
-  await page.goto("/en/services");
+  await page.goto("/en/services/nails");
   await expect(page.locator("[data-service]", { hasText: name })).toContainText(
     "7,000 FCFA",
   );
@@ -146,7 +146,7 @@ test("a service made in the dashboard shows on the services page at once, and le
   await expect(page.locator('[data-status-panel="archived"]')).toBeVisible(
     SERVER,
   );
-  await page.goto("/en/services");
+  await page.goto("/en/services/nails");
   await expect(page.locator("[data-service]", { hasText: name })).toHaveCount(
     0,
   );

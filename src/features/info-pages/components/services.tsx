@@ -6,21 +6,24 @@ import { Link } from "@/i18n/navigation";
 import { InfoPage, InfoSection, TextBlock } from "./page-frame";
 
 /**
- * The clinic's services. `services` is the service menu from the services
- * feature, with the same WhatsApp booking as the showroom's treatment suite.
+ * The services overview. `categories` are the category cards from the
+ * services feature, each leading to its page with the services and booking.
  */
-export function ServicesPage({ services }: { services: ReactNode }) {
+export function ServicesPage({ categories }: { categories: ReactNode }) {
   const t = useTranslations("pages.services");
+  const services = useTranslations("services.page");
   return (
     <InfoPage eyebrow={t("eyebrow")} title={t("title")} intro={t("intro")}>
-      <div className="grid gap-12 md:grid-cols-2 md:gap-10">
-        <InfoSection id="services-menu" title={t("menuTitle")}>
-          {services}
-        </InfoSection>
-        <InfoSection id="services-how" title={t("howTitle")}>
-          <TextBlock list={t.raw("steps") as string[]} numbered />
-        </InfoSection>
-      </div>
+      <InfoSection
+        id="services-categories"
+        title={services("categoriesTitle")}
+        className="max-w-none"
+      >
+        {categories}
+      </InfoSection>
+      <InfoSection id="services-how" title={t("howTitle")}>
+        <TextBlock list={t.raw("steps") as string[]} numbered />
+      </InfoSection>
       <InfoSection id="services-products" title={t("productsTitle")}>
         <p>{t("productsText")}</p>
         <Link

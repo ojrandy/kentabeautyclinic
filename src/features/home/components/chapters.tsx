@@ -1,28 +1,12 @@
-import {
-  ArrowRight,
-  Brush,
-  Flower2,
-  Hand,
-  Leaf,
-  Scissors,
-  type LucideIcon,
-} from "lucide-react";
+import { ArrowRight, Leaf } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { ServiceArt } from "@/components/services/service-art";
 import { SERVICE_CATEGORIES, type ServiceCategory } from "@/config/services";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import type { CatalogueImage } from "@/types/catalogue";
 import type { Service } from "@/types/services";
-
-// Until the client sends photos of their work (CONTENT, open question 27), each
-// service is drawn as a gold line on mint, never shown with someone else's photo.
-const ICONS: Record<ServiceCategory, LucideIcon> = {
-  makeup: Brush,
-  "spa-massage": Flower2,
-  hair: Scissors,
-  nails: Hand,
-};
 
 type Chapter = {
   key: "skincare" | ServiceCategory;
@@ -31,7 +15,6 @@ type Chapter = {
   names: string[];
   href: string;
   link: string;
-  Icon: LucideIcon;
 };
 
 /**
@@ -58,7 +41,6 @@ export function Chapters({
       names: [],
       href: "/shop",
       link: t("skincare.link"),
-      Icon: Leaf,
     },
     ...SERVICE_CATEGORIES.flatMap((category): Chapter[] => {
       const names = services
@@ -71,9 +53,8 @@ export function Chapters({
           title: categories(category),
           text: t(`${category}.text`),
           names,
-          href: `/services#services-${category}`,
+          href: `/services/${category}`,
           link: t("serviceLink", { category: categories(category) }),
-          Icon: ICONS[category],
         },
       ];
     }),
@@ -138,23 +119,27 @@ export function Chapters({
               className="grid items-center gap-8 md:grid-cols-2 md:gap-12"
               data-reveal
             >
-              <div className="relative grid aspect-square place-items-center overflow-hidden rounded-leaf bg-mint shadow-soft">
-                {chapter.key === "skincare" && skincarePhoto ? (
-                  <Image
-                    src={skincarePhoto.url}
-                    alt={skincarePhoto.alt[locale]}
-                    fill
-                    sizes="(min-width: 1024px) 30vw, (min-width: 768px) 45vw, 90vw"
-                    className="object-cover"
-                  />
-                ) : (
-                  <chapter.Icon
-                    aria-hidden
-                    strokeWidth={0.75}
-                    className="size-2/5 text-gold"
-                  />
-                )}
-              </div>
+              {chapter.key === "skincare" ? (
+                <div className="relative grid aspect-square place-items-center overflow-hidden rounded-leaf bg-mint shadow-soft">
+                  {skincarePhoto ? (
+                    <Image
+                      src={skincarePhoto.url}
+                      alt={skincarePhoto.alt[locale]}
+                      fill
+                      sizes="(min-width: 1024px) 30vw, (min-width: 768px) 45vw, 90vw"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <Leaf
+                      aria-hidden
+                      strokeWidth={0.75}
+                      className="size-2/5 text-gold"
+                    />
+                  )}
+                </div>
+              ) : (
+                <ServiceArt category={chapter.key} />
+              )}
               <div className="grid content-start gap-4">
                 <p
                   aria-hidden

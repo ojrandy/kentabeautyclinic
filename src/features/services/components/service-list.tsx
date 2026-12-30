@@ -5,9 +5,11 @@ import { useLocale, useTranslations } from "next-intl";
 import { useWhatsappUrl } from "@/components/layout/clinic-contact";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { SERVICE_CATEGORIES } from "@/config/services";
+import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 import { formatXaf } from "@/lib/utils/money";
 import type { Service } from "@/types/services";
+import { categoryPath } from "../categories";
 
 /**
  * The published services by category, each with "Book on WhatsApp", which
@@ -17,9 +19,12 @@ import type { Service } from "@/types/services";
 export function ServiceList({
   services,
   className,
+  linkCategories = false,
 }: {
   services: Service[];
   className?: string;
+  /** Make each category's heading a link to its page, where there is a list of several. */
+  linkCategories?: boolean;
 }) {
   const t = useTranslations("services");
   const locale = useLocale() === "fr" ? "fr" : "en";
@@ -50,21 +55,37 @@ export function ServiceList({
     return items.length ? [{ category, items }] : [];
   });
 
+  // One category needs no heading of its own; its services move up a level.
+  const Name = groups.length > 1 ? "h4" : "h3";
+
   return (
     <div className={cn("grid gap-8", className)} data-services="menu">
       {groups.map(({ category, items }) => (
         <section
           key={category}
-          aria-labelledby={`services-${category}`}
+          aria-labelledby={
+            groups.length > 1 ? `services-${category}` : undefined
+          }
           className="grid content-start gap-3"
           data-service-category={category}
         >
-          <h3
-            id={`services-${category}`}
-            className="font-display text-lg font-semibold text-forest"
-          >
-            {t(`categories.${category}`)}
-          </h3>
+          {groups.length > 1 && (
+            <h3
+              id={`services-${category}`}
+              className="font-display text-lg font-semibold text-forest"
+            >
+              {linkCategories ? (
+                <Link
+                  href={categoryPath(category)}
+                  className="rounded-control underline-offset-4 hover:underline"
+                >
+                  {t(`categories.${category}`)}
+                </Link>
+              ) : (
+                t(`categories.${category}`)
+              )}
+            </h3>
+          )}
           <ul className="grid content-start gap-3">
             {items.map((service) => {
               const name = service.name[locale];
@@ -74,7 +95,7 @@ export function ServiceList({
                   className="grid gap-2 rounded-panel border border-line bg-white p-4"
                   data-service={service.slug}
                 >
-                  <h4 className="font-semibold text-forest">{name}</h4>
+                  <Name className="font-semibold text-forest">{name}</Name>
                   <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
                     {service.durationMinutes !== null && (
                       <span className="inline-flex items-center gap-1">

@@ -47,6 +47,7 @@ The checkout and order tests (`e2e/checkout.spec.ts`, `e2e/order.spec.ts`) write
 11. The dashboard home shows today's sales equal to a sum made in the test from raw order rows, the export defuses a formula name, and customers group by phone (`e2e/overview.spec.ts`)
 12. A service made, priced and published in the dashboard shows on `/services` in both languages on the next request, a price change too, and archiving takes it off (`e2e/services.spec.ts`)
 13. The home page (`e2e/home.spec.ts`, at its preview address): every section in both languages with live prices and services, the hero's links, "Pause motion" lasting the visit, reduced motion, and the whole page with JavaScript off. The live hero fades in over the still, goes when paused, closes its renderer past "What we do" and comes back above it, and reduced motion downloads no 3D files. Budgets: `npx tsx scripts/measure-home.mts` against a staging build (HOME.md, "Live hero, as built")
+14. The service pages (`e2e/service-pages.spec.ts`): the overview's cards lead to each category in both languages, a category page shows only its services and books on WhatsApp, its structured data names exactly the services shown with no price where none is shown, its canonical and French alternate, a 404 for an unknown category, and the sitemap's category pages
 
 Test data uses obviously fake names. Tests never send real email or run against production: unit tests use a fake sender, and browser tests run without a Resend key, so their emails stay queued.
 

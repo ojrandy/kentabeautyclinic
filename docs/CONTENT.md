@@ -103,6 +103,7 @@ Services are shown on the home page, on `/services` and its category pages, and 
 - The WhatsApp message names the service in the visitor's language.
 - Service descriptions say what happens during the service. No results, cures or medical words (see Claims).
 - No stock photos of other people's work without the user's written approval.
+- Each category page's title, intro and search description are under `services.page.categories` in the messages files; its four answers (booking, price, length, where) under `services.page.questions`. They say only what the page shows or what the clinic has said. A service's description, price and length come from the dashboard.
 
 ## Home page
 
