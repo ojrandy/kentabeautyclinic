@@ -105,7 +105,7 @@ test("a new product is explained until it can be published, then sells in the sh
   // The showroom still opens: it shows only products with a model.
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  const home = await page.goto("/en");
+  const home = await page.goto("/en/showroom");
   expect(home?.status()).toBe(200);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   expect(errors).toEqual([]);

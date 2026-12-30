@@ -1,13 +1,14 @@
 {
   "meta": {
-    "title": "Kenta Beauty Clinic | Skincare made in Buea, Cameroon",
-    "description": "Skincare from Kenta Beauty Clinic in Buea: black soaps, lotions, body butters, face care, scrubs and glow oils. Walk our 3D showroom, then order for delivery."
+    "title": "Kenta Beauty Clinic | Skincare made in Buea, and beauty services at our clinic",
+    "description": "Skincare made by Kenta Beauty Clinic in Buea, delivered across Cameroon, and makeup, spa and massage, hair and nails at our clinic."
   },
   "navigation": {
     "label": "Main",
     "home": "Kenta Beauty Clinic, home",
     "shop": "Shop",
     "services": "Services",
+    "showroom": "Showroom",
     "about": "About",
     "contact": "Contact",
     "menu": "Menu",
@@ -77,7 +78,11 @@
     "backSoon": "Back soon",
     "backSoonSimilar": "Sold out for now. Similar products in this hall:",
     "soldOut": "back soon",
-    "listTitle": "Products in this hall"
+    "listTitle": "Products in this hall",
+    "meta": {
+      "title": "Our 3D showroom",
+      "description": "Walk Kenta Beauty Clinic’s 3D showroom: fly into its halls, pick up our soaps, lotions, body butters, face care and glow oils, and order for delivery."
+    }
   },
   "halls": {
     "entrance": {

@@ -110,6 +110,16 @@ Invitation and reset emails come from Supabase Auth, not the outbox. After the d
 3. Push the migration, then merge.
 4. Place a test order, then cancel it.
 
+### The release that switches the home page (H.7)
+
+The first deployment after H.7 changes the live site's front page. Before it, the user approves the new home page on a staging copy and on a real phone. After it, check:
+
+1. `/en` and `/fr` show the new home page, and the header and footer have "Showroom".
+2. `/en?hall=body-care` lands on the body care hall at `/en/showroom?hall=body-care` (a permanent redirect), and so does the French.
+3. `/sitemap.xml` lists `/en/showroom` and the four service pages in both languages.
+4. Share a link to `/en` on WhatsApp: the card shows the hero. WhatsApp and Facebook cache cards; Facebook's Sharing Debugger refreshes them.
+5. In Search Console, request indexing of `/en` and `/fr` again, since their content changed.
+
 ## Going back
 
 - **App:** redeploy the previous commit in hPanel (or `git checkout` it on the VPS and rebuild).

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("language switch keeps the page, query and anchor", async ({ page }) => {
-  await page.goto("/en?category=soap#main");
+  await page.goto("/en/showroom?category=soap#main");
   // The switch needs the page's script. The floor plan only appears once it runs.
   await expect(page.locator("[data-showroom-stage] nav").first()).toBeAttached({
     timeout: 60_000,
@@ -11,14 +11,18 @@ test("language switch keeps the page, query and anchor", async ({ page }) => {
     .getByRole("link", { name: "Français" })
     .click();
   // The showroom adds the hall it is on, which the switch keeps too.
-  await expect(page).toHaveURL(/\/fr\?category=soap(&hall=[a-z-]+)?#main$/);
+  await expect(page).toHaveURL(
+    /\/fr\/showroom\?category=soap(&hall=[a-z-]+)?#main$/,
+  );
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
 
   await page
     .getByRole("contentinfo")
     .getByRole("link", { name: "English" })
     .click();
-  await expect(page).toHaveURL(/\/en\?category=soap(&hall=[a-z-]+)?#main$/);
+  await expect(page).toHaveURL(
+    /\/en\/showroom\?category=soap(&hall=[a-z-]+)?#main$/,
+  );
 });
 
 test("phone menu opens, closes and returns focus", async ({
@@ -26,7 +30,7 @@ test("phone menu opens, closes and returns focus", async ({
   isMobile,
 }) => {
   test.skip(!isMobile, "The menu button only shows on small screens");
-  await page.goto("/fr");
+  await page.goto("/fr/showroom");
   await expect(page.locator("[data-showroom-stage] nav").first()).toBeAttached({
     timeout: 60_000,
   });

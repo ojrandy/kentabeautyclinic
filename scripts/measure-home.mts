@@ -1,7 +1,7 @@
-// Measures the home page against the budgets in docs/HOME.md, on a production
-// build served as a staging copy (the page lives at its preview address):
+// Measures the home page against the budgets in docs/HOME.md, on a
+// production build:
 //
-//   APP_ENV=preview npm run build && APP_ENV=preview npx next start -p 3100
+//   npm run build && npx next start -p 3100
 //   npx tsx scripts/measure-home.mts [base]   (default http://localhost:3100)
 //
 // A phone profile: 412 × 823 at 1.75×, 4G (9 Mb/s down, 150 ms), CPU slowed
@@ -10,7 +10,7 @@
 import { chromium, type Page } from "@playwright/test";
 
 const BASE = process.argv[2] ?? "http://localhost:3100";
-const PAGE = `${BASE}/en/preview/home`;
+const PAGE = `${BASE}/en`;
 const PHONE = {
   viewport: { width: 412, height: 823 },
   deviceScaleFactor: 1.75,
@@ -148,7 +148,7 @@ for (let visit = 0; visit < 10; visit += 1) {
   await desktopPage.waitForURL(/\/en\/shop/);
   await desktopPage.waitForTimeout(500);
   await desktopPage.evaluate(() =>
-    (window as unknown as NextWindow).next.router.push("/en/preview/home"),
+    (window as unknown as NextWindow).next.router.push("/en"),
   );
   await desktopPage.locator("[data-hero-ready]").waitFor({ timeout: 60_000 });
   await desktopPage.waitForTimeout(500);

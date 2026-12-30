@@ -14,6 +14,16 @@ const nextConfig: NextConfig = {
         ]
       : [],
   },
+  // The showroom was the home page until H.7, and its links carry ?hall= or
+  // ?product=. Those land in the same place at /showroom; the query passes on.
+  async redirects() {
+    return ["hall", "product"].map((key) => ({
+      source: "/:locale(en|fr)",
+      has: [{ type: "query" as const, key }],
+      destination: "/:locale/showroom",
+      permanent: true,
+    }));
+  },
   // A private order link must not leak through referrers or search engines.
   // The page is dynamic, so Next.js already sends Cache-Control: no-store.
   async headers() {

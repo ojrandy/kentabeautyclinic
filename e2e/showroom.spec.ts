@@ -24,7 +24,7 @@ async function settledOn(page: Page, view: string) {
   });
 }
 
-async function openShowroom(page: Page, path = "/en") {
+async function openShowroom(page: Page, path = "/en/showroom") {
   await page.goto(path);
   await expect(stage(page)).not.toHaveAttribute("data-view", "moving");
 }
@@ -121,13 +121,13 @@ test.describe("levels", () => {
     // Back from the hall flies out to the showroom, at the same scroll as before.
     await page.goBack();
     await settledOn(page, "showroom-open");
-    await expect(page).toHaveURL(/\/en$/);
+    await expect(page).toHaveURL(/\/en\/showroom$/);
   });
 
   test("the arrows move along the hall and one Back leaves the product", async ({
     page,
   }) => {
-    await openShowroom(page, "/en?hall=soap-bar");
+    await openShowroom(page, "/en/showroom?hall=soap-bar");
     await settledOn(page, "soap-bar");
     await pin(page, "coffee-scrub").click({ force: true });
     await expect(dialog(page, "Coffee Body Scrub")).toBeVisible();
@@ -142,7 +142,7 @@ test.describe("levels", () => {
   test("closing mid-flight and double clicks leave nothing stuck", async ({
     page,
   }) => {
-    await openShowroom(page, "/en?hall=face-care");
+    await openShowroom(page, "/en/showroom?hall=face-care");
     await settledOn(page, "face-care");
     const y = await scrollY(page);
     await pin(page, "rose-glow-serum").dblclick({ force: true });
@@ -160,7 +160,10 @@ test.describe("levels", () => {
   test("survives a resize while open, and turning the phone mid-clip", async ({
     page,
   }) => {
-    await openShowroom(page, "/en?hall=lounge&product=rose-glow-serum");
+    await openShowroom(
+      page,
+      "/en/showroom?hall=lounge&product=rose-glow-serum",
+    );
     await expect(dialog(page, "Rose Glow Serum")).toBeVisible();
     await page.setViewportSize({ width: 700, height: 900 });
     await expect(dialog(page, "Rose Glow Serum")).toBeVisible();
@@ -186,7 +189,10 @@ test("the live product waits for its model before it reports ready", async ({
     await route.continue();
   });
 
-  await openShowroom(page, "/en?hall=glow-oil&product=radiant-glow-oil");
+  await openShowroom(
+    page,
+    "/en/showroom?hall=glow-oil&product=radiant-glow-oil",
+  );
   await expect(dialog(page, "Radiant Moisturizing Glow Oil")).toBeVisible();
   await expect.poll(() => modelRequested, { timeout: 15_000 }).toBe(true);
   // The canvas and its environment map arrive, but the model does not. The
@@ -205,7 +211,7 @@ test.describe("3D shelf", () => {
   test("opens from a hall, lifts a product from its card, and closes back to the hall", async ({
     page,
   }) => {
-    await openShowroom(page, "/en?hall=soap-bar");
+    await openShowroom(page, "/en/showroom?hall=soap-bar");
     await settledOn(page, "soap-bar");
     const before = await page.evaluate(() => window.scrollY);
     await pressHallButton(page, "Hold the shelf in 3D");
@@ -248,7 +254,7 @@ test.describe("3D shelf sliding", () => {
     isMobile,
   }) => {
     test.skip(!isMobile, "On a wide screen the whole row fits");
-    await openShowroom(page, "/en?hall=face-care");
+    await openShowroom(page, "/en/showroom?hall=face-care");
     await settledOn(page, "face-care");
     await pressHallButton(page, "Hold the shelf in 3D");
     const shelf = page.getByRole("dialog", { name: "The shelf in 3D" });
@@ -292,7 +298,7 @@ test.describe("hall content", () => {
   test("the routine table shows the four sets with their prices", async ({
     page,
   }) => {
-    await openShowroom(page, "/en?hall=routine-table");
+    await openShowroom(page, "/en/showroom?hall=routine-table");
     await settledOn(page, "routine-table");
     await expect(
       page.getByRole("link", { name: "See all sets (4)" }),
@@ -313,7 +319,7 @@ test.describe("hall content", () => {
   test("the treatment suite, lounge and counter open their panels in French", async ({
     page,
   }) => {
-    await openShowroom(page, "/fr?hall=treatments");
+    await openShowroom(page, "/fr/showroom?hall=treatments");
     await settledOn(page, "treatments");
     await pressHallButton(page, "Réserver un service");
     const services = page.getByRole("dialog", { name: "Services" });
@@ -324,7 +330,7 @@ test.describe("hall content", () => {
     ).toHaveAttribute("href", /^https:\/\/wa\.me\/237675527368\?text=Bonjour/);
     await page.keyboard.press("Escape");
 
-    await page.goto("/fr?hall=counter");
+    await page.goto("/fr/showroom?hall=counter");
     await settledOn(page, "counter");
     await pressHallButton(page, "Livraison et contact");
     const counter = page.getByRole("dialog", { name: "Livraison et contact" });
@@ -332,7 +338,7 @@ test.describe("hall content", () => {
     await expect(counter).toContainText("1 000 FCFA");
     await page.keyboard.press("Escape");
 
-    await page.goto("/fr?hall=lounge");
+    await page.goto("/fr/showroom?hall=lounge");
     await settledOn(page, "lounge");
     await pressHallButton(page, "Notre histoire");
     const story = page.getByRole("dialog", { name: "Notre histoire" });
@@ -343,7 +349,7 @@ test.describe("hall content", () => {
   });
 
   test("each hall has a keyboard list of its products", async ({ page }) => {
-    await openShowroom(page, "/en?hall=soap-bar");
+    await openShowroom(page, "/en/showroom?hall=soap-bar");
     await settledOn(page, "soap-bar");
     const list = page.getByRole("navigation", {
       name: "Products in this hall",
@@ -356,11 +362,13 @@ test.describe("hall content", () => {
   });
 
   test("the editorial page follows the tour", async ({ page }) => {
-    await page.goto("/en");
+    await page.goto("/en/showroom");
     const editorial = page.locator("[data-editorial]");
     await editorial.scrollIntoViewIfNeeded();
     await expect(editorial.locator("[data-set]")).toHaveCount(4);
-    await expect(editorial).toContainText("Treatments coming soon");
+    // The published services, from the dashboard.
+    await expect(editorial).toContainText("Services at the clinic");
+    await expect(editorial.locator("[data-service]").first()).toBeVisible();
     await expect(editorial).toContainText("Delivery in Buea: 1,000 FCFA");
   });
 });
@@ -371,20 +379,28 @@ test.describe("links and refresh", () => {
   test("a hall link starts in the hall, and Back leaves it", async ({
     page,
   }) => {
-    await page.goto("/en");
-    await openShowroom(page, "/en?hall=body-care");
+    await page.goto("/en/showroom");
+    await openShowroom(page, "/en/showroom?hall=body-care");
     await settledOn(page, "body-care");
     await expect(
       page.getByRole("heading", { name: "Body care hall" }),
     ).toBeVisible();
     await page.goBack();
-    await expect(page).toHaveURL(/\/en$/);
+    await expect(page).toHaveURL(/\/en\/showroom$/);
+  });
+
+  test("an old link to the home page lands on the same hall at /showroom", async ({
+    page,
+  }) => {
+    await page.goto("/en?hall=body-care");
+    await expect(page).toHaveURL(/\/en\/showroom\?hall=body-care$/);
+    await settledOn(page, "body-care");
   });
 
   test("a product link opens it in the visitor's language", async ({
     page,
   }) => {
-    await openShowroom(page, "/fr?product=radiant-glow-oil");
+    await openShowroom(page, "/fr/showroom?product=radiant-glow-oil");
     const panel = page.getByRole("dialog", {
       name: "Huile éclat hydratante Radiant",
     });
@@ -393,7 +409,7 @@ test.describe("links and refresh", () => {
     // It was given a hall, so closing leaves the visitor in it.
     await panel.getByRole("button", { name: "Fermer" }).click();
     await expect(panel).toBeHidden();
-    await expect(page).toHaveURL(/\/fr\?hall=entrance$/);
+    await expect(page).toHaveURL(/\/fr\/showroom\?hall=entrance$/);
   });
 
   test("refreshing part-way through the tour restores the view", async ({
@@ -516,7 +532,7 @@ test.describe("tap areas", () => {
       for (const [key, locale] of HALLS.flatMap(([hall]) =>
         (["en", "fr"] as const).map((each) => [hall, each] as const),
       )) {
-        await openShowroom(page, `/${locale}?hall=${key}`);
+        await openShowroom(page, `/${locale}/showroom?hall=${key}`);
         await settledOn(page, key);
         // The hall's words try their places over a frame or two.
         await expect(page.locator('[data-placed="true"]')).toBeAttached();

@@ -25,7 +25,6 @@ export default function robots(): MetadataRoute.Robots {
         "/*/checkout",
         "/*/design-system",
         "/*/showroom-review",
-        "/*/preview/",
       ],
     },
     sitemap: new URL("/sitemap.xml", siteConfig.url).toString(),

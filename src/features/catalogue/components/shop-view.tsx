@@ -2,6 +2,7 @@ import { SearchX, PackageOpen } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { EmptyState } from "@/components/ui/empty-state";
+import { SHOWROOM_PATH } from "@/config/site";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { cn } from "@/lib/utils/cn";
@@ -112,7 +113,7 @@ export function ShopView({
         </h1>
         <p className="max-w-prose text-muted">{t("intro")}</p>
         <Link
-          href="/"
+          href={SHOWROOM_PATH}
           className="w-fit font-semibold text-leaf underline-offset-4 hover:underline"
         >
           {t("showroom")}

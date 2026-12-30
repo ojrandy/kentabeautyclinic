@@ -5,7 +5,7 @@ test.describe("3D showroom walk", () => {
   test("opens from above, walks into a hall, lifts a product and closes back", async ({
     page,
   }) => {
-    await page.goto("/en");
+    await page.goto("/en/showroom");
     const before = await page.evaluate(() => window.scrollY);
     await page.getByRole("button", { name: "Walk the showroom in 3D" }).click();
     const walk = page.getByRole("dialog", { name: "The showroom in 3D" });
@@ -55,7 +55,7 @@ test.describe("3D showroom walk", () => {
   });
 
   test("speaks French", async ({ page }) => {
-    await page.goto("/fr");
+    await page.goto("/fr/showroom");
     await page
       .getByRole("button", { name: "Visiter le showroom en 3D" })
       .click();

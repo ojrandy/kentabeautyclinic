@@ -12,10 +12,14 @@ export const siteConfig = {
   },
 } as const;
 
+/** The 3D showroom. It was the home page until H.7 (docs/HOME.md). */
+export const SHOWROOM_PATH = "/showroom";
+
 // `key` is the label in the `navigation` messages.
 export const mainNavigation = [
   { key: "shop", href: "/shop" },
   { key: "services", href: "/services" },
+  { key: "showroom", href: "/showroom" },
   { key: "about", href: "/about" },
   { key: "contact", href: "/contact" },
 ] as const;

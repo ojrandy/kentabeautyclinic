@@ -1,6 +1,6 @@
 # 3D showroom
 
-The Kenta flagship showroom: a large, professional product showroom that visitors fly into, hall by hall, down to a single product in their hands. It was the home page until 29 December 2026; it now lives at `/showroom` (`/en/showroom`, `/fr/showroom`), and the home page described in [HOME.md](HOME.md) leads into it. Old links to `/?hall=` and `/?product=` redirect permanently to the same place under `/showroom`. Everything below is unchanged by the move except the address.
+The Kenta flagship showroom: a large, professional product showroom that visitors fly into, hall by hall, down to a single product in their hands. It was the home page until H.7 (30 December 2026); it now lives at `/showroom` (`/en/showroom`, `/fr/showroom`), in the main navigation, and the home page described in [HOME.md](HOME.md) leads into it. Old links to `/en?hall=…` or `/en?product=…` (and French) redirect permanently, with their query, to the same place under `/showroom` (`redirects` in `next.config.ts`). Its title and description are under `showroom.meta`; its share card is the default showroom image. The shop's and the About page's showroom links use `SHOWROOM_PATH` in `config/site.ts`. Everything below is unchanged by the move except the address.
 
 ## Reference
 

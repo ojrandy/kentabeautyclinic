@@ -1,13 +1,14 @@
 {
   "meta": {
-    "title": "Kenta Beauty Clinic | Soins de la peau fabriqués à Buea",
-    "description": "Les soins Kenta Beauty Clinic de Buea : savons noirs, laits, beurres corporels, soins du visage, gommages et huiles éclat. Visitez notre showroom en 3D, puis commandez."
+    "title": "Kenta Beauty Clinic | Des soins fabriqués à Buea, et des services de beauté à la clinique",
+    "description": "Des soins de la peau fabriqués par Kenta Beauty Clinic à Buea, livrés partout au Cameroun, et maquillage, spa et massage, coiffure et ongles à la clinique."
   },
   "navigation": {
     "label": "Navigation principale",
     "home": "Kenta Beauty Clinic, accueil",
     "shop": "Boutique",
     "services": "Services",
+    "showroom": "Showroom",
     "about": "À propos",
     "contact": "Contact",
     "menu": "Menu",
@@ -77,7 +78,11 @@
     "backSoon": "Bientôt de retour",
     "backSoonSimilar": "Épuisé pour le moment. Produits similaires dans ce hall :",
     "soldOut": "bientôt de retour",
-    "listTitle": "Produits de ce hall"
+    "listTitle": "Produits de ce hall",
+    "meta": {
+      "title": "Notre showroom 3D",
+      "description": "Visitez le showroom 3D de Kenta Beauty Clinic : entrez dans ses salles, prenez nos savons, laits, beurres corporels, soins du visage et huiles éclat, et commandez avec livraison."
+    }
   },
   "halls": {
     "entrance": {

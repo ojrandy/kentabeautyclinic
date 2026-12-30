@@ -244,3 +244,8 @@ await sharp({
   .jpeg({ quality: 86 })
   .toFile(SHEET);
 console.log("Contact sheet:", SHEET);
+
+// The home page's share card is made from the landscape still.
+execFileSync("npx", ["tsx", "scripts/build-share-image.mts"], {
+  stdio: ["ignore", "inherit", "inherit"],
+});

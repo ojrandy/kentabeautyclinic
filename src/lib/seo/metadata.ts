@@ -12,6 +12,13 @@ export const SHARE_IMAGE = {
   height: 630,
 } as const;
 
+/** The home page's share image: the hero still. Made by `npm run hero`. */
+export const HOME_SHARE_IMAGE = {
+  url: "/images/share/home.jpg",
+  width: 1200,
+  height: 630,
+} as const;
+
 export type ShareImage = {
   url: string;
   width?: number;

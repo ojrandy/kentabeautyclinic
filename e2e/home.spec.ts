@@ -1,8 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-// The new home page, built at its preview address until it replaces the
-// showroom at / (H.7). Production answers 404 there.
-const PATH = "/preview/home";
+// The home page, at /[locale]. Its tests write `/${locale}${PATH}`.
+const PATH = "";
 
 for (const locale of ["en", "fr"] as const) {
   test(`the home page shows every section in ${locale}, with live prices and services`, async ({

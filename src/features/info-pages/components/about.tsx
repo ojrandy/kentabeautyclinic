@@ -2,6 +2,7 @@ import { Check, MessageCircle, ShoppingBag, Sparkles } from "lucide-react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { buttonVariants } from "@/components/ui/button-variants";
+import { SHOWROOM_PATH } from "@/config/site";
 import { Link } from "@/i18n/navigation";
 import { whatsappUrl } from "@/lib/utils/whatsapp";
 import { InfoPage, InfoSection } from "./page-frame";
@@ -77,7 +78,10 @@ export function AboutPage({ whatsapp }: { whatsapp: string }) {
         </h2>
         <p className="max-w-2xl text-paper/90">{t("visitText")}</p>
         <div className="flex flex-wrap gap-2">
-          <Link href="/" className={buttonVariants({ variant: "accent" })}>
+          <Link
+            href={SHOWROOM_PATH}
+            className={buttonVariants({ variant: "accent" })}
+          >
             {t("showroom")}
           </Link>
           <Link href="/shop" className={buttonVariants({ variant: "ghost" })}>

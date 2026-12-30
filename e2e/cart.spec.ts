@@ -265,7 +265,7 @@ for (const value of damaged) {
 test("adding in the showroom leaves the scene where it was", async ({
   page,
 }) => {
-  await page.goto("/en?hall=glow-oil&product=radiant-glow-oil");
+  await page.goto("/en/showroom?hall=glow-oil&product=radiant-glow-oil");
   const panel = page.getByRole("dialog", {
     name: "Radiant Moisturizing Glow Oil",
   });
