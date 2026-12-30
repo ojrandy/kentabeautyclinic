@@ -325,7 +325,9 @@ def settings(shape, samples=None):
     scene.cycles.max_bounces = 12
     scene.cycles.transmission_bounces = 12
     scene.cycles.caustics_reflective = False
-    scene.cycles.caustics_refractive = False
+    # On, as in the shop's product renders: without refractive caustics no light
+    # passes clear plastic, and the butter and paste inside render near black.
+    scene.cycles.caustics_refractive = True
     scene.cycles.blur_glossy = 1.0
     width, height = SHAPES[shape]
     scene.render.resolution_x, scene.render.resolution_y = width, height
@@ -400,6 +402,11 @@ def env(leaf_root, placed):
     """An equirectangular HDR from the leaf's centre, the leaf and products hidden."""
     for obj in moving(leaf_root, placed):
         obj.hide_render = True
+    # The panels and dark cards are hidden from cameras in the still, but they
+    # are what the glass and gold reflect, so the map must see them.
+    helpers = [obj for obj in bpy.data.objects if obj.name.startswith(("light__", "flag__"))]
+    for obj in helpers:
+        obj.visible_camera = True
     settings("landscape", 128)
     scene = bpy.context.scene
     scene.render.resolution_percentage = 100
@@ -415,6 +422,8 @@ def env(leaf_root, placed):
     scene.camera = cam
     scene.render.image_settings.file_format = "HDR"
     render(OUT / "env.hdr")
+    for obj in helpers:
+        obj.visible_camera = False
     for obj in moving(leaf_root, placed):
         obj.hide_render = False
 

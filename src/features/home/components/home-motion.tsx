@@ -2,73 +2,27 @@
 
 import { Pause, Play } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect } from "react";
 import { currentChapter, progressThrough, wordsLit } from "../motion";
-
-const STORAGE = "kenta-home-motion";
-const REDUCED = "(prefers-reduced-motion: reduce)";
-
-function subscribeReduced(change: () => void) {
-  const query = window.matchMedia(REDUCED);
-  query.addEventListener("change", change);
-  return () => query.removeEventListener("change", change);
-}
-const reducedNow = () => window.matchMedia(REDUCED).matches;
-
-// "Pause motion" lasts for the visit, in session storage, and is read the
-// way React reads any outside store, so the server's HTML and the first
-// render agree.
-const listeners = new Set<() => void>();
-let pausedNow: boolean | null = null;
-
-function readPaused() {
-  if (pausedNow === null) {
-    try {
-      pausedNow = window.sessionStorage.getItem(STORAGE) === "paused";
-    } catch {
-      pausedNow = false;
-    }
-  }
-  return pausedNow;
-}
-
-function setPausedNow(paused: boolean) {
-  pausedNow = paused;
-  try {
-    window.sessionStorage.setItem(STORAGE, paused ? "paused" : "on");
-  } catch {
-    // Private windows may refuse storage; the choice then lasts for the page.
-  }
-  for (const listener of listeners) listener();
-}
-
-function subscribePaused(change: () => void) {
-  listeners.add(change);
-  return () => listeners.delete(change);
-}
-
-const subscribeNothing = () => () => {};
+import {
+  setPaused,
+  useMounted,
+  usePaused,
+  useReducedMotion,
+} from "../motion-store";
 
 /**
  * The home page's motion: sections rise in, the statement's words light up,
  * the chapter rail follows the chapter in view and the showroom grows. It
  * only adds to a page that is whole without it, and stays off for reduced
  * motion or after "Pause motion", which lasts for the visit. The page's root
- * carries data-motion, which the 3D hero (H.5) reads too.
+ * carries data-motion for the CSS; the live hero reads the same store.
  */
 export function HomeMotion() {
   const t = useTranslations("home.motion");
-  const reduced = useSyncExternalStore(
-    subscribeReduced,
-    reducedNow,
-    () => true,
-  );
-  const paused = useSyncExternalStore(subscribePaused, readPaused, () => false);
-  const mounted = useSyncExternalStore(
-    subscribeNothing,
-    () => true,
-    () => false,
-  );
+  const reduced = useReducedMotion();
+  const paused = usePaused();
+  const mounted = useMounted();
 
   const on = mounted && !reduced && !paused;
 
@@ -165,7 +119,7 @@ export function HomeMotion() {
     };
   }, [on]);
 
-  const toggle = () => setPausedNow(!paused);
+  const toggle = () => setPaused(!paused);
 
   // Nothing moves for reduced motion, so there is nothing to pause.
   if (!mounted || reduced) return null;

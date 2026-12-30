@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
+import { HeroLive } from "./hero-live";
 
 const STILL = "/images/home/hero";
 
@@ -51,16 +52,22 @@ export function Hero({
       className="relative isolate flex overflow-hidden bg-studio portrait:flex-col landscape:min-h-[calc(100svh-5rem)]"
       data-hero
     >
-      <picture className="-z-10 block portrait:relative portrait:order-last portrait:-mt-24 portrait:aspect-square sm:portrait:-mt-32 landscape:absolute landscape:inset-0">
-        <source media="(orientation: portrait)" srcSet={portrait} />
-        <source media="(orientation: landscape)" srcSet={landscape} />
-        <img
-          {...image}
-          alt={image.alt}
-          className="absolute inset-0 size-full object-cover portrait:object-bottom landscape:object-right"
-          data-hero-still
-        />
-      </picture>
+      <div
+        className="-z-10 block portrait:relative portrait:order-last portrait:-mt-24 portrait:aspect-square sm:portrait:-mt-32 landscape:absolute landscape:inset-0"
+        data-hero-box
+      >
+        <picture className="absolute inset-0">
+          <source media="(orientation: portrait)" srcSet={portrait} />
+          <source media="(orientation: landscape)" srcSet={landscape} />
+          <img
+            {...image}
+            alt={image.alt}
+            className="absolute inset-0 size-full object-cover portrait:object-bottom landscape:object-right"
+            data-hero-still
+          />
+        </picture>
+        <HeroLive />
+      </div>
       <div className="mx-auto flex w-full max-w-7xl px-4 pt-10 sm:px-6 lg:px-8 portrait:pb-0 landscape:items-center landscape:pb-16">
         <div className="grid max-w-xl gap-5 landscape:max-w-[min(36rem,42vw)]">
           <p className="text-sm font-semibold tracking-wide text-leaf-deep uppercase">

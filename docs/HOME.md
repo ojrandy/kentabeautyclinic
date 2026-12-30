@@ -38,7 +38,7 @@ Top to bottom. Every section is real HTML; the 3D hero is the only canvas.
 - **Object:** the Kenta leaf symbol (`public/images/logo/symbol.svg`), extruded as frosted glass with a gold edge, floating over a marble plinth made from the clinic's own drawer-front marble. Three or four real product models from the showroom float around it: Radiant Glow Oil, Whitening Black Soap and Mango Body Butter, or the client's best sellers once open question 16 is answered.
 - **Built in Blender** by `blender/scripts/build_hero.py`, exported as one compressed GLB with baked light, reusing the product models in `public/models`.
 - **Still first:** the same scene is rendered in Cycles as the hero image, in landscape and portrait. It is the Largest Contentful Paint. The live scene fades in over it only after the page has loaded, and is placed to match it exactly, as the live product matches the hall renders.
-- **Movement:** it tilts gently towards the pointer, or with the phone's tilt where the visitor allows it. While the hero and "What we do" are on screen, scroll turns the leaf and moves the products into place for each chapter. Past "What we do" the canvas stops drawing and frees its renderer.
+- **Movement:** it tilts gently towards the pointer, or with the phone's tilt where the browser gives it. As the hero scrolls away the leaf turns and the products drift apart. Past "What we do" the canvas frees its renderer. See "Live hero, as built".
 - **Code:** loaded with a client-only dynamic import from `features/home`, never by other pages. The scene shares nothing with the showroom code except the product models and helpers already in `lib`.
 
 ## 3D hero, as built (H.3)
@@ -65,7 +65,7 @@ Top to bottom. Every section is real HTML; the 3D hero is the only canvas.
 |---|---|---|
 | Portrait still, the first image on a phone | 14 KB AVIF, 22 KB WebP | Part of the 600 KB first download |
 | Landscape still | 18 KB AVIF, 28 KB WebP | |
-| Live hero files on a phone: model, map and portrait plate | 582 KB (523 + 55 + 4) | 1 MB with the 3D code, which H.5 measures |
+| Live hero files on a phone: model, map and portrait plate | 605 KB (523 + 78 + 4); the map was 55 KB until H.5 made it see the lights | 1 MB with the 3D code, which H.5 measures |
 | Triangles | 113,568 | 150,000 |
 
 The model is mostly the products' geometry: Whitening Black Soap alone is 42,640 triangles. If the 3D code pushes the live hero past 1 MB, use a lighter third product before lowering the leaf's detail.
@@ -86,6 +86,31 @@ Built at `/[locale]/preview/home`, which answers only in development and on a st
 - **Chapters.** Skincare, then each service category with a published service, from the database. Skincare shows the Radiant Glow Oil photo. Services show a gold line drawing (a lucide icon) on mint in the logo's leaf shape (`rounded-leaf`) until the client sends photos of their work (CONTENT, question 27). The service names under each come from the services table.
 - **Visit.** Buea, the clinic's number, the Buea delivery fee and WhatsApp. No address, hours or map until the client gives them (question 24).
 - **Questions.** Five short answers taken from the delivery, payment and services pages, with FAQ structured data built from the same words.
+
+## Live hero, as built (H.5)
+
+- **Loading.** `components/hero-live.tsx` decides the tier in the browser: motion on (not reduced, not paused), WebGL 2, no data saver, and not already found too slow this visit. Only then, once the still has decoded, the page has loaded and the browser is idle, does it import `scene/hero-scene.tsx`, the only module that pulls in Three.js. The still tier never downloads it (checked in `e2e/home.spec.ts` and by `scripts/measure-home.mts`).
+- **Matching the still.** The canvas fills the same box as the image. Its camera is the render's (`hero.json`), cropped with a view offset computed by `framing.ts` exactly as `object-fit: cover` crops the image (landscape keeps its right edge, portrait its bottom). The plate is the scene's background, cropped the same way, so the glass refracts it. AgX tone mapping at the still's exposure. Measured over the hero box once the 600 ms fade has finished: a mean difference of 2.6 (desktop) and 3.2 (phone) on 0 to 255, about 1.5% of pixels differing by more than 40.
+- **What had to change to match.** The environment map is rendered with the light panels and dark cards visible, which the glass and gold reflect. Cycles renders with refractive caustics on, as the shop's product stills do; without them no light passed clear plastic and the butter and paste inside rendered near black. In the browser only the leaf uses transmission: inside a transmissive container Three.js washes out the contents, so the products' clear plastic is drawn as plain see-through plastic (18% opaque), which also costs far less. The leaf's glass gets 2 cm of thickness and a faint glow in its own lime (Three.js's frosted glass reads greyer than Cycles'), and its roughness follows the canvas width, because Three.js blurs frosted glass more on a small canvas.
+- **Movement.** The leaf leans towards the mouse, or with the phone's tilt where the browser gives it without asking (no permission prompt, so iPhones do not tilt it). The leaf and products float a few millimetres, growing in over two seconds so the first frames match the still. As the hero scrolls away the leaf turns and the products drift apart. The plan's turns for each "What we do" chapter were dropped: the hero is off screen while the chapters are read, so nothing would show them.
+- **Drawing and freeing.** It draws every frame only while the hero is on screen, otherwise on demand. It stays mounted through "What we do" so scrolling back is instant, and unmounts past it, which disposes the model, plate and map, clears their caches and loses the WebGL context. "Pause motion" unmounts it too. Shaders compile in parallel (`compileAsync`) before the model joins the scene. The refraction pass draws at half size on canvases wider than 1,600 device pixels.
+- **Stepping down.** Resolution starts at 2× on a mouse and 1.5× on touch, drops by 0.5 when the frame rate stays below 26 (45 on fast screens), and at 1× the still takes over for the rest of the visit.
+
+**Measured on 30 December 2026** with `scripts/measure-home.mts` against a production build served as a staging copy, phone profile 412 × 823 at 1.75×, 4G and CPU slowed four times, on the 2019 MacBook Pro's GPU:
+
+| Measure | Measured | Budget | |
+|---|---|---|---|
+| Largest Contentful Paint, phone | 1.2 s (still tier 1.3 to 1.5 s) | 2.5 s | Met |
+| First download before the 3D | 480 KB, 294 KB of it JavaScript | 600 KB | Met |
+| Live hero after load | 605 KB: 3D code 268 KB, model, map and plate 337 KB over the wire | 1 MB | Met |
+| Still tier downloads 3D | No | No | Met |
+| Frame rate | 60 fps phone profile, 60 desktop | 30 phone, 60 desktop | Met here; real phones by hand |
+| Triangles | 113,568 in the model; 181,252 drawn a frame, because the leaf's refraction draws the opaque products a second time | 150,000 | Model met |
+| Memory over 25 visits | JS heap 11.6, 12.3, 12.7, 12.7, 12.9 MB at visits 5 to 25, one canvas at most; the still tier creeps at the same rate (Next.js's page cache) | No steady growth | Met |
+| Total blocking time, phone | 4.0 s with the live hero (still tier 0.41 to 0.48 s) | 200 ms | **Not met** |
+
+- **Blocking time.** Nearly all of it comes after load, when the 234 KB Three.js chunk is evaluated and the model decoded; parallel shader compiling took it from 5.0 s to 4.0 s. The still tier is over budget too, and in the same profile the existing About and Shop pages block for 3.8 s and 1.4 s, so the site's own JavaScript is part of it. Both are H.8's: try delaying the 3D until the first scroll or idle period after interaction, splitting the scene chunk, and measure on a real mid-range Android, whose CPU is faster than this four-times slowdown suggests.
+- **Phones.** On a phone the live leaf is flatter than its still: it loses some of the dark refracted edges and inner contrast that Cycles' thick glass gives. Desktop matches closely. If the client prefers the crisper still on phones, the full tier can be limited to fine pointers in `hero-live.tsx`.
 
 ## Budgets
 

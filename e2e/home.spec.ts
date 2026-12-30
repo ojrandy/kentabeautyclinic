@@ -84,3 +84,52 @@ test.describe("without JavaScript", () => {
     await expect(first).toHaveAttribute("open", "");
   });
 });
+
+test.describe("the live hero", () => {
+  // The scene renders in software on machines without a GPU, which is slow.
+  test.slow();
+
+  test("fades in over the still once drawn, and goes when motion is paused", async ({
+    page,
+  }) => {
+    await page.goto(`/en${PATH}`);
+    await expect(page.locator("[data-hero-ready]")).toBeVisible({
+      timeout: 60_000,
+    });
+    await expect(page.locator("[data-hero-live] canvas")).toHaveCount(1);
+    // The still stays underneath, so the page never shows an empty hero.
+    await expect(page.locator("[data-hero-still]")).toBeVisible();
+    await page.getByRole("button", { name: "Pause motion" }).click();
+    await expect(page.locator("[data-hero-live] canvas")).toHaveCount(0);
+  });
+
+  test("closes its renderer past What we do, and comes back above it", async ({
+    page,
+  }) => {
+    await page.goto(`/en${PATH}`);
+    await expect(page.locator("[data-hero-ready]")).toBeVisible({
+      timeout: 60_000,
+    });
+    await page.locator("#how-title").scrollIntoViewIfNeeded();
+    await expect(page.locator("[data-hero-live] canvas")).toHaveCount(0);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(page.locator("[data-hero-ready]")).toBeVisible({
+      timeout: 60_000,
+    });
+  });
+
+  test.describe("with reduced motion", () => {
+    test.use({ reducedMotion: "reduce" });
+    test("keeps the still and downloads no 3D files", async ({ page }) => {
+      const downloads: string[] = [];
+      page.on("request", (request) => downloads.push(request.url()));
+      await page.goto(`/en${PATH}`);
+      await page.waitForLoadState("networkidle");
+      await page.waitForTimeout(2500);
+      await expect(page.locator("[data-hero-live] canvas")).toHaveCount(0);
+      expect(
+        downloads.filter((url) => /\/models\/hero\/|plate-/.test(url)),
+      ).toEqual([]);
+    });
+  });
+});

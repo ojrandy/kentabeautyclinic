@@ -37,27 +37,27 @@
   ],
   "measured": {
     "glbBytes": 535240,
-    "envBytes": 56700,
+    "envBytes": 79510,
     "triangles": 113568,
     "images": {
       "still": {
         "landscape": {
-          "avif": 18088,
-          "webp": 28786
+          "avif": 17917,
+          "webp": 28410
         },
         "portrait": {
-          "avif": 14297,
-          "webp": 22910
+          "avif": 14096,
+          "webp": 22918
         }
       },
       "plate": {
         "landscape": {
-          "avif": 4317,
-          "webp": 10450
+          "avif": 4327,
+          "webp": 10420
         },
         "portrait": {
-          "avif": 4503,
-          "webp": 10128
+          "avif": 4500,
+          "webp": 10120
         }
       }
     }
