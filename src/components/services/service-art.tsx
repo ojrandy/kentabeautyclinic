@@ -1,35 +1,40 @@
-import { Brush, Flower2, Hand, Scissors, type LucideIcon } from "lucide-react";
-import type { ServiceCategory } from "@/config/services";
+import Image from "next/image";
+import { CLINIC_PHOTOS, type ClinicPhotoKey } from "@/config/clinic-photos";
 import { cn } from "@/lib/utils/cn";
 
-// Until the client sends photos of their work (CONTENT, open question 27), a
-// service category is drawn as a gold line on mint in the logo's leaf shape,
-// never shown with a photo of someone else's work.
-const ICONS: Record<ServiceCategory, LucideIcon> = {
-  makeup: Brush,
-  "spa-massage": Flower2,
-  hair: Scissors,
-  nails: Hand,
-};
-
-/** A service category's picture: the home chapters, the service pages. */
+/**
+ * A clinic photo on the service pages. Decorative: the service category's
+ * name, or the page's heading, is always beside it.
+ */
 export function ServiceArt({
-  category,
+  photo: key,
+  sizes,
   className,
+  priority = false,
 }: {
-  category: ServiceCategory;
+  photo: ClinicPhotoKey;
+  sizes: string;
   className?: string;
+  /** The page's main picture, loaded first. */
+  priority?: boolean;
 }) {
-  const Icon = ICONS[category];
+  const photo = CLINIC_PHOTOS[key];
   return (
     <div
-      aria-hidden
       className={cn(
-        "grid aspect-square place-items-center rounded-leaf bg-mint shadow-soft",
+        "relative overflow-hidden rounded-panel bg-mint",
         className,
       )}
     >
-      <Icon strokeWidth={0.75} className="size-2/5 text-gold" />
+      <Image
+        src={photo.src}
+        alt=""
+        fill
+        preload={priority}
+        sizes={sizes}
+        className="object-cover"
+        style={{ objectPosition: photo.position }}
+      />
     </div>
   );
 }

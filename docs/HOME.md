@@ -19,12 +19,12 @@ Top to bottom. Every section is real HTML; the 3D hero is the only canvas.
 | # | Section | Content | Motion |
 |---|---|---|---|
 | 1 | Hero | Headline, one line, "Shop skincare" (main), "Book a service" (WhatsApp), "Enter the 3D showroom" | The 3D hero; headline revealed line by line |
-| 2 | Brand statement | One sentence from the brand story: skincare made by the clinic, care at the clinic | Words light up as they scroll past |
-| 3 | What we do | Pinned chapters: Skincare, Makeup, Spa and massage, Hair, Nails. Each has an image, two lines and a link to its shop category or service page | A leaf marker rides a gold progress rail; the hero object turns for each chapter |
+| 2 | What we do | Five tall photos: skincare, makeup, spa and massage, hair, nails. Each has its name, one short line and its link | One is open at a time. Hover, focus or tap opens one; until then they open in turn |
+| 3 | Brand statement | A photo and one short sentence from the brand story | Words light up as they scroll past |
 | 4 | From our shop | Products and sets from the live catalogue, with prices and quick add. Not called best sellers until the client says which sell best (CONTENT, question 16) | Cards rise in; the existing photo flight to the cart |
-| 5 | Service menu | The published services by category, as on `/services`: each service's name, price and duration when the client has given them, and "Book on WhatsApp" | None |
+| 5 | Service menu | The published services as photo cards, three to a row: each service's name, a line about it, price and duration when the client has given them, and "Book on WhatsApp" | None |
 | 6 | Showroom teaser | The rendered open showroom, the hall names and "Enter the 3D showroom" | The render grows to full width as it scrolls in; the button opens `/showroom` |
-| 7 | How it works | Two rows of three steps. Order: cart, pay by mobile money or cash, delivery. Book: WhatsApp, staff confirm, visit | A gold line draws through the steps |
+| 7 | How it works | Two rows of three steps. Order: cart, pay by mobile money or cash, delivery. Book: WhatsApp, staff confirm, visit | A gold line draws from each step to the next. Side by side, both rows share one grid, so their steps line up |
 | 8 | Visit the clinic | Buea, WhatsApp, and the address and opening hours once the client gives them (open question 24); a static map image, not an embedded map | None |
 | 9 | Questions | Short answers drawn from the existing policy pages, with FAQ structured data | Accordion |
 | 10 | Closing line | One short line in the brand's voice, then the footer | Fade in |
@@ -81,9 +81,9 @@ Built at a preview address in H.4 and moved to `/[locale]` in H.7, where it repl
 
 - **Code.** `features/home`: `components/home-page.tsx` puts the sections in order, one component per section, `picks.ts` (which products show) and `motion.ts` (scroll maths), both unit tested. The route (`app/[locale]/(site)/page.tsx`) loads the catalogue, services and contact, and passes in the shop's `ProductCard` and `SetCard` (now with `headingLevel`) and the services' `ServiceList`, since features do not import each other. "Enter the 3D showroom" goes to `SHOWROOM_PATH` in `config/site.ts`.
 - **Server first.** Every section is a Server Component and the page is whole without JavaScript (checked in `e2e/home.spec.ts`). The questions are `<details>`, which open without it.
-- **Motion.** One client component, `HomeMotion`, mounted once. It marks the page `data-motion="on"`, and only then does CSS in `globals.css` hold back what has not been reached: sections rise in as they arrive (an IntersectionObserver), the statement's words light up with scroll, the chapter rail's leaf follows the chapter nearest the middle of the screen, the showroom render grows from 88% to full size, and the gold lines in "How it works" draw in. What is on screen at arrival shows at once. "Pause motion" (bottom right) stops it all and shows everything, for the rest of the visit (session storage); with reduced motion it is off and the button is not shown. H.5's live hero reads the same `data-motion`.
+- **Motion.** One client component, `HomeMotion`, mounted once. It marks the page `data-motion="on"`, and only then does CSS in `globals.css` hold back what has not been reached: sections rise in as they arrive (an IntersectionObserver), the statement's words light up with scroll, the showroom render grows from 88% to full size, and the gold lines in "How it works" draw in. What is on screen at arrival shows at once. "Pause motion" (bottom right) stops it all and shows everything, for the rest of the visit (session storage); with reduced motion it is off and the button is not shown. H.5's live hero reads the same `data-motion`.
 - **Hero.** The still is the page's first image, loaded eagerly at high priority from `getImageProps` with a portrait and a landscape source. On landscape screens it fills the first screen behind the text and keeps its right edge. On portrait screens there is not room for both: the text comes first and a square crop of the image's lower half follows, tucked under the text's last line, so a 390 × 844 phone shows the whole hero on its first screen. The section's background is the `studio` token, the render's own backdrop.
-- **Chapters.** Skincare, then each service category with a published service, from the database. Skincare shows the Radiant Glow Oil photo. Services show a gold line drawing (a lucide icon) on mint in the logo's leaf shape (`rounded-leaf`) until the client sends photos of their work (CONTENT, question 27). The service names under each come from the services table.
+- **What we do (reworked 30 December at the user's request).** `components/photo-panels.tsx`: skincare, then each service category with a published service, as free photos (CONTENT, "Photos") from `config/clinic-photos.ts`. From 1024px they stand side by side and one is open. They open in turn every 3.5 seconds while on screen, and stop for good once the visitor hovers, focuses or taps one, or pauses motion. On wide touch screens the first tap opens a panel and the second follows its link. Below 1024px they are a row to swipe with every photo whole. Each is a plain link, so they work without JavaScript. This replaced the five long chapters and their rail.
 - **Visit.** Buea, the clinic's number, the Buea delivery fee and WhatsApp. No address, hours or map until the client gives them (question 24).
 - **Questions.** Five short answers taken from the delivery, payment and services pages, with FAQ structured data built from the same words.
 
@@ -93,6 +93,7 @@ Built at a preview address in H.4 and moved to `/[locale]` in H.7, where it repl
 - **Matching the still.** The canvas fills the same box as the image. Its camera is the render's (`hero.json`), cropped with a view offset computed by `framing.ts` exactly as `object-fit: cover` crops the image (landscape keeps its right edge, portrait its bottom). The plate is the scene's background, cropped the same way, so the glass refracts it. AgX tone mapping at the still's exposure. Measured over the hero box once the 600 ms fade has finished: a mean difference of 2.6 (desktop) and 3.2 (phone) on 0 to 255, about 1.5% of pixels differing by more than 40.
 - **What had to change to match.** The environment map is rendered with the light panels and dark cards visible, which the glass and gold reflect. Cycles renders with refractive caustics on, as the shop's product stills do; without them no light passed clear plastic and the butter and paste inside rendered near black. In the browser only the leaf uses transmission: inside a transmissive container Three.js washes out the contents, so the products' clear plastic is drawn as plain see-through plastic (18% opaque), which also costs far less. The leaf's glass gets 2 cm of thickness and a faint glow in its own lime (Three.js's frosted glass reads greyer than Cycles'), and its roughness follows the canvas width, because Three.js blurs frosted glass more on a small canvas.
 - **Movement.** The leaf leans towards the mouse, or with the phone's tilt where the browser gives it without asking (no permission prompt, so iPhones do not tilt it). The leaf and products float a few millimetres, growing in over two seconds so the first frames match the still. As the hero scrolls away the leaf turns and the products drift apart. The plan's turns for each "What we do" chapter were dropped: the hero is off screen while the chapters are read, so nothing would show them.
+- **Interaction (30 December).** Dragging sideways turns the leaf, and letting go swings it on to face front; a press sends it round once. Vertical swipes still scroll the page. Products on sale are links to their pages (`hero-spots.tsx`, an SVG that crops as the still does, so it also works on the still tier), marked with a pulsing dot; pointing at one brings it forward and turns it once. Its name shows above it on landscape screens; the glow oil's shows below, because above it would lie over the text or the leaf. From 1024 to 1279px the headline is a step smaller and its column 34vw wide, so the French text stays clear of the bottle. Mango Body Butter has no link until open question 17 is answered. At rest the leaf now settles about 20° further round than the still, and sways there, because facing front its glass hides the gold edges.
 - **Drawing and freeing.** It draws every frame only while the hero is on screen, otherwise on demand. It stays mounted through "What we do" so scrolling back is instant, and unmounts past it, which disposes the model, plate and map, clears their caches and loses the WebGL context. "Pause motion" unmounts it too. Shaders compile in parallel (`compileAsync`) before the model joins the scene. The refraction pass draws at half size on canvases wider than 1,600 device pixels.
 - **Stepping down.** Resolution starts at 2× on a mouse and 1.5× on touch, drops by 0.5 when the frame rate stays below 26 (45 on fast screens), and at 1× the still takes over for the rest of the visit.
 
@@ -119,7 +120,7 @@ Built at a preview address in H.4 and moved to `/[locale]` in H.7, where it repl
 | Largest Contentful Paint, mid-range Android on 4G | 2.5 s, met by the hero still |
 | First download before the 3D starts, mobile | 600 KB: HTML, CSS, fonts and the portrait hero still |
 | Live hero, mobile | 1 MB more: the GLB, its environment map and the 3D code, after load |
-| Whole home page, mobile, scrolled to the end | 3 MB, with chapter images lazy-loaded |
+| Whole home page, mobile, scrolled to the end | 3 MB, with photos lazy-loaded |
 | Hero triangles | 150,000 |
 | Frame rate | 60 fps desktop, 30 or better on mid-range Android |
 | Device pixel ratio cap | 2 desktop, 1.5 mobile |
@@ -129,8 +130,8 @@ Built at a preview address in H.4 and moved to `/[locale]` in H.7, where it repl
 
 | Tier | For | Differences |
 |---|---|---|
-| Full | Most devices | Live hero, scroll-driven chapters, reveals |
-| Still | No WebGL 2, data saver, reduced motion, "Pause motion", or a hero that stays under 26 fps at its lowest resolution | The hero still, no 3D code downloaded, chapters change by short fades, nothing moves on its own |
+| Full | Most devices | Live hero, photo panels that open in turn, reveals |
+| Still | No WebGL 2, data saver, reduced motion, "Pause motion", or a hero that stays under 26 fps at its lowest resolution | The hero still, no 3D code downloaded, photo panels change at once, nothing moves on its own |
 
 Both tiers show every section, link and price.
 
@@ -140,7 +141,9 @@ Both tiers show every section, link and price.
 - One page per category: `/services/makeup`, `/services/spa-massage`, `/services/hair`, `/services/nails`, the same address in both languages. Each has an image header, the category's services, "Book on WhatsApp", short questions and answers, and its own title, description and structured data (`Service` and `BreadcrumbList`, with only facts shown on the page).
 - A category with no published service is left out of the menus and its page returns 404.
 - No 3D on these pages.
-- **As built (H.6).** `/services` is the overview: a card per category with a published service (its picture, how many services, their names), then how booking works and the shop. `/services/[category]` is prerendered for the four categories in both languages (`dynamicParams` off, so anything else is a 404), refreshes with the `services` tag, and answers 404 while a category has nothing published. Each page has its heading and intro, a breadcrumb, the category's services with "Book on WhatsApp", a WhatsApp button, its picture from tablet width up, and four short answers. Structured data: the clinic, the breadcrumb, a `Service` per service (an offer only when the page shows a price, a minimum price for a starting one) and the questions as an FAQ. The sitemap lists the pages of categories with a published service. The pictures are `ServiceArt` (`components/services`), shared with the home chapters, whose links now lead to these pages; the home service menu links each category heading to its page. A list showing one category leaves out its heading and moves the services up a level.
+- **As built (H.6).** `/services` is the overview: a card per category with a published service (its picture, how many services, their names), then how booking works and the shop. `/services/[category]` is prerendered for the four categories in both languages (`dynamicParams` off, so anything else is a 404), refreshes with the `services` tag, and answers 404 while a category has nothing published. Each page has its heading and intro, a breadcrumb, the category's services with "Book on WhatsApp", a WhatsApp button, its picture from tablet width up, and four short answers. Structured data: the clinic, the breadcrumb, a `Service` per service (an offer only when the page shows a price, a minimum price for a starting one) and the questions as an FAQ. The sitemap lists the pages of categories with a published service. The pictures are `ServiceArt` (`components/services`), the same photos as the home page; the home service menu links each category heading to its page. A list showing one category leaves out its heading and moves the services up a level.
+
+- **Reworked 30 December at the user's request.** `ServiceCards` (home page and category pages) shows each service with a photo, a line about it, price, length and "Book on WhatsApp"; cards in a row share grid lines, so everything in them lines up. A category page is now a heading beside its photo, the cards, `BookingSteps`, three "Before you come" tips, its own questions with the shared ones, and the other categories. `/services` has the same heading and steps. `ServiceList`, the plain list, stays in the showroom.
 
 ## Services data
 
@@ -155,8 +158,8 @@ Services move from `src/config/treatments.ts` and the messages files into the da
 
 ## Content rules
 
-- Every service name, price, duration, description and photo comes from the client or the user. Never invent one, and never use stock photos without the user's written approval.
-- Until a category has real photos, its chapter and page header use a 3D still from the hero scene or a gold line drawing in the brand's style, never a photo of someone else's work.
+- Every service name, price, duration and description comes from the client or the user. Never invent one.
+- Free stock photos show what a service is until the client sends photos of their own work (approved by the user on 30 December 2026; sources in CONTENT, "Photos"). Never present one as the clinic, its staff, its clients or a result.
 - Claims follow [CONTENT.md](CONTENT.md#claims). Service descriptions say what happens, not what it cures.
 
 ## Approval

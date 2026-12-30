@@ -5,12 +5,13 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 import { HeroLive } from "./hero-live";
+import { HeroSpots } from "./hero-spots";
 
 const STILL = "/images/home/hero";
 
 /**
- * The page's first screen: the hero still (H.5 brings it to life) with the
- * headline. On landscape screens the image fills the section and keeps its
+ * The page's first screen: the hero still, which the live scene brings to
+ * life, its products as links, and the headline. On landscape screens the image fills the section and keeps its
  * right edge, so the text sits on its calm side and a narrower screen crops
  * only that side. On portrait screens there is not room for both, so the text
  * comes first and the image follows, cropped to the hero (HOME.md, "Framing").
@@ -18,9 +19,12 @@ const STILL = "/images/home/hero";
 export function Hero({
   bookUrl,
   showroomHref,
+  products,
 }: {
   bookUrl: string;
   showroomHref: string;
+  /** The products in the picture that are on sale. */
+  products: { slug: string; name: string }[];
 }) {
   const t = useTranslations("home.hero");
   const common = {
@@ -67,15 +71,16 @@ export function Hero({
           />
         </picture>
         <HeroLive />
+        <HeroSpots products={products} />
       </div>
-      <div className="mx-auto flex w-full max-w-7xl px-4 pt-10 sm:px-6 lg:px-8 portrait:pb-0 landscape:items-center landscape:pb-16">
-        <div className="grid max-w-xl gap-5 landscape:max-w-[min(36rem,42vw)]">
+      <div className="pointer-events-none mx-auto flex w-full max-w-7xl px-4 pt-10 sm:px-6 lg:px-8 portrait:pb-0 landscape:items-center landscape:pb-16">
+        <div className="pointer-events-auto grid max-w-xl gap-5 landscape:max-w-[min(36rem,42vw)] lg:max-xl:landscape:max-w-[34vw]">
           <p className="text-sm font-semibold tracking-wide text-leaf-deep uppercase">
             {t("eyebrow")}
           </p>
           <h1
             id="home-title"
-            className="font-display text-[2.125rem] leading-[1.08] font-semibold text-balance text-forest sm:text-5xl lg:text-6xl"
+            className="font-display text-[2.125rem] leading-[1.08] font-semibold text-balance text-forest sm:text-5xl xl:text-6xl"
           >
             {t("title")}
           </h1>

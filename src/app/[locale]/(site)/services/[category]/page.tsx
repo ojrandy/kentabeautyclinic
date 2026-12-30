@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ServiceArt } from "@/components/services/service-art";
 import { buttonVariants } from "@/components/ui/button-variants";
+import { hasServicePhoto } from "@/config/clinic-photos";
 import { SERVICE_CATEGORIES } from "@/config/services";
 import { Breadcrumb } from "@/features/catalogue/components/breadcrumb";
 import {
@@ -16,7 +17,9 @@ import {
   categoryPath,
   isServiceCategory,
 } from "@/features/services/categories";
-import { ServiceList } from "@/features/services/components/service-list";
+import { BookingSteps } from "@/features/services/components/booking-steps";
+import { CategoryCards } from "@/features/services/components/category-cards";
+import { ServiceCards } from "@/features/services/components/service-cards";
 import {
   ServiceQuestions,
   type ServiceQuestion,
@@ -34,6 +37,7 @@ import {
 } from "@/lib/seo/structured-data";
 import { whatsappUrl } from "@/lib/utils/whatsapp";
 
+type Tip = { title: string; text: string };
 type Props = { params: Promise<{ locale: string; category: string }> };
 
 // Refreshed every five minutes, and at once when the dashboard saves a service.
@@ -86,10 +90,45 @@ export default async function ServiceCategoryPage({ params }: Props) {
     t(`page.categories.${category}.${key}`);
   const path = categoryPath(category);
   const phone = contact.whatsapp[0];
+  const questions = [
+    ...(t.raw(`page.categories.${category}.questions`) as ServiceQuestion[]),
+    ...(t.raw("page.questions") as ServiceQuestion[]),
+  ];
+  const tips = t.raw(`page.categories.${category}.tips`) as Tip[];
+  const others = all.filter((service) => service.category !== category);
+  const ask = (className: string) => (
+    <a
+      href={whatsappUrl(phone, t("askMessage"))}
+      target="_blank"
+      rel="noreferrer"
+      className={buttonVariants({ className })}
+    >
+      <MessageCircle aria-hidden className="size-5" />
+      {t("ask")}
+    </a>
+  );
 
   return (
     <InfoPage
-      eyebrow={services("eyebrow")}
+      wide
+      above={
+        <Breadcrumb
+          crumbs={[
+            { label: services("eyebrow"), href: "/services" },
+            { label: name },
+          ]}
+        />
+      }
+      actions={ask("mt-2 justify-self-start")}
+      media={
+        <ServiceArt
+          photo={category}
+          priority
+          sizes="(min-width: 768px) 38rem, 92vw"
+          className="aspect-[4/3]"
+        />
+      }
+      eyebrow={name}
       title={page("title")}
       intro={page("intro")}
     >
@@ -112,7 +151,11 @@ export default async function ServiceCategoryPage({ params }: Props) {
               {
                 slug: service.slug,
                 name: service.name[locale],
-                description: service.description?.[locale],
+                description:
+                  service.description?.[locale] ??
+                  (hasServicePhoto(service.slug)
+                    ? t(`about.${service.slug}`)
+                    : undefined),
                 priceXaf: service.priceXaf,
                 priceFrom: service.priceFrom,
               },
@@ -121,37 +164,59 @@ export default async function ServiceCategoryPage({ params }: Props) {
               path,
             ),
           ),
-          faqData(t.raw("page.questions") as ServiceQuestion[]),
+          faqData(questions),
         )}
       />
-      <div className="-mt-6 md:-mt-10">
-        <Breadcrumb
-          crumbs={[
-            { label: services("eyebrow"), href: "/services" },
-            { label: name },
-          ]}
-        />
-      </div>
-      <div className="grid gap-10 md:grid-cols-[minmax(0,1fr)_16rem] md:items-start">
-        <InfoSection id="service-menu" title={t("page.menuTitle")}>
-          <ServiceList services={items} />
-        </InfoSection>
-        <div className="grid gap-5 md:sticky md:top-32">
-          <ServiceArt category={category} className="hidden md:grid" />
-          <a
-            href={whatsappUrl(phone, t("askMessage"))}
-            target="_blank"
-            rel="noreferrer"
-            className={buttonVariants({ className: "md:w-full" })}
-          >
-            <MessageCircle aria-hidden className="size-5" />
-            {t("ask")}
-          </a>
-        </div>
-      </div>
-      <InfoSection id="service-questions" title={t("page.questionsTitle")}>
-        <ServiceQuestions />
+      <InfoSection
+        id="service-menu"
+        title={t("page.menuTitle")}
+        className="max-w-none gap-6"
+      >
+        <ServiceCards services={items} />
+        <p className="text-sm text-muted">{t("page.photoNote")}</p>
       </InfoSection>
+      <InfoSection
+        id="service-how"
+        title={services("howTitle")}
+        className="max-w-none gap-8"
+      >
+        <BookingSteps steps={services.raw("steps") as string[]} />
+      </InfoSection>
+      <InfoSection
+        id="service-tips"
+        title={t("page.tipsTitle")}
+        className="max-w-none gap-6 rounded-panel bg-mint p-6 md:p-10"
+      >
+        <ul className="grid gap-6 md:grid-cols-3">
+          {tips.map((tip) => (
+            <li
+              key={tip.title}
+              className="grid content-start gap-1 border-t-2 border-gold pt-4"
+            >
+              <h3 className="font-display text-lg font-semibold text-forest">
+                {tip.title}
+              </h3>
+              <p className="text-pretty">{tip.text}</p>
+            </li>
+          ))}
+        </ul>
+      </InfoSection>
+      <InfoSection
+        id="service-questions"
+        title={t("page.questionsTitle")}
+        className="max-w-none gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+      >
+        <ServiceQuestions items={questions} />
+      </InfoSection>
+      {others.length > 0 && (
+        <InfoSection
+          id="service-others"
+          title={t("page.othersTitle")}
+          className="max-w-none gap-6"
+        >
+          <CategoryCards services={others} locale={locale} />
+        </InfoSection>
+      )}
     </InfoPage>
   );
 }

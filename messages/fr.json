@@ -22,11 +22,10 @@
   "footer": {
     "tagline": "Des soins de la peau fabriqués au Cameroun.",
     "explore": "Découvrir",
-    "talk": "Parlez-nous",
     "whatsapp": "WhatsApp",
     "call": "Appeler",
     "location": "Buea, Cameroun",
-    "follow": "Suivez-nous",
+    "follow": "Restons en contact",
     "newTab": "s’ouvre dans un nouvel onglet",
     "rights": "© {year} Kenta Beauty Clinic",
     "help": "Aide"
@@ -215,9 +214,8 @@
     "askMessage": "Bonjour Kenta Beauty Clinic, je souhaite me renseigner sur vos services.",
     "page": {
       "categoriesTitle": "Choisissez un service",
-      "count": "{count, plural, one {# service} other {# services}}",
       "see": "Voir : {category}",
-      "menuTitle": "À la clinique",
+      "menuTitle": "Choisissez et réservez",
       "questionsTitle": "Bon à savoir",
       "questions": [
         {
@@ -241,28 +239,130 @@
         "makeup": {
           "metaTitle": "Maquillage à Buea",
           "metaDescription": "Le maquillage chez Kenta Beauty Clinic à Buea, au Cameroun, sur réservation WhatsApp.",
-          "title": "Le maquillage dans notre clinique de Buea",
-          "intro": "Venez à la clinique pour votre maquillage. Dites-nous sur WhatsApp pour quelle occasion et quand, et nous convenons d’un horaire avec vous."
+          "title": "Un maquillage pour votre moment",
+          "intro": "Votre visage, votre occasion, le style de votre choix. Dites-nous sur WhatsApp pour quelle occasion et quand, puis venez vous faire maquiller dans notre clinique de Buea.",
+          "card": "Votre visage, votre occasion, le style de votre choix.",
+          "tips": [
+            {
+              "title": "Venez le visage propre",
+              "text": "Arrivez sans maquillage, pour que nous puissions commencer tout de suite."
+            },
+            {
+              "title": "Apportez vos idées",
+              "text": "Des photos de styles que vous aimez, et de votre tenue, nous aident à comprendre ce que vous voulez."
+            },
+            {
+              "title": "Parlez-nous de votre peau",
+              "text": "En réservant, signalez-nous toute allergie ou sensibilité."
+            }
+          ],
+          "questions": [
+            {
+              "q": "Puis-je réserver pour un mariage ou un groupe ?",
+              "a": "Demandez-nous sur WhatsApp. Donnez-nous la date, l’heure à laquelle vous devez être prête et le nombre de personnes, et nous vous disons ce qui est possible."
+            }
+          ]
         },
         "spa-massage": {
           "metaTitle": "Spa et massage à Buea",
           "metaDescription": "Spa et massage chez Kenta Beauty Clinic à Buea, au Cameroun, sur réservation WhatsApp.",
-          "title": "Spa et massage dans notre clinique de Buea",
-          "intro": "Prenez un moment de repos à la clinique avec des soins spa et un massage. Écrivez-nous sur WhatsApp pour convenir d’un jour et d’une heure."
+          "title": "Ralentissez, on prend soin de vous",
+          "intro": "Accordez-vous du temps avec un soin spa ou un massage dans notre clinique de Buea. Dites-nous sur WhatsApp ce que vous souhaitez, et nous convenons d’un jour et d’une heure.",
+          "card": "Accordez-vous du temps, rien que pour vous.",
+          "tips": [
+            {
+              "title": "Prenez votre temps",
+              "text": "Venez quelques minutes en avance, pour ne pas commencer dans la précipitation."
+            },
+            {
+              "title": "Dites ce que vous préférez",
+              "text": "Plus doux ou plus appuyé, en silence ou en parlant : dites-le-nous avant de commencer, et à tout moment."
+            },
+            {
+              "title": "Parlez-nous de votre santé",
+              "text": "Avant de réserver, signalez-nous une blessure, une grossesse, une allergie ou un problème de santé. En cas de doute, demandez d’abord à votre médecin."
+            }
+          ],
+          "questions": [
+            {
+              "q": "Je ne sais pas quoi choisir. Pouvez-vous m’aider ?",
+              "a": "Oui. Dites-nous sur WhatsApp ce que vous recherchez, et nous vous conseillons quoi réserver."
+            }
+          ]
         },
         "hair": {
           "metaTitle": "Coiffure, tresses, perruques et dreadlocks à Buea",
           "metaDescription": "Coiffure, tresses, pose et remise en forme de perruques, et dreadlocks chez Kenta Beauty Clinic à Buea, au Cameroun, sur réservation WhatsApp.",
-          "title": "La coiffure dans notre clinique de Buea",
-          "intro": "Coiffure, tresses, pose et remise en forme de perruques, et dreadlocks à la clinique. Réservation sur WhatsApp."
+          "title": "Vos cheveux, comme vous les aimez",
+          "intro": "Coiffure, tresses, perruques et dreadlocks dans notre clinique de Buea. Envoyez-nous une photo du modèle sur WhatsApp, et nous convenons du prix et de l’heure avec vous.",
+          "card": "Coiffure, tresses, perruques et dreadlocks, comme vous les aimez.",
+          "tips": [
+            {
+              "title": "Envoyez d’abord une photo",
+              "text": "Montrez-nous le modèle, la taille et la longueur voulus, pour que nous vous indiquions le prix et le temps nécessaire."
+            },
+            {
+              "title": "Demandez comment vous préparer",
+              "text": "Demandez-nous s’il faut venir les cheveux lavés, secs et démêlés pour votre modèle."
+            },
+            {
+              "title": "Renseignez-vous sur les mèches",
+              "text": "En demandant le prix, vérifiez si les mèches ou la perruque sont comprises, ou si vous apportez les vôtres."
+            }
+          ],
+          "questions": [
+            {
+              "q": "Qu’est-ce qui fait varier le prix des tresses ?",
+              "a": "En général le modèle, la taille et la longueur. Envoyez-nous une photo et nous vous indiquons le prix avant la réservation."
+            },
+            {
+              "q": "Puis-je apporter ma propre perruque ?",
+              "a": "Oui, pour la pose ou pour la remettre en forme. Envoyez-nous d’abord une photo sur WhatsApp."
+            }
+          ]
         },
         "nails": {
           "metaTitle": "Ongles en gel, manucure et pédicure à Buea",
           "metaDescription": "Ongles en gel, manucure et pédicure chez Kenta Beauty Clinic à Buea, au Cameroun, sur réservation WhatsApp.",
-          "title": "Les ongles dans notre clinique de Buea",
-          "intro": "Ongles en gel, manucure et pédicure à la clinique. Réservation sur WhatsApp."
+          "title": "Des mains et des pieds soignés",
+          "intro": "Ongles en gel, manucure et pédicure dans notre clinique de Buea. Choisissez votre couleur, envoyez-nous votre idée sur WhatsApp, et nous convenons d’une heure avec vous.",
+          "card": "Ongles en gel, manucure et pédicure, dans la couleur de votre choix.",
+          "tips": [
+            {
+              "title": "Apportez votre idée",
+              "text": "Une photo de la couleur, de la forme ou du modèle que vous aimez est le moyen le plus rapide de nous le montrer."
+            },
+            {
+              "title": "Dites-nous ce que vous portez",
+              "text": "Si vous avez déjà du gel ou de faux ongles, dites-le en réservant, pour que nous le prévoyions."
+            },
+            {
+              "title": "Signalez tout problème",
+              "text": "Parlez-nous d’une allergie, d’une coupure ou d’un ongle douloureux avant de venir."
+            }
+          ],
+          "questions": [
+            {
+              "q": "Puis-je faire les mains et les pieds le même jour ?",
+              "a": "Demandez les deux dans votre message, et nous cherchons un horaire qui convient."
+            }
+          ]
         }
-      }
+      },
+      "photoNote": "Les photos illustrent chaque service. Elles ne montrent ni nos clients ni nos réalisations.",
+      "tipsTitle": "Avant de venir",
+      "othersTitle": "Aussi à la clinique"
+    },
+    "about": {
+      "makeup": "Un maquillage pour un mariage, une fête, une séance photo ou simplement pour vous. Montrez-nous un style que vous aimez.",
+      "spa": "Un moment de calme rien que pour vous. Dites-nous ce que vous recherchez et nous vous conseillons le soin à réserver.",
+      "massage": "Allongez-vous et oubliez la journée. Dites-nous où vous ressentez des tensions et la pression que vous aimez.",
+      "hair-styling": "Une coiffure pour tous les jours ou pour un grand jour. Envoyez-nous une photo de votre idée.",
+      "braiding": "Des tresses de la taille, de la longueur et du motif de votre choix. Envoyez-nous une photo du modèle.",
+      "wig-installation-and-revamping": "Faites poser une perruque, ou apportez la vôtre pour la rafraîchir et la recoiffer.",
+      "dreadlocks": "Parlez-nous de vos cheveux et de vos locks aujourd’hui, et de ce que vous souhaitez ensuite.",
+      "gel-nails": "Une couleur en gel pour vos ongles. Choisissez votre teinte et apportez une photo si vous avez un modèle en tête.",
+      "manicure-and-pedicure": "Un soin pour vos mains, vos pieds ou les deux, avec la finition que vous aimez."
     }
   },
   "home": {
@@ -273,34 +373,39 @@
     "hero": {
       "eyebrow": "Kenta Beauty Clinic · Buea, Cameroun",
       "title": "Des soins que nous fabriquons. Une clinique pour vous.",
-      "line": "Nos savons, laits, beurres corporels et huiles éclat, livrés à Buea et au-delà. Et à la clinique : maquillage, spa et massage, coiffure et ongles, sur réservation WhatsApp.",
+      "line": "Nos savons, beurres et huiles éclat. Maquillage, massage, coiffure et ongles à la clinique.",
       "shop": "Voir les soins",
       "book": "Réserver un service",
       "showroom": "Entrer dans le showroom 3D",
       "bookMessage": "Bonjour Kenta Beauty Clinic, je souhaite réserver un service.",
       "imageAlt": "La feuille Kenta en verre vert et or, flottant au-dessus d’un socle en marbre avec l’huile Radiant Glow, le savon noir éclaircissant et le beurre corporel à la mangue."
     },
-    "statement": "Chez Kenta Beauty Clinic, la beauté est plus qu’une apparence : c’est un art de vivre. Nous fabriquons nos soins, et nous vous accueillons à la clinique.",
+    "statement": "La beauté est plus qu’une apparence : c’est un art de vivre.",
+    "statementAlt": "Une femme souriante en peignoir et serviette blancs, une tasse de café à la main.",
     "chapters": {
       "eyebrow": "Ce que nous faisons",
-      "title": "Des soins à emporter, et des services à la clinique",
-      "label": "Ce que nous faisons, étape par étape",
+      "title": "Des soins à emporter, des services à la clinique",
       "skincare": {
         "title": "Soins de la peau",
-        "text": "Savons, laits corporels, beurres corporels, soins du visage, gommages et huiles éclat, fabriqués par nous à Buea.",
-        "link": "Voir la boutique"
+        "text": "Savons, beurres et huiles éclat, fabriqués par nous à Buea.",
+        "link": "Voir la boutique",
+        "alt": "Une femme applique de la crème sur sa joue."
       },
       "makeup": {
-        "text": "Le maquillage à la clinique. Dites-nous sur WhatsApp pour quelle occasion, et nous convenons d’un horaire."
+        "text": "Dites-nous l’occasion. Nous convenons d’un horaire.",
+        "alt": "Une femme, les yeux fermés, pendant son maquillage et sa coiffure."
       },
       "spa-massage": {
-        "text": "Un moment de repos à la clinique, avec soins spa et massage."
+        "text": "Un moment de repos.",
+        "alt": "Des mains posent des pierres chaudes le long du dos d’une cliente, près d’orchidées blanches."
       },
       "hair": {
-        "text": "Coiffure, tresses, perruques et dreadlocks à la clinique."
+        "text": "Coiffure, tresses, perruques et dreadlocks.",
+        "alt": "Une femme souriante pendant qu’on lui tresse les cheveux."
       },
       "nails": {
-        "text": "Ongles en gel, manucure et pédicure à la clinique."
+        "text": "Ongles en gel, manucure et pédicure.",
+        "alt": "Du vernis appliqué au pinceau sur les ongles d’une cliente."
       },
       "serviceLink": "Voir : {category}"
     },

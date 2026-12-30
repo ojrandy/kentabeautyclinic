@@ -12,6 +12,10 @@ export function InfoPage({
   title,
   intro,
   meta,
+  above,
+  actions,
+  media,
+  wide = false,
   children,
 }: {
   eyebrow: string;
@@ -19,6 +23,14 @@ export function InfoPage({
   intro: string;
   /** A line under the intro, such as the date a policy was last changed. */
   meta?: ReactNode;
+  /** Over the heading, such as a breadcrumb. */
+  above?: ReactNode;
+  /** Buttons under the intro. */
+  actions?: ReactNode;
+  /** A picture beside the heading. */
+  media?: ReactNode;
+  /** As wide as the shop and home page, for pages led by pictures. */
+  wide?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -27,16 +39,33 @@ export function InfoPage({
       tabIndex={-1}
       className="flex-1 pt-10 pb-24 outline-none md:pt-16 md:pb-32"
     >
-      <div className={cn(INFO_PAGE_CLASS, "grid gap-12 md:gap-16")}>
-        <header className="grid max-w-3xl gap-4">
-          <p className="text-sm font-semibold tracking-wide text-leaf-deep uppercase">
-            {eyebrow}
-          </p>
-          <h1 className="font-display text-4xl leading-tight font-semibold text-balance text-forest md:text-5xl">
-            {title}
-          </h1>
-          <p className="text-lg text-pretty md:text-xl">{intro}</p>
-          {meta && <p className="text-sm text-muted">{meta}</p>}
+      <div
+        className={cn(
+          INFO_PAGE_CLASS,
+          "grid gap-12 md:gap-16",
+          wide && "max-w-7xl md:gap-24",
+        )}
+      >
+        <header
+          className={
+            media
+              ? "grid gap-8 md:grid-cols-2 md:items-center md:gap-12"
+              : "max-w-3xl"
+          }
+        >
+          <div className="grid gap-4">
+            {above}
+            <p className="text-sm font-semibold tracking-wide text-leaf-deep uppercase">
+              {eyebrow}
+            </p>
+            <h1 className="font-display text-4xl leading-tight font-semibold text-balance text-forest md:text-5xl">
+              {title}
+            </h1>
+            <p className="text-lg text-pretty md:text-xl">{intro}</p>
+            {meta && <p className="text-sm text-muted">{meta}</p>}
+            {actions}
+          </div>
+          {media}
         </header>
         {children}
       </div>

@@ -33,11 +33,15 @@ const LEAF_GLASS = {
   /** On a 1440 px canvas; see the leaf's roughness in Hero. */
   roughness: 0.1,
 };
+/** Facing front the glass hides its edges; turned this far they catch the light. */
+const LEAF_SHOWS_GOLD = -0.35;
 const WHITE = new THREE.Color(1, 1, 1);
 const ENV = "/models/hero/env.hdr";
 const plateUrl = (shape: HeroShape) => `/images/home/hero/plate-${shape}.webp`;
 
 export type Pointer = { x: number; y: number };
+/** The leaf's turn asked for by dragging, and the product pointed at. */
+export type Touch = { turn: number; product: string | null };
 
 export type HeroSceneProps = {
   shape: HeroShape;
@@ -47,6 +51,7 @@ export type HeroSceneProps = {
   drawing: boolean;
   /** Where the pointer or the phone's tilt points, each -1..1. */
   pointer: RefObject<Pointer>;
+  touch: RefObject<Touch>;
   /** How far the hero has scrolled away, 0..1. */
   scroll: RefObject<number>;
   coarsePointer: boolean;
@@ -148,6 +153,10 @@ type Rest = {
   object: THREE.Object3D;
   position: THREE.Vector3;
   quaternion: THREE.Quaternion;
+  scale: THREE.Vector3;
+  slug: string;
+  /** How far it has come forward, 0..1. */
+  picked: number;
 };
 
 const turn = new THREE.Quaternion();
@@ -155,15 +164,20 @@ const euler = new THREE.Euler();
 
 /**
  * The leaf and the products, placed as rendered. At rest they match the
- * still; then the leaf leans towards the pointer, everything floats a little,
- * and as the hero scrolls away the leaf turns and the products drift apart.
+ * still; then the leaf sways, leans towards the pointer and turns when dragged,
+ * a product pointed at comes forward and turns, everything floats a little, and
+ * as the hero scrolls away the leaf turns and the products drift apart.
  */
 function Hero({
   drawing,
   pointer,
+  touch,
   scroll,
   onReady,
-}: Pick<HeroSceneProps, "drawing" | "pointer" | "scroll" | "onReady">) {
+}: Pick<
+  HeroSceneProps,
+  "drawing" | "pointer" | "touch" | "scroll" | "onReady"
+>) {
   const gltf = useGLTF(MODEL, false, true);
   const invalidate = useThree((state) => state.invalidate);
   const gl = useThree((state) => state.gl);
@@ -231,8 +245,11 @@ function Hero({
     });
   }, [gltf]);
   const { leaf, products } = useMemo(() => {
-    const rest = (object: THREE.Object3D): Rest => ({
+    const rest = (object: THREE.Object3D, slug = ""): Rest => ({
       object,
+      slug,
+      picked: 0,
+      scale: object.scale.clone(),
       position: object.position.clone(),
       quaternion: object.quaternion.clone(),
     });
@@ -241,24 +258,41 @@ function Hero({
       leaf: found ? rest(found) : null,
       products: hero.products.flatMap((slug) => {
         const object = gltf.scene.getObjectByName(`product__${slug}`);
-        return object ? [rest(object)] : [];
+        return object ? [rest(object, slug)] : [];
       }),
     };
   }, [gltf]);
-  const smooth = useRef({ x: 0, y: 0, scroll: 0, time: 0, frames: 0 });
+  const smooth = useRef({
+    x: 0,
+    y: 0,
+    turn: 0,
+    scroll: 0,
+    time: 0,
+    frames: 0,
+  });
   const ready = useRef(false);
 
   // Paused or off screen, it settles back where the still has it.
   useEffect(() => {
     if (drawing) return;
-    smooth.current = { ...smooth.current, x: 0, y: 0, scroll: 0, time: 0 };
+    smooth.current = {
+      ...smooth.current,
+      x: 0,
+      y: 0,
+      turn: 0,
+      scroll: 0,
+      time: 0,
+    };
+    touch.current.turn = 0;
     for (const part of [leaf, ...products]) {
       if (!part) continue;
       part.object.position.copy(part.position);
       part.object.quaternion.copy(part.quaternion);
+      part.object.scale.copy(part.scale);
+      part.picked = 0;
     }
     invalidate();
-  }, [drawing, leaf, products, invalidate]);
+  }, [drawing, leaf, products, touch, invalidate]);
 
   useFrame(({ gl }, delta) => {
     const state = smooth.current;
@@ -284,6 +318,7 @@ function Hero({
     const ease = 1 - Math.exp(-delta * 4);
     state.x += (pointer.current.x - state.x) * ease;
     state.y += (pointer.current.y - state.y) * ease;
+    state.turn += (touch.current.turn - state.turn) * ease;
     state.scroll += (scroll.current - state.scroll) * ease;
     state.time += delta;
     // Floating grows in over two seconds, so the first frames match the still.
@@ -292,23 +327,36 @@ function Hero({
 
     if (leaf) {
       euler.set(
-        state.y * 0.12 + state.scroll * 0.2,
-        state.x * 0.22 + state.scroll * 1.1,
+        state.y * 0.16 + state.scroll * 0.2,
+        LEAF_SHOWS_GOLD * float +
+          state.x * 0.22 +
+          Math.sin(t * 0.6) * 0.18 * float +
+          state.turn +
+          state.scroll * 1.1,
         0,
       );
       leaf.object.quaternion
         .copy(turn.setFromEuler(euler))
         .multiply(leaf.quaternion);
       leaf.object.position.copy(leaf.position);
-      leaf.object.position.y += Math.sin(t * 0.9) * 0.004 * float;
+      leaf.object.position.y += Math.sin(t * 0.9) * 0.008 * float;
     }
     products.forEach((part, index) => {
       const side = part.position.x < 0 ? -1 : 1;
+      const chosen = touch.current.product === part.slug ? 1 : 0;
+      part.picked += (chosen - part.picked) * ease;
+      part.object.scale.copy(part.scale).multiplyScalar(1 + part.picked * 0.14);
       part.object.position.copy(part.position);
       part.object.position.x += side * state.scroll * 0.08;
       part.object.position.y +=
-        Math.sin(t * 1.1 + index * 2.1) * 0.006 * float + state.scroll * 0.06;
-      euler.set(0, Math.sin(t * 0.6 + index) * 0.08 * float + state.x * 0.1, 0);
+        Math.sin(t * 1.1 + index * 2.1) * 0.01 * float + state.scroll * 0.06;
+      euler.set(
+        0,
+        Math.sin(t * 0.6 + index) * 0.12 * float +
+          state.x * 0.1 +
+          part.picked * Math.PI * 2,
+        0,
+      );
       part.object.quaternion
         .copy(turn.setFromEuler(euler))
         .multiply(part.quaternion);
@@ -358,6 +406,7 @@ export default function HeroScene({
   box,
   drawing,
   pointer,
+  touch,
   scroll,
   coarsePointer,
   onReady,
@@ -410,6 +459,7 @@ export default function HeroScene({
         <Hero
           drawing={drawing}
           pointer={pointer}
+          touch={touch}
           scroll={scroll}
           onReady={onReady}
         />

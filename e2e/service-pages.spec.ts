@@ -17,7 +17,10 @@ test("the overview leads to each category's page, in both languages", async ({
   await cards.filter({ hasText: "Hair" }).getByRole("link").click();
   await expect(page).toHaveURL(/\/en\/services\/hair$/);
   await expect(
-    page.getByRole("heading", { level: 1, name: "Hair at our clinic in Buea" }),
+    page.getByRole("heading", {
+      level: 1,
+      name: "Hair, the way you want to wear it",
+    }),
   ).toBeVisible();
 
   await page.goto("/fr/services");
@@ -63,6 +66,29 @@ test("a category page shows only its services, books on WhatsApp and describes i
   expect(named).toEqual(shown);
   // No price on the page, so none in the data.
   expect(items.some((item) => "offers" in item)).toBe(false);
+});
+
+test("service cards side by side start and end on the same lines", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  for (const locale of ["en", "fr"]) {
+    await page.goto(`/${locale}/services/hair`);
+    const lines = await page.locator("[data-service]").evaluateAll((cards) =>
+      cards.slice(0, 2).map((card) => {
+        const box = (selector: string) =>
+          Math.round(
+            card.querySelector(selector)?.getBoundingClientRect().top ?? -1,
+          );
+        const own = card.getBoundingClientRect();
+        return [own.top, own.bottom, box("h3"), box("a[target]")].map(
+          Math.round,
+        );
+      }),
+    );
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toEqual(lines[1]);
+  }
 });
 
 test("an unknown category is a 404", async ({ page }) => {

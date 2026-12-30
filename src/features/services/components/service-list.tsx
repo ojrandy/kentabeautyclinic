@@ -5,11 +5,9 @@ import { useLocale, useTranslations } from "next-intl";
 import { useWhatsappUrl } from "@/components/layout/clinic-contact";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { SERVICE_CATEGORIES } from "@/config/services";
-import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils/cn";
 import { formatXaf } from "@/lib/utils/money";
 import type { Service } from "@/types/services";
-import { categoryPath } from "../categories";
 
 /**
  * The published services by category, each with "Book on WhatsApp", which
@@ -19,12 +17,9 @@ import { categoryPath } from "../categories";
 export function ServiceList({
   services,
   className,
-  linkCategories = false,
 }: {
   services: Service[];
   className?: string;
-  /** Make each category's heading a link to its page, where there is a list of several. */
-  linkCategories?: boolean;
 }) {
   const t = useTranslations("services");
   const locale = useLocale() === "fr" ? "fr" : "en";
@@ -74,16 +69,7 @@ export function ServiceList({
               id={`services-${category}`}
               className="font-display text-lg font-semibold text-forest"
             >
-              {linkCategories ? (
-                <Link
-                  href={categoryPath(category)}
-                  className="rounded-control underline-offset-4 hover:underline"
-                >
-                  {t(`categories.${category}`)}
-                </Link>
-              ) : (
-                t(`categories.${category}`)
-              )}
+              {t(`categories.${category}`)}
             </h3>
           )}
           <ul className="grid content-start gap-3">

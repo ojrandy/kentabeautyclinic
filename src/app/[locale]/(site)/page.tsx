@@ -10,8 +10,9 @@ import { getCatalogue } from "@/features/catalogue/server/queries";
 import { setPhotos } from "@/features/catalogue/shop";
 import { HomePage } from "@/features/home/components/home-page";
 import type { Question } from "@/features/home/components/questions";
+import hero from "@/features/home/generated/hero.json";
 import { homePicks, homeSets } from "@/features/home/picks";
-import { ServiceList } from "@/features/services/components/service-list";
+import { ServiceCards } from "@/features/services/components/service-cards";
 import { getServices } from "@/features/services/server/queries";
 import { HALL_KEYS } from "@/features/showroom/halls";
 import { routing } from "@/i18n/routing";
@@ -60,8 +61,10 @@ export default async function Home({ params }: Props) {
   const phone = contact.whatsapp[0];
   const picks = homePicks(catalogue.products);
   const sets = homeSets(catalogue.sets);
-  const glowOil = catalogue.products.find((p) => p.slug === "radiant-glow-oil");
-  const skincarePhoto = glowOil?.images[0] ?? picks[0]?.images[0] ?? null;
+  const heroProducts = hero.products.flatMap((slug) => {
+    const product = catalogue.products.find((p) => p.slug === slug);
+    return product ? [{ slug, name: product.name[locale] }] : [];
+  });
   const zone = catalogue.zones.find(
     (z) => z.mode === "fixed" && z.feeXaf !== null && z.codAllowed,
   );
@@ -80,19 +83,12 @@ export default async function Home({ params }: Props) {
         )}
       />
       <HomePage
-        locale={locale}
         bookUrl={whatsappUrl(phone, t("hero.bookMessage"))}
         visitUrl={whatsappUrl(phone, t("visit.askMessage"))}
         phone={phone}
         showroomHref={SHOWROOM_PATH}
         services={services}
-        serviceMenu={
-          <ServiceList
-            services={services}
-            className="md:grid-cols-2 md:gap-x-6"
-            linkCategories
-          />
-        }
+        serviceMenu={<ServiceCards services={services} columns={3} />}
         products={picks.map((product) => (
           <ProductCard
             key={product.id}
@@ -114,7 +110,7 @@ export default async function Home({ params }: Props) {
               ))
             : null
         }
-        skincarePhoto={skincarePhoto}
+        heroProducts={heroProducts}
         halls={HALL_KEYS.map((key) => halls(`${key}.name`))}
         delivery={
           zone && zone.feeXaf !== null

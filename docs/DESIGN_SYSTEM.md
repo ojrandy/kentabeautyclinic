@@ -86,7 +86,7 @@ Files are in `public/images/logo`. Use the `Logo` component for the full logo.
 - Interface transitions take 150 to 300ms. Product focus takes about 900ms. Showroom clips take 0.8 to 1.5s.
 - Duration tokens: `duration-fast` 150ms, `duration-base` 220ms, `duration-slow` 300ms, `duration-focus` 900ms.
 - Easing tokens: `ease-enter` for arriving, `ease-exit` for leaving, `ease-move` for travelling between two places.
-- Animate `transform` and `opacity` only. Colour changes are instant.
+- Animate `transform` and `opacity` only. Colour changes are instant. One exception: the home page's photo panels animate `flex-grow`, because the neighbours must make room.
 - With `prefers-reduced-motion`, use cuts or short fades, and no smooth scrolling, clips, drift or camera travel.
 
 ### Adding to the cart on a shop page
@@ -119,6 +119,7 @@ Primitives are in `src/components/ui`: button, icon button, input, select, texta
 - `loading` keeps keyboard focus and blocks repeat actions, except on a select, which is disabled while its options load.
 - Dialog and sheet use the native `<dialog>`. Set `dismissible={false}` while saving.
 - Call `showToast` for messages. An open dialog covers toasts, so show errors from a dialog inside it.
+- The footer has three columns of exactly four links (Explore, Help, Stay in touch); phone numbers and the town sit under the logo. Keep the columns equal when adding a link (`e2e/layout.spec.ts` checks it).
 - Every public page renders `<main id="main" tabIndex={-1}>` for the skip link. The site layout adds the header, footer and toasts.
 
 - Every control has default, hover, focus, active, disabled and loading states.

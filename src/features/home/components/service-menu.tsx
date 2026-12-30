@@ -5,15 +5,15 @@ import { Link } from "@/i18n/navigation";
 import { SectionHeading } from "./section-heading";
 
 /**
- * The service menu, the same list as /services (passed in by the route, from
- * the services feature), each booked on WhatsApp.
+ * The published services as photo cards (passed in by the route, from the
+ * services feature), each booked on WhatsApp.
  */
 export function ServiceMenu({ menu }: { menu: ReactNode }) {
   const t = useTranslations("home.menu");
   return (
     <section aria-labelledby="menu-title" className="bg-mint">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-6 md:py-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:px-8">
-        <div className="grid content-start gap-6 self-start lg:sticky lg:top-32">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-6 md:py-28 lg:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-6">
           <SectionHeading
             id="menu-title"
             eyebrow={t("eyebrow")}

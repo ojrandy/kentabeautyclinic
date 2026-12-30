@@ -11,7 +11,7 @@ import {
 import { cn } from "@/lib/utils/cn";
 import type { HeroShape } from "../framing";
 import { useMotionOn } from "../motion-store";
-import type { HeroSceneProps, Pointer } from "../scene/hero-scene";
+import type { HeroSceneProps, Pointer, Touch } from "../scene/hero-scene";
 
 // Three.js loads only here, and only on the full tier (HOME.md, "Quality tiers").
 const HeroScene = dynamic(() => import("../scene/hero-scene"), { ssr: false });
@@ -107,6 +107,85 @@ function usePointer(pointer: RefObject<Pointer>) {
   }, [pointer]);
 }
 
+/** Radians the leaf turns for each pixel dragged. */
+const TURN = 0.012;
+const FULL = Math.PI * 2;
+
+/**
+ * Dragging sideways turns the leaf; let go and it swings on to face front
+ * again. A press without a drag sends it round once. Pointing at a product's
+ * link picks that product.
+ */
+function useTouch(
+  box: RefObject<HTMLDivElement | null>,
+  touch: RefObject<Touch>,
+  live: boolean,
+) {
+  useEffect(() => {
+    const area = box.current?.parentElement;
+    if (!area || !live) return;
+    let last: { x: number; at: number; speed: number; moved: number } | null =
+      null;
+    const spot = (event: Event) =>
+      (event.target as Element).closest<SVGElement>("[data-hero-spot]");
+    function down(event: PointerEvent) {
+      if (event.button !== 0 || spot(event)) return;
+      last = { x: event.clientX, at: event.timeStamp, speed: 0, moved: 0 };
+    }
+    function move(event: PointerEvent) {
+      if (!last) return;
+      const by = event.clientX - last.x;
+      const time = Math.max(1, event.timeStamp - last.at);
+      last = {
+        x: event.clientX,
+        at: event.timeStamp,
+        speed: by / time,
+        moved: last.moved + Math.abs(by),
+      };
+      touch.current.turn += by * TURN;
+    }
+    function up() {
+      if (!last) return;
+      const throwBy = last.moved < 6 ? FULL : last.speed * TURN * 250;
+      touch.current.turn =
+        Math.round((touch.current.turn + throwBy) / FULL) * FULL;
+      last = null;
+    }
+    // The browser took the gesture over to scroll the page.
+    function cancel() {
+      if (!last) return;
+      touch.current.turn = Math.round(touch.current.turn / FULL) * FULL;
+      last = null;
+    }
+    const pick = (event: Event) => {
+      touch.current.product = spot(event)?.dataset.heroSpot ?? null;
+    };
+    const drop = () => {
+      touch.current.product = null;
+    };
+    area.addEventListener("pointerdown", down);
+    area.addEventListener("pointerover", pick);
+    area.addEventListener("pointerleave", drop);
+    area.addEventListener("focusin", pick);
+    area.addEventListener("focusout", drop);
+    window.addEventListener("pointermove", move, { passive: true });
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", cancel);
+    return () => {
+      cancel();
+      drop();
+      area.removeEventListener("pointerdown", down);
+      area.removeEventListener("pointerover", pick);
+      area.removeEventListener("pointerleave", drop);
+      area.removeEventListener("focusin", pick);
+      area.removeEventListener("focusout", drop);
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", cancel);
+    };
+  }, [box, touch, live]);
+}
+
 const COARSE = "(pointer: coarse)";
 function subscribeCoarse(change: () => void) {
   const query = window.matchMedia(COARSE);
@@ -150,6 +229,7 @@ function LiveScene(
 export function HeroLive() {
   const box = useRef<HTMLDivElement>(null);
   const pointer = useRef<Pointer>({ x: 0, y: 0 });
+  const touch = useRef<Touch>({ turn: 0, product: null });
   const scroll = useRef(0);
   const motion = useMotionOn();
   const shape = useShape();
@@ -208,12 +288,16 @@ export function HeroLive() {
     !slow &&
     size !== null &&
     (heroNear || chaptersNear);
+  useTouch(box, touch, live);
 
   return (
     <div
       ref={box}
       aria-hidden
-      className="absolute inset-0"
+      className={cn(
+        "absolute inset-0 touch-pan-y select-none",
+        live && "cursor-grab active:cursor-grabbing",
+      )}
       data-hero-live={live ? "on" : "off"}
     >
       {live && (
@@ -222,6 +306,7 @@ export function HeroLive() {
           box={size}
           drawing={heroOnScreen}
           pointer={pointer}
+          touch={touch}
           scroll={scroll}
           coarsePointer={coarse}
           onTooSlow={() => {

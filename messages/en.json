@@ -22,11 +22,10 @@
   "footer": {
     "tagline": "Skincare made in Cameroon.",
     "explore": "Explore",
-    "talk": "Talk to us",
     "whatsapp": "WhatsApp",
     "call": "Call",
     "location": "Buea, Cameroon",
-    "follow": "Follow us",
+    "follow": "Stay in touch",
     "newTab": "opens in a new tab",
     "rights": "© {year} Kenta Beauty Clinic",
     "help": "Help"
@@ -215,9 +214,8 @@
     "askMessage": "Hello Kenta Beauty Clinic, I would like to ask about your services.",
     "page": {
       "categoriesTitle": "Choose a service",
-      "count": "{count, plural, one {# service} other {# services}}",
       "see": "See {category}",
-      "menuTitle": "At the clinic",
+      "menuTitle": "Choose and book",
       "questionsTitle": "Good to know",
       "questions": [
         {
@@ -241,28 +239,130 @@
         "makeup": {
           "metaTitle": "Makeup in Buea",
           "metaDescription": "Makeup at Kenta Beauty Clinic in Buea, Cameroon, booked on WhatsApp.",
-          "title": "Makeup at our clinic in Buea",
-          "intro": "Come to the clinic for your makeup. Tell us on WhatsApp what it is for and when, and we agree a time with you."
+          "title": "Makeup for your moment",
+          "intro": "Your face, your occasion, your choice of look. Tell us on WhatsApp what the makeup is for and when, and come to our clinic in Buea to have it done.",
+          "card": "Your face, your occasion, your choice of look.",
+          "tips": [
+            {
+              "title": "Come with a clean face",
+              "text": "Arrive without makeup, so we can start straight away."
+            },
+            {
+              "title": "Bring your ideas",
+              "text": "Photos of looks you like, and of your outfit, help us understand what you want."
+            },
+            {
+              "title": "Tell us about your skin",
+              "text": "When you book, tell us about any allergy or sensitivity."
+            }
+          ],
+          "questions": [
+            {
+              "q": "Can I book makeup for a wedding or a group?",
+              "a": "Ask us on WhatsApp. Give us the date, the time you need to be ready and how many people, and we tell you what we can do."
+            }
+          ]
         },
         "spa-massage": {
           "metaTitle": "Spa and massage in Buea",
           "metaDescription": "Spa and massage at Kenta Beauty Clinic in Buea, Cameroon, booked on WhatsApp.",
-          "title": "Spa and massage at our clinic in Buea",
-          "intro": "Take time to rest at the clinic with spa care and massage. Message us on WhatsApp to agree a day and time."
+          "title": "Slow down, and be cared for",
+          "intro": "Set aside some time for yourself with spa care or a massage at our clinic in Buea. Tell us on WhatsApp what you would like, and we agree a day and time.",
+          "card": "Set aside some time for yourself.",
+          "tips": [
+            {
+              "title": "Give yourself time",
+              "text": "Come a few minutes early, so you do not start in a rush."
+            },
+            {
+              "title": "Say what you prefer",
+              "text": "Lighter or firmer, quiet or talking: tell us before we start, and at any point."
+            },
+            {
+              "title": "Tell us about your health",
+              "text": "Before you book, tell us about an injury, a pregnancy, an allergy or a health condition. If you are unsure, ask your doctor first."
+            }
+          ],
+          "questions": [
+            {
+              "q": "I do not know which one to choose. Can you help?",
+              "a": "Yes. Tell us on WhatsApp what you are looking for, and we suggest what to book."
+            }
+          ]
         },
         "hair": {
           "metaTitle": "Hair styling, braids, wigs and dreadlocks in Buea",
           "metaDescription": "Hair styling, braiding, wig installation and revamping, and dreadlocks at Kenta Beauty Clinic in Buea, Cameroon, booked on WhatsApp.",
-          "title": "Hair at our clinic in Buea",
-          "intro": "Hair styling, braiding, wig installation and revamping, and dreadlocks at the clinic. Book on WhatsApp."
+          "title": "Hair, the way you want to wear it",
+          "intro": "Styling, braids, wigs and dreadlocks at our clinic in Buea. Send us a photo of the style on WhatsApp, and we agree the price and the time with you.",
+          "card": "Styling, braids, wigs and dreadlocks, the way you want to wear them.",
+          "tips": [
+            {
+              "title": "Send a photo first",
+              "text": "Show us the style, size and length you want, so we can tell you the price and the time it needs."
+            },
+            {
+              "title": "Ask how to prepare",
+              "text": "Ask us whether to come with your hair washed, dry and combed out for your style."
+            },
+            {
+              "title": "Ask about the hair",
+              "text": "When you ask the price, check whether extensions or the wig are included, or if you bring your own."
+            }
+          ],
+          "questions": [
+            {
+              "q": "What changes the price of braids?",
+              "a": "Usually the style, the size and the length. Send us a photo and we tell you the price before you book."
+            },
+            {
+              "q": "Can I bring my own wig?",
+              "a": "Yes, for a fitting or to have it revamped. Send us a photo of it on WhatsApp first."
+            }
+          ]
         },
         "nails": {
           "metaTitle": "Gel nails, manicures and pedicures in Buea",
           "metaDescription": "Gel nails, manicures and pedicures at Kenta Beauty Clinic in Buea, Cameroon, booked on WhatsApp.",
-          "title": "Nails at our clinic in Buea",
-          "intro": "Gel nails, manicures and pedicures at the clinic. Book on WhatsApp."
+          "title": "Hands and feet, beautifully finished",
+          "intro": "Gel nails, manicures and pedicures at our clinic in Buea. Choose your colour, send us your idea on WhatsApp, and we agree a time with you.",
+          "card": "Gel nails, manicures and pedicures, in the colour you choose.",
+          "tips": [
+            {
+              "title": "Bring your idea",
+              "text": "A photo of the colour, shape or design you like is the quickest way to show us."
+            },
+            {
+              "title": "Tell us what you are wearing",
+              "text": "If you already have gel or false nails on, say so when you book, so we plan for it."
+            },
+            {
+              "title": "Mention any problem",
+              "text": "Tell us about an allergy, a cut or a sore nail before you come."
+            }
+          ],
+          "questions": [
+            {
+              "q": "Can I have my hands and feet done on the same day?",
+              "a": "Ask for both when you message us, and we look for a time that fits."
+            }
+          ]
         }
-      }
+      },
+      "photoNote": "Photos illustrate each service. They do not show our clients or our own work.",
+      "tipsTitle": "Before you come",
+      "othersTitle": "More at the clinic"
+    },
+    "about": {
+      "makeup": "Makeup for a wedding, a party, a photo shoot or a day you want to feel dressed up. Show us a look you like.",
+      "spa": "Quiet time set aside for you. Tell us what you have in mind and we suggest the care to book.",
+      "massage": "Lie back and let the day go. Tell us where you feel tense and how firm you like it.",
+      "hair-styling": "A style for every day or for one special day. Send us a photo of your idea.",
+      "braiding": "Braids in the size, length and pattern you choose. Send us a photo of the style.",
+      "wig-installation-and-revamping": "Have a wig fitted, or bring one you own to be refreshed and restyled.",
+      "dreadlocks": "Tell us about your hair and your locs today, and what you would like next.",
+      "gel-nails": "Gel colour for your nails. Choose your shade, and bring a photo if you have a design in mind.",
+      "manicure-and-pedicure": "Care for your hands, your feet or both, finished the way you like."
     }
   },
   "home": {
@@ -273,34 +373,39 @@
     "hero": {
       "eyebrow": "Kenta Beauty Clinic · Buea, Cameroon",
       "title": "Skincare we make. Care at our clinic.",
-      "line": "Our own soaps, lotions, body butters and glow oils, delivered in Buea and beyond. And makeup, spa and massage, hair and nails at the clinic, booked on WhatsApp.",
+      "line": "Our own soaps, butters and glow oils. Makeup, massage, hair and nails at the clinic.",
       "shop": "Shop skincare",
       "book": "Book a service",
       "showroom": "Enter the 3D showroom",
       "bookMessage": "Hello Kenta Beauty Clinic, I would like to book a service.",
       "imageAlt": "The Kenta leaf in green glass and gold, floating over a marble plinth with Radiant Glow Oil, Whitening Black Soap and Mango Body Butter."
     },
-    "statement": "At Kenta Beauty Clinic, beauty is more than a look: it is a way of life. We make the skincare, and we welcome you at the clinic.",
+    "statement": "Beauty is more than a look: it is a way of life.",
+    "statementAlt": "A smiling woman in a white robe and towel, with a cup of coffee.",
     "chapters": {
       "eyebrow": "What we do",
-      "title": "Skincare to take home, and care at the clinic",
-      "label": "What we do, step by step",
+      "title": "Skincare to take home, care at the clinic",
       "skincare": {
         "title": "Skincare",
-        "text": "Soaps, body lotions, body butters, face care, scrubs and glow oils, made by us in Buea.",
-        "link": "Visit the shop"
+        "text": "Soaps, butters and glow oils, made by us in Buea.",
+        "link": "Visit the shop",
+        "alt": "A woman smoothing cream onto her cheek."
       },
       "makeup": {
-        "text": "Makeup at the clinic. Tell us on WhatsApp what it is for, and we agree a time."
+        "text": "Tell us the occasion. We agree a time.",
+        "alt": "A woman with her eyes closed while her makeup and hair are done."
       },
       "spa-massage": {
-        "text": "Time to rest at the clinic, with spa care and massage."
+        "text": "Time to rest.",
+        "alt": "Hands placing warm stones along a client’s back, beside white orchids."
       },
       "hair": {
-        "text": "Styling, braiding, wigs and dreadlocks at the clinic."
+        "text": "Styling, braids, wigs and dreadlocks.",
+        "alt": "A smiling woman having her hair braided."
       },
       "nails": {
-        "text": "Gel nails, manicures and pedicures at the clinic."
+        "text": "Gel nails, manicures and pedicures.",
+        "alt": "Polish being brushed onto a client’s nails."
       },
       "serviceLink": "See {category}"
     },

@@ -355,13 +355,34 @@
   transform: scale(calc(0.88 + 0.12 * var(--grow, 0)));
 }
 
+/* The dots on the hero's products. */
+[data-home] [data-pulse] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+[data-home][data-motion="on"] [data-pulse] {
+  animation: hero-pulse 2.4s var(--ease-enter) infinite;
+}
+
+@keyframes hero-pulse {
+  from {
+    opacity: 1;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2);
+  }
+}
+
 [data-home] [data-draw] {
-  stroke-dasharray: 1;
-  transition: stroke-dashoffset 1200ms var(--ease-move);
+  transform-origin: top;
+  transition: transform 1200ms var(--ease-move);
 }
 
 [data-home][data-motion="on"] [data-draw]:not([data-shown]) {
-  stroke-dashoffset: 1;
+  transform: scaleY(0);
 }
 
 @media (prefers-reduced-motion: reduce) {

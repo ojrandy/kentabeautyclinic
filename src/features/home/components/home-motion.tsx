@@ -3,7 +3,7 @@
 import { Pause, Play } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
-import { currentChapter, progressThrough, wordsLit } from "../motion";
+import { progressThrough, wordsLit } from "../motion";
 import {
   setPaused,
   useMounted,
@@ -12,8 +12,8 @@ import {
 } from "../motion-store";
 
 /**
- * The home page's motion: sections rise in, the statement's words light up,
- * the chapter rail follows the chapter in view and the showroom grows. It
+ * The home page's motion: sections rise in, the statement's words light up
+ * and the showroom grows. The photo panels and live hero move themselves. It
  * only adds to a page that is whole without it, and stays off for reduced
  * motion or after "Pause motion", which lasts for the visit. The page's root
  * carries data-motion for the CSS; the live hero reads the same store.
@@ -34,16 +34,10 @@ export function HomeMotion() {
     ];
     const words = [...root.querySelectorAll<HTMLElement>("[data-word]")];
     const statement = root.querySelector<HTMLElement>("[data-statement]");
-    const rail = root.querySelector<HTMLElement>("[data-rail]");
-    const railItems = [
-      ...root.querySelectorAll<HTMLElement>("[data-rail-item]"),
-    ];
-    const chapters = [...root.querySelectorAll<HTMLElement>("[data-chapter]")];
     const grow = root.querySelector<HTMLElement>("[data-grow]");
 
     if (!on) {
       root.dataset.motion = "off";
-      for (const item of railItems) delete item.dataset.current;
       return;
     }
 
@@ -82,18 +76,6 @@ export function HomeMotion() {
         words.forEach((word, index) => {
           if (index < lit) word.dataset.lit = "";
           else delete word.dataset.lit;
-        });
-      }
-      if (rail && chapters.length) {
-        const boxes = chapters.map((chapter) =>
-          chapter.getBoundingClientRect(),
-        );
-        const current = currentChapter(boxes, height);
-        const span = chapters.length > 1 ? chapters.length - 1 : 1;
-        rail.style.setProperty("--rail", String(Math.max(0, current) / span));
-        railItems.forEach((item, index) => {
-          if (index === current) item.dataset.current = "";
-          else delete item.dataset.current;
         });
       }
       if (grow) {

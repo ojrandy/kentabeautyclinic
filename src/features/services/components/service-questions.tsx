@@ -1,12 +1,9 @@
 import { ChevronDown } from "lucide-react";
-import { useTranslations } from "next-intl";
 
 export type ServiceQuestion = { q: string; a: string };
 
 /** Short answers about booking, as plain <details>, which open without JavaScript. */
-export function ServiceQuestions() {
-  const t = useTranslations("services.page");
-  const items = t.raw("questions") as ServiceQuestion[];
+export function ServiceQuestions({ items }: { items: ServiceQuestion[] }) {
   return (
     <div className="grid gap-3">
       {items.map((item) => (

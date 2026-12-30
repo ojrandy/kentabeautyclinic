@@ -99,11 +99,33 @@ Services are shown on the home page, on `/services` and its category pages, and 
 | Hair | Hair styling, braiding, wig installation and revamping, dreadlocks | `brand/copy/brand-story.txt` |
 | Nails | Gel nails, manicure and pedicure | `brand/copy/brand-story.txt` |
 
-- Each goes in with its name only and "Ask on WhatsApp" in place of a price. Descriptions, prices, durations and photos wait for the client (questions 13, 26 and 27).
+- Each goes in with its name only and "Ask for the price". Descriptions, prices, durations and photos wait for the client (questions 13, 26 and 27). Until then the public cards show a general line of ours (`services.about` in the messages, by slug) and a free photo; what staff enter in the dashboard replaces both.
 - The WhatsApp message names the service in the visitor's language.
 - Service descriptions say what happens during the service. No results, cures or medical words (see Claims).
-- No stock photos of other people's work without the user's written approval.
-- Each category page's title, intro and search description are under `services.page.categories` in the messages files; its four answers (booking, price, length, where) under `services.page.questions`. They say only what the page shows or what the clinic has said. A service's description, price and length come from the dashboard.
+- Service photos are free stock photos, approved by the user (see Photos). Never present one as the clinic's own work.
+- Each category page's title, intro and search description are under `services.page.categories` in the messages files; with its card line, three "Before you come" tips and its own questions; the four shared answers (booking, price, length, where) are under `services.page.questions`. The page plan (tips, steps, questions, other services) follows snsglamshairmakeupstudio.com, a site by the same agency, at the user's request; the words are our own, and none of its prices, packages, promises or client photos are used. A service's description, price and length come from the dashboard.
+
+## Photos
+
+Free photos under the [Unsplash licence](https://unsplash.com/license) (free for commercial use, no credit required), chosen on 30 December 2026 after the user asked for free photos. They illustrate the services until the client sends their own (question 27). To replace one, save the new file under the same name in `public/images/clinic` and check its `position` in `src/config/clinic-photos.ts` and its `alt` in both messages files.
+
+| File | Source, on unsplash.com/photos |
+|---|---|
+| `skincare.webp` | `OSC6FLeoEOE` |
+| `makeup.webp` | `fPIBUqnZkCY` |
+| `spa-massage.webp` | `SMwCQZWayj0` |
+| `hair.webp` | `tS4DRCx3Sfw` |
+| `nails.webp` | `zRkla85Xe2o` |
+| `welcome.webp` | `crnAlC9fcqE` |
+| `services/makeup.webp` | `2rEFgXcAZLA` |
+| `services/spa.webp` | `T7BDc761Dbs` |
+| `services/massage.webp` | `7yeqemd-p90` |
+| `services/hair-styling.webp` | `h00QRko_Ekc` (cropped to leave out a salon's sign) |
+| `services/braiding.webp` | `K2D7muBun1A` |
+| `services/wig-installation-and-revamping.webp` | `pCUMoUoBfFk` |
+| `services/dreadlocks.webp` | `rZUUJ-WyAM0` |
+| `services/gel-nails.webp` | `GV9_jUGReBo` |
+| `services/manicure-and-pedicure.webp` | `gb6gtiTZKB8` |
 
 ## Home page
 
@@ -159,7 +181,8 @@ Not published until the client gives them: a street address, opening hours and a
 
 1. The policies P1 to P12 above.
 2. The about page: the story and the four values rewritten from the brand story, and the list of services.
-3. The home page title and description, which search results show: "Kenta Beauty Clinic | Skincare made in Buea, Cameroon".
+3. The service wording: each service's line (`services.about`), and each category's tips and questions (`services.page.categories`), above all what to do before coming and bringing your own wig.
+4. The home page title and description, which search results show: "Kenta Beauty Clinic | Skincare made in Buea, Cameroon".
 
 ## Showroom selection
 

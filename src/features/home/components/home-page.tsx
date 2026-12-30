@@ -1,6 +1,4 @@
 import type { ReactNode } from "react";
-import type { Locale } from "@/i18n/routing";
-import type { CatalogueImage } from "@/types/catalogue";
 import type { Service } from "@/types/services";
 import { Chapters } from "./chapters";
 import { Closing } from "./closing";
@@ -19,7 +17,6 @@ import { Visit } from "./visit";
  * and the service menu come from their own features through the route.
  */
 export function HomePage({
-  locale,
   bookUrl,
   visitUrl,
   phone,
@@ -28,11 +25,10 @@ export function HomePage({
   serviceMenu,
   products,
   sets,
-  skincarePhoto,
+  heroProducts,
   halls,
   delivery,
 }: {
-  locale: Locale;
   bookUrl: string;
   visitUrl: string;
   phone: string;
@@ -41,19 +37,19 @@ export function HomePage({
   serviceMenu: ReactNode;
   products: ReactNode;
   sets: ReactNode;
-  skincarePhoto: CatalogueImage | null;
+  heroProducts: { slug: string; name: string }[];
   halls: string[];
   delivery: { zone: string; fee: string } | null;
 }) {
   return (
     <div data-home data-motion="off">
-      <Hero bookUrl={bookUrl} showroomHref={showroomHref} />
-      <Statement />
-      <Chapters
-        services={services}
-        skincarePhoto={skincarePhoto}
-        locale={locale}
+      <Hero
+        bookUrl={bookUrl}
+        showroomHref={showroomHref}
+        products={heroProducts}
       />
+      <Chapters services={services} />
+      <Statement />
       <ShopPicks products={products} sets={sets} />
       {services.length > 0 && <ServiceMenu menu={serviceMenu} />}
       <ShowroomTeaser href={showroomHref} halls={halls} />
