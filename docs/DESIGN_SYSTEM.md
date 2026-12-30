@@ -17,6 +17,7 @@ A bright flagship showroom built from the real clinic: white marble, gold trim, 
 | `mint` | `#ECFDEE` | Product flyers | Soft backgrounds |
 | `gold` | `#C9A227` | Jar lids, shelf trim; approximate | Fine lines, small details |
 | `paper` | `#FAFCFA` | Product flyers | Page background |
+| `studio` | `#E1E2DF` | The hero render's backdrop, measured | Behind the home hero image only, so its edges match while it loads |
 | `leaf-deep` | `#00560F` | Darker leaf | Hover on leaf, text on mint |
 | `muted` | `#556152` | Forest tint | Supporting text on light |
 | `fog` | `#B9C7B5` | Forest tint | Supporting text on forest |
@@ -73,7 +74,7 @@ Files are in `public/images/logo`. Use the `Logo` component for the full logo.
 
 ## Shape, space and depth
 
-- The logo's rounded leaf outline is the signature shape. Use it for image masks, the loader and the showroom skylight, not on every card.
+- The logo's rounded leaf outline is the signature shape. Use it for image masks, the loader and the showroom skylight, not on every card. `rounded-leaf` (in `globals.css`) gives a box that outline: round, with its point at the top left. The home page uses it for chapter images and step icons.
 - The thin gold curve from the flyers is a divider accent, at most once per view.
 - Spacing follows Tailwind's 4px scale.
 - Controls have 12px corners (`rounded-control`). Panels have 20px corners (`rounded-panel`).

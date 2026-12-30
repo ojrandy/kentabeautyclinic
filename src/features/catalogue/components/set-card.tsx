@@ -68,11 +68,15 @@ export function SetCard({
   set,
   photos,
   locale,
+  headingLevel = 2,
 }: {
   set: CatalogueSet;
   photos: CatalogueImage[];
   locale: Locale;
+  /** 3 when the grid sits under its own h2, as on the home page. */
+  headingLevel?: 2 | 3;
 }) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   const t = useTranslations("shop");
   const product = useTranslations("product");
   const count = set.items.reduce((sum, item) => sum + item.quantity, 0);
@@ -90,14 +94,14 @@ export function SetCard({
       </div>
       <div className="row-start-2 mt-3 grid content-start gap-1">
         <p className="text-sm font-semibold text-leaf-deep">{t("set")}</p>
-        <h2 className="font-semibold text-ink">
+        <Heading className="font-semibold text-ink">
           <Link
             href={`/shop/sets/${set.slug}`}
             className="group-hover:text-leaf-deep after:absolute after:inset-0 after:rounded-panel focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-offset-3 focus-visible:after:outline-(--focus-ring)"
           >
             {set.name[locale]}
           </Link>
-        </h2>
+        </Heading>
         <p className="text-sm text-muted">{t("products", { count })}</p>
         <p className="font-semibold tabular-nums">
           {formatXaf(set.priceXaf, locale)}

@@ -56,7 +56,7 @@ export function ServiceList({
         <section
           key={category}
           aria-labelledby={`services-${category}`}
-          className="grid gap-3"
+          className="grid content-start gap-3"
           data-service-category={category}
         >
           <h3
@@ -65,7 +65,7 @@ export function ServiceList({
           >
             {t(`categories.${category}`)}
           </h3>
-          <ul className="grid gap-3">
+          <ul className="grid content-start gap-3">
             {items.map((service) => {
               const name = service.name[locale];
               return (

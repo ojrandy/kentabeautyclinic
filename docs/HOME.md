@@ -21,8 +21,8 @@ Top to bottom. Every section is real HTML; the 3D hero is the only canvas.
 | 1 | Hero | Headline, one line, "Shop skincare" (main), "Book a service" (WhatsApp), "Enter the 3D showroom" | The 3D hero; headline revealed line by line |
 | 2 | Brand statement | One sentence from the brand story: skincare made by the clinic, care at the clinic | Words light up as they scroll past |
 | 3 | What we do | Pinned chapters: Skincare, Makeup, Spa and massage, Hair, Nails. Each has an image, two lines and a link to its shop category or service page | A leaf marker rides a gold progress rail; the hero object turns for each chapter |
-| 4 | Best sellers | Products and sets from the live catalogue, with prices and quick add | Cards rise in; the existing photo flight to the cart |
-| 5 | Service menu | A tab per service category: each service's name, price and duration when the client has given them, and "Book on WhatsApp" | Tab change only |
+| 4 | From our shop | Products and sets from the live catalogue, with prices and quick add. Not called best sellers until the client says which sell best (CONTENT, question 16) | Cards rise in; the existing photo flight to the cart |
+| 5 | Service menu | The published services by category, as on `/services`: each service's name, price and duration when the client has given them, and "Book on WhatsApp" | None |
 | 6 | Showroom teaser | The rendered open showroom, the hall names and "Enter the 3D showroom" | The render grows to full width as it scrolls in; the button opens `/showroom` |
 | 7 | How it works | Two rows of three steps. Order: cart, pay by mobile money or cash, delivery. Book: WhatsApp, staff confirm, visit | A gold line draws through the steps |
 | 8 | Visit the clinic | Buea, WhatsApp, and the address and opening hours once the client gives them (open question 24); a static map image, not an embedded map | None |
@@ -74,6 +74,18 @@ The model is mostly the products' geometry: Whitening Black Soap alone is 42,640
 - The backdrop and plinth never move, so they are not in the GLB with baked light: they are the plate, rendered exactly by Cycles. Only what moves is live. This matches better, and the GLB carries no baked textures.
 - The products are built into `hero.glb` at 1024 px textures instead of loading their showroom files. The three showroom files alone are 700 KB with 2048 px labels; on screen here the products are a third of their showroom size.
 - The leaf and products cast their resting shadows into the plate. When the live scene moves them, those shadows stay; with objects floating 5 to 40 cm above the floor in soft light they are faint.
+
+## Home page, as built (H.4)
+
+Built at `/[locale]/preview/home`, which answers only in development and on a staging copy (`APP_ENV=preview`), sends `noindex` and is disallowed in `robots.txt`. H.7 moves it to `/`. The browser tests' server is built as a staging copy for this reason.
+
+- **Code.** `features/home`: `components/home-page.tsx` puts the sections in order, one component per section, `picks.ts` (which products show) and `motion.ts` (scroll maths), both unit tested. The route (`app/[locale]/(site)/preview/home/page.tsx`) loads the catalogue, services and contact, and passes in the shop's `ProductCard` and `SetCard` (now with `headingLevel`) and the services' `ServiceList`, since features do not import each other. `SHOWROOM_PATH` in `features/home/links.ts` is where "Enter the 3D showroom" goes; H.7 changes it to `/showroom`.
+- **Server first.** Every section is a Server Component and the page is whole without JavaScript (checked in `e2e/home.spec.ts`). The questions are `<details>`, which open without it.
+- **Motion.** One client component, `HomeMotion`, mounted once. It marks the page `data-motion="on"`, and only then does CSS in `globals.css` hold back what has not been reached: sections rise in as they arrive (an IntersectionObserver), the statement's words light up with scroll, the chapter rail's leaf follows the chapter nearest the middle of the screen, the showroom render grows from 88% to full size, and the gold lines in "How it works" draw in. What is on screen at arrival shows at once. "Pause motion" (bottom right) stops it all and shows everything, for the rest of the visit (session storage); with reduced motion it is off and the button is not shown. H.5's live hero reads the same `data-motion`.
+- **Hero.** The still is the page's first image, loaded eagerly at high priority from `getImageProps` with a portrait and a landscape source. On landscape screens it fills the first screen behind the text and keeps its right edge. On portrait screens there is not room for both: the text comes first and a square crop of the image's lower half follows, tucked under the text's last line, so a 390 × 844 phone shows the whole hero on its first screen. The section's background is the `studio` token, the render's own backdrop.
+- **Chapters.** Skincare, then each service category with a published service, from the database. Skincare shows the Radiant Glow Oil photo. Services show a gold line drawing (a lucide icon) on mint in the logo's leaf shape (`rounded-leaf`) until the client sends photos of their work (CONTENT, question 27). The service names under each come from the services table.
+- **Visit.** Buea, the clinic's number, the Buea delivery fee and WhatsApp. No address, hours or map until the client gives them (question 24).
+- **Questions.** Five short answers taken from the delivery, payment and services pages, with FAQ structured data built from the same words.
 
 ## Budgets
 

@@ -1,5 +1,6 @@
 import type {
   BreadcrumbList,
+  FAQPage,
   Graph,
   HealthAndBeautyBusiness,
   Offer,
@@ -179,6 +180,18 @@ export function breadcrumbData(
       position: index + 1,
       name: step.name,
       ...(step.path && { item: absoluteUrl(locale, step.path) }),
+    })),
+  };
+}
+
+/** The questions and answers exactly as the page shows them. */
+export function faqData(items: { q: string; a: string }[]): FAQPage {
+  return {
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
     })),
   };
 }

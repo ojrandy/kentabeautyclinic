@@ -23,6 +23,9 @@ export default defineConfig({
   ],
   webServer: {
     command: "npm run build && npm run start",
+    // Built as a staging copy: the new home page's preview address answers,
+    // robots keep the whole copy out, and email is never live.
+    env: { APP_ENV: "preview" },
     url: "http://localhost:3000/en",
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

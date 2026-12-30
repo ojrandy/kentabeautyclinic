@@ -104,6 +104,10 @@ Services are shown on the home page, on `/services` and its category pages, and 
 - Service descriptions say what happens during the service. No results, cures or medical words (see Claims).
 - No stock photos of other people's work without the user's written approval.
 
+## Home page
+
+The home page's words are under `home` in the messages files. They follow the claims rules: the products shown are "Made by us in Buea", never "best sellers", until the client says which sell best (question 16); there is no address, opening hours, map, review or figure until the client gives them (questions 14, 24 and 28). The statement is rewritten from the brand story's first line. The questions repeat what the delivery and services pages already say.
+
 ## Pages and policies
 
 The about, services, contact, delivery and returns, privacy and terms pages are written to the claims rules above, in both languages, under `pages` in the messages files. Facts come from the brand story, the order flow as built, and the dashboard (WhatsApp numbers, delivery zones and fees). The services page shows the treatment list from 3.2, still "coming soon" until question 13 is answered, with the services named in the brand story as plain text.

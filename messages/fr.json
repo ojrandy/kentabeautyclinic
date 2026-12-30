@@ -209,6 +209,120 @@
     "ask": "Écrivez-nous sur WhatsApp",
     "askMessage": "Bonjour Kenta Beauty Clinic, je souhaite me renseigner sur vos services."
   },
+  "home": {
+    "meta": {
+      "title": "Kenta Beauty Clinic | Des soins fabriqués à Buea, et des services de beauté à la clinique",
+      "description": "Des soins de la peau fabriqués par Kenta Beauty Clinic à Buea, livrés partout au Cameroun, et maquillage, spa et massage, coiffure et ongles à la clinique, sur réservation WhatsApp."
+    },
+    "hero": {
+      "eyebrow": "Kenta Beauty Clinic · Buea, Cameroun",
+      "title": "Des soins que nous fabriquons. Une clinique pour vous.",
+      "line": "Nos savons, laits, beurres corporels et huiles éclat, livrés à Buea et au-delà. Et à la clinique : maquillage, spa et massage, coiffure et ongles, sur réservation WhatsApp.",
+      "shop": "Voir les soins",
+      "book": "Réserver un service",
+      "showroom": "Entrer dans le showroom 3D",
+      "bookMessage": "Bonjour Kenta Beauty Clinic, je souhaite réserver un service.",
+      "imageAlt": "La feuille Kenta en verre vert et or, flottant au-dessus d’un socle en marbre avec l’huile Radiant Glow, le savon noir éclaircissant et le beurre corporel à la mangue."
+    },
+    "statement": "Chez Kenta Beauty Clinic, la beauté est plus qu’une apparence : c’est un art de vivre. Nous fabriquons nos soins, et nous vous accueillons à la clinique.",
+    "chapters": {
+      "eyebrow": "Ce que nous faisons",
+      "title": "Des soins à emporter, et des services à la clinique",
+      "label": "Ce que nous faisons, étape par étape",
+      "skincare": {
+        "title": "Soins de la peau",
+        "text": "Savons, laits corporels, beurres corporels, soins du visage, gommages et huiles éclat, fabriqués par nous à Buea.",
+        "link": "Voir la boutique"
+      },
+      "makeup": {
+        "text": "Le maquillage à la clinique. Dites-nous sur WhatsApp pour quelle occasion, et nous convenons d’un horaire."
+      },
+      "spa-massage": {
+        "text": "Un moment de repos à la clinique, avec soins spa et massage."
+      },
+      "hair": {
+        "text": "Coiffure, tresses, perruques et dreadlocks à la clinique."
+      },
+      "nails": {
+        "text": "Ongles en gel, manucure et pédicure à la clinique."
+      },
+      "serviceLink": "Voir : {category}"
+    },
+    "picks": {
+      "eyebrow": "De notre boutique",
+      "title": "Fabriqués par nous à Buea",
+      "intro": "Quelques-uns de nos produits. Ils sont tous en boutique, avec livraison à Buea et au-delà.",
+      "setsTitle": "Des routines en un coffret",
+      "all": "Voir tous les produits"
+    },
+    "menu": {
+      "eyebrow": "À la clinique",
+      "title": "Nos services",
+      "intro": "Réservez n’importe quel service sur WhatsApp. Nous vous répondons pour convenir d’un jour et d’une heure.",
+      "all": "Tous les services"
+    },
+    "showroom": {
+      "eyebrow": "Le showroom 3D",
+      "title": "Visitez notre showroom depuis votre téléphone",
+      "text": "Survolez tout le showroom, entrez dans ses salles, et prenez n’importe quel produit en 3D.",
+      "enter": "Entrer dans le showroom 3D",
+      "alt": "Notre showroom 3D vu d’en haut, avec ses neuf salles.",
+      "hallsLabel": "Les salles du showroom"
+    },
+    "how": {
+      "eyebrow": "Comment ça marche",
+      "title": "Commander des soins, ou réserver un service",
+      "orderTitle": "Commander des soins",
+      "order": [
+        "Ajoutez des produits au panier et indiquez votre nom et votre numéro de téléphone.",
+        "Payez par MTN Mobile Money ou Orange Money, ou en espèces à la livraison là où nous le proposons.",
+        "Nous vous livrons. Hors de Buea, nous vous indiquons les frais avant le paiement."
+      ],
+      "bookTitle": "Réserver un service"
+    },
+    "visit": {
+      "eyebrow": "Venez nous voir",
+      "title": "Notre clinique à Buea",
+      "text": "Venez à la clinique pour un service, ou posez-nous vos questions sur WhatsApp. Nous vous envoyons l’itinéraire à la réservation.",
+      "whatsapp": "Écrivez-nous sur WhatsApp",
+      "call": "Appeler le {phone}",
+      "delivery": "Livraison à {zone} : {fee}",
+      "contact": "Page contact",
+      "askMessage": "Bonjour Kenta Beauty Clinic, je souhaite venir à la clinique."
+    },
+    "questions": {
+      "eyebrow": "Questions",
+      "title": "Bon à savoir",
+      "items": [
+        {
+          "q": "Comment payer ?",
+          "a": "Par MTN Mobile Money ou Orange Money : après la commande, votre page de commande affiche le numéro de la clinique et le montant exact. Là où nous le proposons, vous pouvez aussi payer le livreur en espèces."
+        },
+        {
+          "q": "Combien coûte la livraison ?",
+          "a": "À Buea, les frais s’affichent au moment de la commande. Ailleurs au Cameroun et à l’étranger, nous calculons les frais après la commande et vous indiquons le total avant le paiement."
+        },
+        {
+          "q": "Faut-il un compte ?",
+          "a": "Non. Vous commandez avec votre nom et votre numéro de téléphone, et votre commande a sa propre page privée pour la suivre."
+        },
+        {
+          "q": "Comment réserver un service ?",
+          "a": "Écrivez-nous sur WhatsApp en indiquant le service souhaité. Nous vous répondons pour convenir d’un jour et d’une heure."
+        },
+        {
+          "q": "Et si un article arrive abîmé ?",
+          "a": "Écrivez-nous sur WhatsApp dans les 48 heures suivant la livraison, avec votre numéro de commande et une photo. Nous le remplaçons ou vous remboursons."
+        }
+      ],
+      "more": "Livraison et retours"
+    },
+    "closing": "Fabriqué à Buea. Pour votre éclat.",
+    "motion": {
+      "pause": "Mettre les animations en pause",
+      "play": "Relancer les animations"
+    }
+  },
   "editorial": {
     "title": "Kenta Beauty Clinic, depuis Buea",
     "storyTitle": "Notre histoire",

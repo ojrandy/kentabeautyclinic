@@ -11,6 +11,8 @@
   --color-mint: #ecfdee;
   --color-gold: #c9a227;
   --color-paper: #fafcfa;
+  /* The home hero's rendered backdrop, so the section matches its image. */
+  --color-studio: #e1e2df;
 
   /* Neutrals, tinted with forest */
   --color-muted: #556152;
@@ -318,5 +320,54 @@
   }
   to {
     opacity: 0;
+  }
+}
+
+/* Home page. Motion only adds to a page that is whole without it: nothing is
+   hidden until the home page's script marks it data-motion="on", and pausing,
+   reduced motion or no JavaScript leave every word, card and line in place.
+   See docs/HOME.md. */
+@utility rounded-leaf {
+  /* The logo's outline: round, with its point at the top left. */
+  border-radius: 1.5rem 50% 50% 50%;
+}
+
+[data-home][data-motion="on"] [data-reveal]:not([data-shown]) {
+  opacity: 0;
+  transform: translateY(1.5rem);
+}
+
+[data-home] [data-reveal] {
+  transition:
+    opacity 700ms var(--ease-enter),
+    transform 700ms var(--ease-enter);
+}
+
+[data-home][data-motion="on"] [data-word]:not([data-lit]) {
+  opacity: 0.18;
+}
+
+[data-home] [data-word] {
+  transition: opacity var(--transition-duration-slow) var(--ease-enter);
+}
+
+[data-home][data-motion="on"] [data-grow] {
+  transform: scale(calc(0.88 + 0.12 * var(--grow, 0)));
+}
+
+[data-home] [data-draw] {
+  stroke-dasharray: 1;
+  transition: stroke-dashoffset 1200ms var(--ease-move);
+}
+
+[data-home][data-motion="on"] [data-draw]:not([data-shown]) {
+  stroke-dashoffset: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-home] [data-reveal],
+  [data-home] [data-word],
+  [data-home] [data-draw] {
+    transition: none;
   }
 }

@@ -209,6 +209,120 @@
     "ask": "Message us on WhatsApp",
     "askMessage": "Hello Kenta Beauty Clinic, I would like to ask about your services."
   },
+  "home": {
+    "meta": {
+      "title": "Kenta Beauty Clinic | Skincare made in Buea, and beauty services at our clinic",
+      "description": "Skincare made by Kenta Beauty Clinic in Buea, delivered across Cameroon, and makeup, spa and massage, hair and nails at our clinic, booked on WhatsApp."
+    },
+    "hero": {
+      "eyebrow": "Kenta Beauty Clinic · Buea, Cameroon",
+      "title": "Skincare we make. Care at our clinic.",
+      "line": "Our own soaps, lotions, body butters and glow oils, delivered in Buea and beyond. And makeup, spa and massage, hair and nails at the clinic, booked on WhatsApp.",
+      "shop": "Shop skincare",
+      "book": "Book a service",
+      "showroom": "Enter the 3D showroom",
+      "bookMessage": "Hello Kenta Beauty Clinic, I would like to book a service.",
+      "imageAlt": "The Kenta leaf in green glass and gold, floating over a marble plinth with Radiant Glow Oil, Whitening Black Soap and Mango Body Butter."
+    },
+    "statement": "At Kenta Beauty Clinic, beauty is more than a look: it is a way of life. We make the skincare, and we welcome you at the clinic.",
+    "chapters": {
+      "eyebrow": "What we do",
+      "title": "Skincare to take home, and care at the clinic",
+      "label": "What we do, step by step",
+      "skincare": {
+        "title": "Skincare",
+        "text": "Soaps, body lotions, body butters, face care, scrubs and glow oils, made by us in Buea.",
+        "link": "Visit the shop"
+      },
+      "makeup": {
+        "text": "Makeup at the clinic. Tell us on WhatsApp what it is for, and we agree a time."
+      },
+      "spa-massage": {
+        "text": "Time to rest at the clinic, with spa care and massage."
+      },
+      "hair": {
+        "text": "Styling, braiding, wigs and dreadlocks at the clinic."
+      },
+      "nails": {
+        "text": "Gel nails, manicures and pedicures at the clinic."
+      },
+      "serviceLink": "See {category}"
+    },
+    "picks": {
+      "eyebrow": "From our shop",
+      "title": "Made by us in Buea",
+      "intro": "A few of our products. Every one is in the shop, with delivery in Buea and beyond.",
+      "setsTitle": "Routines in one set",
+      "all": "See every product"
+    },
+    "menu": {
+      "eyebrow": "At the clinic",
+      "title": "Our services",
+      "intro": "Book any service on WhatsApp. We reply to agree a day and time with you.",
+      "all": "All services"
+    },
+    "showroom": {
+      "eyebrow": "The 3D showroom",
+      "title": "Walk our showroom from your phone",
+      "text": "Fly from the whole showroom into its halls, and pick up any product in 3D.",
+      "enter": "Enter the 3D showroom",
+      "alt": "Our 3D showroom from above, with its nine halls.",
+      "hallsLabel": "Halls in the showroom"
+    },
+    "how": {
+      "eyebrow": "How it works",
+      "title": "Order skincare, or book a service",
+      "orderTitle": "Order skincare",
+      "order": [
+        "Add products to your cart and give your name and phone number.",
+        "Pay by MTN Mobile Money or Orange Money, or in cash on delivery where we offer it.",
+        "We deliver to you. Outside Buea, we tell you the fee before you pay."
+      ],
+      "bookTitle": "Book a service"
+    },
+    "visit": {
+      "eyebrow": "Visit us",
+      "title": "Our clinic in Buea",
+      "text": "Come to the clinic for a service, or ask us anything on WhatsApp. We send directions when you book.",
+      "whatsapp": "Message us on WhatsApp",
+      "call": "Call {phone}",
+      "delivery": "Delivery in {zone}: {fee}",
+      "contact": "Contact page",
+      "askMessage": "Hello Kenta Beauty Clinic, I would like to visit the clinic."
+    },
+    "questions": {
+      "eyebrow": "Questions",
+      "title": "Good to know",
+      "items": [
+        {
+          "q": "How do I pay?",
+          "a": "By MTN Mobile Money or Orange Money: after you order, your order page shows the clinic’s number and the exact amount. Where we offer it, you can also pay the rider in cash."
+        },
+        {
+          "q": "How much is delivery?",
+          "a": "In Buea the fee shows at checkout. Elsewhere in Cameroon and abroad, we work out the fee after you order and tell you the total before you pay."
+        },
+        {
+          "q": "Do I need an account?",
+          "a": "No. You order with your name and phone number, and your order has its own private page where you follow it."
+        },
+        {
+          "q": "How do I book a service?",
+          "a": "Message us on WhatsApp with the service you would like. We reply to agree a day and time."
+        },
+        {
+          "q": "What if an item arrives damaged?",
+          "a": "Message us on WhatsApp within 48 hours of delivery with your order number and a photo. We will replace it or refund you."
+        }
+      ],
+      "more": "Delivery and returns"
+    },
+    "closing": "Made in Buea. Made for your glow.",
+    "motion": {
+      "pause": "Pause motion",
+      "play": "Play motion"
+    }
+  },
   "editorial": {
     "title": "Kenta Beauty Clinic, from Buea",
     "storyTitle": "Our story",
